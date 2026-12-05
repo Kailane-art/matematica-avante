@@ -3890,6 +3890,11 @@ body.pagina-perfil-publico .card-perfil.identidade {
     position: relative;
 }
 
+/* O display:flex do botão não pode sobrescrever o atributo hidden. */
+.botao-favorito-perfil[hidden] {
+    display: none !important;
+}
+
 .botao-favorito-perfil {
     position: absolute;
     top: 16px;
