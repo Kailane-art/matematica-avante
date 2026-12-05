@@ -185,7 +185,7 @@
                 <span class="estado-moldura-perfil">Equipar</span>
             </button>
         </div>
-        <p class="aviso-molduras-perfil">As cinco molduras estão disponíveis nesta etapa. As regras de desbloqueio serão definidas posteriormente.</p>
+        <p id="estadoVazioMoldurasPerfil" class="aviso-molduras-perfil" hidden>Você ainda não desbloqueou nenhuma moldura. Continue estudando e participando dos desafios.</p>
         <div class="acoes-modal-molduras-perfil">
             <button id="botaoRemoverMolduraPerfil" type="button">Remover moldura</button>
         </div>
@@ -1801,7 +1801,9 @@ if (botaoSair) {
     const opcoes = Array.from(document.querySelectorAll("[data-moldura-perfil]"));
     const remover = document.getElementById("botaoRemoverMolduraPerfil");
     const mensagem = document.getElementById("mensagemMoldurasPerfil");
+    const estadoVazio = document.getElementById("estadoVazioMoldurasPerfil");
     const moldurasPermitidas = ["bronze", "silver", "gold", "crystal", "darkness"];
+    let moldurasDesbloqueadas = new Set();
     if (!avatar || !modal || !abrir) return;
 
     function aplicarMoldura(id) {
@@ -1817,19 +1819,42 @@ if (botaoSair) {
         if (remover) remover.disabled = !moldura;
     }
 
+    async function carregarMoldurasDesbloqueadas() {
+        const { data, error } = await supabaseClient.rpc("ma_get_my_profile_frame_unlocks");
+        if (error) throw error;
+
+        moldurasDesbloqueadas = new Set(Array.isArray(data) ? data : []);
+        opcoes.forEach(function(opcao) {
+            const desbloqueada = moldurasDesbloqueadas.has(opcao.dataset.molduraPerfil);
+            opcao.hidden = !desbloqueada;
+            opcao.disabled = !desbloqueada;
+        });
+
+        if (estadoVazio) estadoVazio.hidden = moldurasDesbloqueadas.size > 0;
+    }
+
     async function carregarMoldura() {
         try {
+            await carregarMoldurasDesbloqueadas();
             const { data, error } = await supabaseClient.rpc("ma_get_my_profile_frame");
             if (error) throw error;
             aplicarMoldura(data);
         } catch (erro) {
-            console.error("Não foi possível carregar a moldura do perfil:", erro);
-            mensagem.textContent = "Não foi possível carregar sua moldura.";
+            console.error("Não foi possível carregar as molduras do perfil:", erro);
+            mensagem.textContent = "Não foi possível carregar suas molduras.";
         }
     }
 
-    abrir.addEventListener("click", function() {
+    abrir.addEventListener("click", async function() {
         modal.hidden = false;
+        mensagem.textContent = "Atualizando molduras...";
+        try {
+            await carregarMoldurasDesbloqueadas();
+            mensagem.textContent = "";
+        } catch (erro) {
+            console.error("Não foi possível atualizar as molduras:", erro);
+            mensagem.textContent = "Não foi possível carregar suas molduras.";
+        }
         if (window.lucide) window.lucide.createIcons();
     });
     if (fechar) fechar.addEventListener("click", function() { modal.hidden = true; });
@@ -1843,7 +1868,7 @@ if (botaoSair) {
     opcoes.forEach(function(opcao) {
         opcao.addEventListener("click", async function() {
             const id = opcao.dataset.molduraPerfil;
-            if (!moldurasPermitidas.includes(id)) return;
+            if (!moldurasPermitidas.includes(id) || !moldurasDesbloqueadas.has(id)) return;
             opcoes.forEach(item => item.disabled = true);
             if (remover) remover.disabled = true;
             mensagem.textContent = "Salvando moldura...";
@@ -1859,7 +1884,9 @@ if (botaoSair) {
                 console.error("Não foi possível equipar a moldura:", erro);
                 mensagem.textContent = erro?.message || "Não foi possível equipar essa moldura.";
             } finally {
-                opcoes.forEach(item => item.disabled = false);
+                opcoes.forEach(item => {
+                    item.disabled = !moldurasDesbloqueadas.has(item.dataset.molduraPerfil);
+                });
                 if (remover) remover.disabled = !avatar.dataset.molduraPerfil;
             }
         });
@@ -1878,7 +1905,9 @@ if (botaoSair) {
             console.error("Não foi possível remover a moldura:", erro);
             mensagem.textContent = erro?.message || "Não foi possível remover a moldura.";
         } finally {
-            opcoes.forEach(item => item.disabled = false);
+            opcoes.forEach(item => {
+                item.disabled = !moldurasDesbloqueadas.has(item.dataset.molduraPerfil);
+            });
             remover.disabled = !avatar.dataset.molduraPerfil;
         }
     });
