@@ -9501,22 +9501,20 @@ body.pagina-perfil-publico .avatar-area[data-moldura-perfil] {
 }
 
 
-/* Moldura Épica Cristal: facetas azuladas e chapéu 2D de formatura. */
+/* Moldura Épica Cristal: arte PNG transparente com chapéu integrado. */
 .avatar-area[data-moldura-perfil="crystal"],
 .amostra-moldura.moldura-cristal {
-    --moldura-metal: conic-gradient(from 15deg,
-        #174ea6 0deg, #b9f2ff 38deg, #4ab8ef 72deg,
-        #f4fdff 112deg, #2879d5 155deg, #d8f8ff 202deg,
-        #3c9fe8 246deg, #effcff 294deg, #174ea6 360deg);
+    --moldura-metal: none;
 }
 body.pagina-perfil .avatar-area[data-moldura-perfil="crystal"],
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="crystal"] {
     position: relative;
+    isolation: isolate;
     overflow: visible !important;
+    border: 0 !important;
     border-radius: 50%;
-    box-shadow: 0 0 0 1px rgba(125,211,252,.75),
-        0 0 9px rgba(56,189,248,.34),
-        inset 0 0 4px rgba(255,255,255,.75);
+    background: transparent !important;
+    box-shadow: none !important;
 }
 body.pagina-perfil .avatar-area[data-moldura-perfil="crystal"] > img,
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="crystal"] > img {
@@ -9527,31 +9525,40 @@ body.pagina-perfil-publico .avatar-area[data-moldura-perfil="crystal"] > img {
 body.pagina-perfil .avatar-area[data-moldura-perfil="crystal"]::before,
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="crystal"]::before,
 body.pagina-perfil .amostra-moldura.moldura-cristal::before {
+    content: none !important;
+}
+body.pagina-perfil .avatar-area[data-moldura-perfil="crystal"]::after,
+body.pagina-perfil-publico .avatar-area[data-moldura-perfil="crystal"]::after {
     content: "";
     position: absolute;
-    z-index: 5;
-    top: -18px;
-    left: 10px;
-    width: 58px;
-    height: 42px;
+    z-index: 4;
+    top: -16%;
+    left: -16%;
+    width: 132%;
+    aspect-ratio: 1;
     pointer-events: none;
-    transform: rotate(13deg);
-    background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 56'%3E%3Cpath d='M5 19 40 5 75 19 40 34Z' fill='%230b1220' stroke='%237dd3fc' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M20 26v12c11 9 29 9 40 0V26L40 34Z' fill='%23030812' stroke='%2338bdf8' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M67 21 70 42' fill='none' stroke='%237dd3fc' stroke-width='2.8' stroke-linecap='round'/%3E%3Ccircle cx='70' cy='44' r='3' fill='%237dd3fc'/%3E%3C/svg%3E");
+    background: center / 100% 100% no-repeat url("moldura-cristal.png");
 }
 body.pagina-perfil .amostra-moldura.moldura-cristal {
     position: relative;
     overflow: visible;
+    border: 0 !important;
+    background: transparent !important;
 }
-body.pagina-perfil .amostra-moldura.moldura-cristal::before {
-    top: -9px;
-    left: 5px;
-    width: 42px;
-    height: 31px;
+body.pagina-perfil .amostra-moldura.moldura-cristal::after {
+    content: "";
+    position: absolute;
+    z-index: 4;
+    top: -11px;
+    left: -11px;
+    width: 90px;
+    height: 90px;
+    pointer-events: none;
+    background: center / 100% 100% no-repeat url("moldura-cristal.png");
 }
 body.modo-escuro.pagina-perfil .avatar-area[data-moldura-perfil="crystal"] {
-    background: linear-gradient(#102b54,#102b54) padding-box, var(--moldura-metal) border-box !important;
+    background: transparent !important;
 }
-
 body.pagina-perfil .modal-molduras-perfil[hidden] { display: none !important; }
 body.pagina-perfil .modal-molduras-perfil {
     position: fixed; z-index: 1200; inset: 0; display: flex;
