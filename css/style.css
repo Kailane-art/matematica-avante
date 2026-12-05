@@ -9378,6 +9378,7 @@ body.pagina-perfil-publico .botao-informacao-admin-perfil {
 
 body.pagina-perfil .avatar-area,
 body.pagina-perfil-publico .avatar-area {
+    position: relative;
     z-index: 2 !important;
 }
 
