@@ -1487,7 +1487,7 @@ if (botaoSair) {
     });
 
     async function carregarCorSalva() {
-        if (!window.supabaseClient) return;
+        if ((typeof supabaseClient === "undefined" || !supabaseClient)) return;
         try {
             const { data, error } = await supabaseClient.rpc("ma_get_my_profile_theme");
             if (error) throw error;
@@ -1501,7 +1501,7 @@ if (botaoSair) {
     botoes.forEach(function(botao) {
         botao.addEventListener("click", async function() {
             const cor = botao.dataset.corTemaPerfil;
-            if (!coresPermitidas.includes(cor) || !window.supabaseClient) return;
+            if (!coresPermitidas.includes(cor) || (typeof supabaseClient === "undefined" || !supabaseClient)) return;
 
             botoes.forEach(item => item.disabled = true);
             mensagem.textContent = "Salvando preferência...";
