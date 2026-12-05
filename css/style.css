@@ -9300,3 +9300,38 @@ body.modo-escuro.pagina-perfil,
 body.modo-escuro.pagina-perfil-publico {
     background: var(--perfil-page-dark);
 }
+
+
+/* Botões de navegação e favorito acompanham a cor escolhida no perfil. */
+body.pagina-perfil header #voltarPagina,
+body.pagina-perfil-publico header #voltarPagina {
+    background: var(--perfil-accent-strong);
+    color: #fff;
+}
+
+body.pagina-perfil header #voltarPagina:hover,
+body.pagina-perfil-publico header #voltarPagina:hover {
+    background: var(--perfil-accent-hover);
+}
+
+body.pagina-perfil-publico .botao-favorito-perfil:not(.favoritado) {
+    background: var(--perfil-accent-strong);
+    border-color: var(--perfil-accent);
+    color: #fff;
+}
+
+body.pagina-perfil-publico .botao-favorito-perfil:not(.favoritado):hover {
+    background: var(--perfil-accent-hover);
+    color: #fff;
+}
+
+body.modo-escuro.pagina-perfil-publico .botao-favorito-perfil:not(.favoritado) {
+    background: var(--perfil-accent);
+    border-color: var(--perfil-accent);
+    color: #fff;
+}
+
+body.modo-escuro.pagina-perfil-publico .botao-favorito-perfil:not(.favoritado):hover {
+    background: var(--perfil-accent-hover);
+    color: #fff;
+}
