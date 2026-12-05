@@ -1813,6 +1813,15 @@ niveisPremium.forEach(function(nivel){
 
         if(acessoPremium){
 
+            if (nivel.id === "botaoTemaPerfil") {
+                const modalTemaPerfil = document.getElementById("modalTemaPerfil");
+                if (modalTemaPerfil) {
+                    modalTemaPerfil.hidden = false;
+                    if (typeof atualizarIcones === "function") atualizarIcones();
+                }
+                return;
+            }
+
             const destino = nivel.getAttribute("href");
 
             if(destino && destino !== "#"){
