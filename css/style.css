@@ -9580,6 +9580,7 @@ body.pagina-perfil .cabecalho-modal-molduras-perfil > button {
     border-radius: 9px; background: #eff4ff; color: #1e3a8a; cursor: pointer;
 }
 body.pagina-perfil .lista-molduras-perfil { display: grid; gap: 10px; }
+body.pagina-perfil .opcao-moldura-perfil[hidden] { display: none !important; }
 body.pagina-perfil .opcao-moldura-perfil {
     display: flex; align-items: center; gap: 13px; width: 100%; min-height: 92px;
     padding: 10px 12px; border: 1px solid #dbe5f5; border-radius: 13px;
