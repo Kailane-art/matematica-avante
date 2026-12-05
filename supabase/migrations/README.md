@@ -2,7 +2,7 @@
 
 ## Estado em 2026-12-05
 
-O projeto Supabase `yeinyqmpofdlpskvqqlz` informa **107 migrations aplicadas**, da primeira versão `20261121185527` até `20261205135357`.
+O projeto Supabase `yeinyqmpofdlpskvqqlz` informa **108 migrations aplicadas**, da primeira versão `20261121185527` até `20261205135357`.
 
 > **Importante:** este arquivo é um inventário do histórico retornado pelo Supabase, não contém os SQLs originais e não é um conjunto de migrations executáveis. Os arquivos SQL históricos não estavam presentes no repositório quando este inventário foi criado. Não recrie migrations antigas apenas a partir dos nomes, nem execute novamente DDL histórico sobre produção.
 
@@ -115,6 +115,7 @@ O projeto Supabase `yeinyqmpofdlpskvqqlz` informa **107 migrations aplicadas**, 
 - `20261205135357` `block_confirmed_self_deletions_until_cleanup`
 - `20261205135526` `revoke_public_execute_on_profile_trigger_functions`
 - `20261205135547` `optimize_teacher_contracts_rls_auth_uid_initplan`
+- `20261205135620` `merge_teacher_plans_select_policies`
 
 ## Procedimento obrigatório para novas alterações
 
