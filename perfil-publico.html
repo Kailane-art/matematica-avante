@@ -16,7 +16,7 @@
         }
     </style>
     <title>Perfil público - Matemática Avante</title>
-    <link rel="stylesheet" href="css/style.css?v=20261205-avatar-border2">
+    <link rel="stylesheet" href="css/style.css?v=20261205-profile-frames1">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="manifest" href="manifest.webmanifest">
@@ -1221,6 +1221,19 @@ async function carregarPerfilPublico() {
             console.warn("Não foi possível carregar o banner público:", erroBanner);
         }
 
+        try {
+            const { data: moldura, error: erroMoldura } = await supabaseClient.rpc(
+                "get_public_profile_frame",
+                { p_username: perfil.username }
+            );
+            if (erroMoldura) throw erroMoldura;
+            const areaAvatar = foto.parentElement;
+            if (areaAvatar && ["bronze", "silver", "gold"].includes(moldura)) {
+                areaAvatar.dataset.molduraPerfil = moldura;
+            }
+        } catch (erroMoldura) {
+            console.warn("Não foi possível carregar a moldura pública:", erroMoldura);
+        }
         usuarioAtualEhDev = false;
         tipoUsuarioAtual = null;
 
