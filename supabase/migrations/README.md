@@ -2,7 +2,7 @@
 
 ## Estado em 2026-12-05
 
-O projeto Supabase `yeinyqmpofdlpskvqqlz` informa **120 migrations aplicadas**, da primeira versão `20261121185527` até `20261205193748`.
+O projeto Supabase `yeinyqmpofdlpskvqqlz` informa **121 migrations aplicadas**, da primeira versão `20261121185527` até `20261205193748`.
 
 > **Importante:** este arquivo é um inventário do histórico retornado pelo Supabase, não contém os SQLs originais e não é um conjunto de migrations executáveis. Os arquivos SQL históricos não estavam presentes no repositório quando este inventário foi criado. Não recrie migrations antigas apenas a partir dos nomes, nem execute novamente DDL histórico sobre produção.
 
@@ -128,6 +128,7 @@ O projeto Supabase `yeinyqmpofdlpskvqqlz` informa **120 migrations aplicadas**, 
 - `20261205193748` `add_epic_crystal_profile_frame`
 - `20261205205211` `add_profile_frame_unlock_requirements`
 - `20261205205546` `backfill_historical_profile_frames`
+- `20261205210000` `add_admin_profile_frame_management`
 
 ## Procedimento obrigatório para novas alterações
 
