@@ -1912,6 +1912,11 @@ if (botaoSair) {
         }
     });
 
+    opcoes.forEach(function(opcao) {
+        opcao.hidden = true;
+        opcao.disabled = true;
+    });
+
     carregarMoldura();
 })();
 </script>
