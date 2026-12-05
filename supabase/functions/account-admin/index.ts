@@ -183,7 +183,7 @@ Deno.serve(async (req) => {
     }
 
 
-    if (["progress_search", "progress_overview", "progress_adjust_xp", "progress_grant_title", "progress_revoke_title"].includes(body.action)) {
+    if (["progress_search", "progress_overview", "progress_adjust_xp", "progress_grant_title", "progress_revoke_title", "progress_grant_frame", "progress_revoke_frame"].includes(body.action)) {
       if (authData.user.id !== PRIMARY_DEV_USER_ID) {
         return reply({ error: "Somente a DEV principal pode administrar XP, níveis e títulos." }, 403);
       }
@@ -216,7 +216,7 @@ Deno.serve(async (req) => {
       if (body.action === "progress_overview") {
         const [
           xpResult, phaseResult, attemptResult, correctResult,
-          achievementResult, auditResult, studyResult
+          achievementResult, auditResult, studyResult, frameResult
         ] = await Promise.all([
           admin.from("user_progress").select("total_xp").eq("user_id", progressTargetId).maybeSingle(),
           admin.from("user_level_progress").select("level_number, phase_number").eq("user_id", progressTargetId).eq("completed", true),
@@ -224,9 +224,10 @@ Deno.serve(async (req) => {
           admin.from("user_question_attempts").select("id", { count: "exact", head: true }).eq("user_id", progressTargetId).eq("is_correct", true),
           admin.from("user_achievements").select("achievement_key, unlocked_at").eq("user_id", progressTargetId).order("unlocked_at", { ascending: false }),
           admin.from("admin_progress_audit").select("action, xp_delta, achievement_key, previous_value, new_value, created_at, actor_id").eq("target_user_id", progressTargetId).order("created_at", { ascending: false }).limit(20),
-          admin.from("user_study_days").select("study_date").eq("user_id", progressTargetId).eq("is_verified", true).order("study_date", { ascending: false }).limit(400)
+          admin.from("user_study_days").select("study_date").eq("user_id", progressTargetId).eq("is_verified", true).order("study_date", { ascending: false }).limit(400),
+          admin.rpc("ma_admin_get_user_profile_frames", { p_actor_id: authData.user.id, p_target_user_id: progressTargetId })
         ]);
-        for (const result of [xpResult, phaseResult, attemptResult, correctResult, achievementResult, auditResult, studyResult]) {
+        for (const result of [xpResult, phaseResult, attemptResult, correctResult, achievementResult, auditResult, studyResult, frameResult]) {
           if (result.error) throw result.error;
         }
         const totalXp = Math.max(0, Number(xpResult.data?.total_xp) || 0);
@@ -240,6 +241,7 @@ Deno.serve(async (req) => {
           total_attempts: attemptResult.count || 0,
           correct_attempts: correctResult.count || 0,
           achievements: achievementResult.data || [],
+          unlocked_frames: frameResult.data || [],
           recent_admin_changes: auditResult.data || [],
           verified_study_days: (studyResult.data || []).length
         });
@@ -269,6 +271,17 @@ Deno.serve(async (req) => {
           p_grant: body.action === "progress_grant_title"
         });
         if (titleError) throw titleError;
+        return reply(result || { success: true });
+      }
+      if (body.action === "progress_grant_frame" || body.action === "progress_revoke_frame") {
+        const frameId = String(body.frame_id || "");
+        const { data: result, error: frameError } = await admin.rpc("ma_admin_set_user_profile_frame", {
+          p_actor_id: authData.user.id,
+          p_target_user_id: progressTargetId,
+          p_frame_id: frameId,
+          p_grant: body.action === "progress_grant_frame"
+        });
+        if (frameError) throw frameError;
         return reply(result || { success: true });
       }
     }
