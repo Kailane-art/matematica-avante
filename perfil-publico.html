@@ -16,7 +16,7 @@
         }
     </style>
     <title>Perfil público - Matemática Avante</title>
-    <link rel="stylesheet" href="css/style.css?v=20261205-profile-buttons1">
+    <link rel="stylesheet" href="css/style.css?v=20261205-profile-banner1">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="manifest" href="manifest.webmanifest">
@@ -38,6 +38,8 @@
 <main class="perfil-container">
 
     <section class="card-perfil identidade">
+
+        <div id="bannerPerfilPublico" class="perfil-banner-area" aria-hidden="true" hidden></div>
 
         <button id="botaoFavoritoPerfil" class="botao-favorito-perfil" type="button" aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos" hidden>
             <i data-lucide="star"></i>
@@ -1201,6 +1203,24 @@ async function carregarPerfilPublico() {
             console.warn("Não foi possível carregar a cor pública do perfil:", erroTemaPerfil);
             document.body.dataset.accentColor = "blue";
         }
+        try {
+            const { data: caminhoBanner, error: erroBanner } = await supabaseClient.rpc(
+                "get_public_profile_banner",
+                { p_username: perfil.username }
+            );
+            if (erroBanner) throw erroBanner;
+            const areaBanner = document.getElementById("bannerPerfilPublico");
+            if (areaBanner && caminhoBanner) {
+                const { data: imagemBanner } = supabaseClient.storage
+                    .from("profile-banners")
+                    .getPublicUrl(caminhoBanner);
+                areaBanner.style.backgroundImage = 'url("' + imagemBanner.publicUrl + '")';
+                areaBanner.hidden = false;
+            }
+        } catch (erroBanner) {
+            console.warn("Não foi possível carregar o banner público:", erroBanner);
+        }
+
         usuarioAtualEhDev = false;
         tipoUsuarioAtual = null;
 
