@@ -11,7 +11,7 @@
 <title>Perfil - Matemática Avante</title>
 
 
-<link rel="stylesheet" href="css/style.css?v=20261205-avatar-border2">
+<link rel="stylesheet" href="css/style.css?v=20261205-profile-frames1">
 
 
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -147,6 +147,40 @@
         </section>
                 <p id="mensagemTemaPerfil" class="mensagem-tema-perfil" role="status" aria-live="polite"></p>
     </div>
+</div>
+
+<div id="modalMoldurasPerfil" class="modal-molduras-perfil" hidden>
+    <section class="conteudo-modal-molduras-perfil" role="dialog" aria-modal="true" aria-labelledby="tituloModalMoldurasPerfil">
+        <div class="cabecalho-modal-molduras-perfil">
+            <div>
+                <h2 id="tituloModalMoldurasPerfil">Molduras do avatar</h2>
+                <p>Escolha uma moldura para exibir no seu perfil e no perfil público.</p>
+            </div>
+            <button id="fecharModalMoldurasPerfil" type="button" aria-label="Fechar molduras"><i data-lucide="x"></i></button>
+        </div>
+        <div class="lista-molduras-perfil">
+            <button type="button" class="opcao-moldura-perfil" data-moldura-perfil="bronze" aria-pressed="false">
+                <span class="amostra-moldura moldura-bronze"><i data-lucide="user-round"></i></span>
+                <span class="dados-moldura-perfil"><strong>Bronze</strong><small>Comum</small></span>
+                <span class="estado-moldura-perfil">Equipar</span>
+            </button>
+            <button type="button" class="opcao-moldura-perfil" data-moldura-perfil="silver" aria-pressed="false">
+                <span class="amostra-moldura moldura-prata"><i data-lucide="user-round"></i></span>
+                <span class="dados-moldura-perfil"><strong>Prata</strong><small>Comum</small></span>
+                <span class="estado-moldura-perfil">Equipar</span>
+            </button>
+            <button type="button" class="opcao-moldura-perfil" data-moldura-perfil="gold" aria-pressed="false">
+                <span class="amostra-moldura moldura-ouro"><i data-lucide="user-round"></i></span>
+                <span class="dados-moldura-perfil"><strong>Ouro</strong><small>Rara</small></span>
+                <span class="estado-moldura-perfil">Equipar</span>
+            </button>
+        </div>
+        <p class="aviso-molduras-perfil">As três molduras estão disponíveis nesta etapa. As regras de desbloqueio serão definidas posteriormente.</p>
+        <div class="acoes-modal-molduras-perfil">
+            <button id="botaoRemoverMolduraPerfil" type="button">Remover moldura</button>
+        </div>
+        <p id="mensagemMoldurasPerfil" class="mensagem-molduras-perfil" role="status" aria-live="polite"></p>
+    </section>
 </div>
 
 <header>
@@ -485,6 +519,11 @@ Alterar avatar
 
 Tema
 
+</button>
+
+<button id="botaoMoldurasPerfil" type="button">
+    <i data-lucide="circle-dot"></i>
+    Molduras
 </button>
 
 
@@ -1731,6 +1770,102 @@ if (botaoSair) {
 
     carregarCorSalva();
     carregarBannerSalvo();
+})();
+</script>
+
+
+<script>
+(function configurarMoldurasPerfil() {
+    const avatar = document.querySelector("body.pagina-perfil .avatar-area");
+    const modal = document.getElementById("modalMoldurasPerfil");
+    const abrir = document.getElementById("botaoMoldurasPerfil");
+    const fechar = document.getElementById("fecharModalMoldurasPerfil");
+    const opcoes = Array.from(document.querySelectorAll("[data-moldura-perfil]"));
+    const remover = document.getElementById("botaoRemoverMolduraPerfil");
+    const mensagem = document.getElementById("mensagemMoldurasPerfil");
+    const moldurasPermitidas = ["bronze", "silver", "gold"];
+    if (!avatar || !modal || !abrir) return;
+
+    function aplicarMoldura(id) {
+        const moldura = moldurasPermitidas.includes(id) ? id : null;
+        if (moldura) avatar.dataset.molduraPerfil = moldura;
+        else delete avatar.dataset.molduraPerfil;
+        opcoes.forEach(function(opcao) {
+            const selecionada = opcao.dataset.molduraPerfil === moldura;
+            opcao.setAttribute("aria-pressed", String(selecionada));
+            const estado = opcao.querySelector(".estado-moldura-perfil");
+            if (estado) estado.textContent = selecionada ? "Em uso" : "Equipar";
+        });
+        if (remover) remover.disabled = !moldura;
+    }
+
+    async function carregarMoldura() {
+        try {
+            const { data, error } = await supabaseClient.rpc("ma_get_my_profile_frame");
+            if (error) throw error;
+            aplicarMoldura(data);
+        } catch (erro) {
+            console.error("Não foi possível carregar a moldura do perfil:", erro);
+            mensagem.textContent = "Não foi possível carregar sua moldura.";
+        }
+    }
+
+    abrir.addEventListener("click", function() {
+        modal.hidden = false;
+        if (window.lucide) window.lucide.createIcons();
+    });
+    if (fechar) fechar.addEventListener("click", function() { modal.hidden = true; });
+    modal.addEventListener("click", function(evento) {
+        if (evento.target === modal) modal.hidden = true;
+    });
+    document.addEventListener("keydown", function(evento) {
+        if (evento.key === "Escape" && !modal.hidden) modal.hidden = true;
+    });
+
+    opcoes.forEach(function(opcao) {
+        opcao.addEventListener("click", async function() {
+            const id = opcao.dataset.molduraPerfil;
+            if (!moldurasPermitidas.includes(id)) return;
+            opcoes.forEach(item => item.disabled = true);
+            if (remover) remover.disabled = true;
+            mensagem.textContent = "Salvando moldura...";
+            try {
+                const { data, error } = await supabaseClient.rpc(
+                    "ma_set_my_profile_frame",
+                    { p_frame_id: id }
+                );
+                if (error) throw error;
+                aplicarMoldura(data || id);
+                mensagem.textContent = "Moldura equipada e salva no seu perfil público.";
+            } catch (erro) {
+                console.error("Não foi possível equipar a moldura:", erro);
+                mensagem.textContent = erro?.message || "Não foi possível equipar essa moldura.";
+            } finally {
+                opcoes.forEach(item => item.disabled = false);
+                if (remover) remover.disabled = !avatar.dataset.molduraPerfil;
+            }
+        });
+    });
+
+    if (remover) remover.addEventListener("click", async function() {
+        remover.disabled = true;
+        opcoes.forEach(item => item.disabled = true);
+        mensagem.textContent = "Removendo moldura...";
+        try {
+            const { error } = await supabaseClient.rpc("ma_set_my_profile_frame", { p_frame_id: null });
+            if (error) throw error;
+            aplicarMoldura(null);
+            mensagem.textContent = "Moldura removida.";
+        } catch (erro) {
+            console.error("Não foi possível remover a moldura:", erro);
+            mensagem.textContent = erro?.message || "Não foi possível remover a moldura.";
+        } finally {
+            opcoes.forEach(item => item.disabled = false);
+            remover.disabled = !avatar.dataset.molduraPerfil;
+        }
+    });
+
+    carregarMoldura();
 })();
 </script>
 
