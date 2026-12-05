@@ -11,7 +11,7 @@
 <title>Perfil - Matemática Avante</title>
 
 
-<link rel="stylesheet" href="css/style.css?v=20261205-profile-frames1">
+<link rel="stylesheet" href="css/style.css?v=20261205-darkness-frame1">
 
 
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -174,8 +174,13 @@
                 <span class="dados-moldura-perfil"><strong>Ouro</strong><small>Rara</small></span>
                 <span class="estado-moldura-perfil">Equipar</span>
             </button>
+            <button type="button" class="opcao-moldura-perfil" data-moldura-perfil="darkness" aria-pressed="false">
+                <span class="amostra-moldura moldura-trevas"><i data-lucide="user-round"></i></span>
+                <span class="dados-moldura-perfil"><strong>Aura das Trevas</strong><small>Mítica</small></span>
+                <span class="estado-moldura-perfil">Equipar</span>
+            </button>
         </div>
-        <p class="aviso-molduras-perfil">As três molduras estão disponíveis nesta etapa. As regras de desbloqueio serão definidas posteriormente.</p>
+        <p class="aviso-molduras-perfil">As quatro molduras estão disponíveis nesta etapa. As regras de desbloqueio serão definidas posteriormente.</p>
         <div class="acoes-modal-molduras-perfil">
             <button id="botaoRemoverMolduraPerfil" type="button">Remover moldura</button>
         </div>
@@ -1783,7 +1788,7 @@ if (botaoSair) {
     const opcoes = Array.from(document.querySelectorAll("[data-moldura-perfil]"));
     const remover = document.getElementById("botaoRemoverMolduraPerfil");
     const mensagem = document.getElementById("mensagemMoldurasPerfil");
-    const moldurasPermitidas = ["bronze", "silver", "gold"];
+    const moldurasPermitidas = ["bronze", "silver", "gold", "darkness"];
     if (!avatar || !modal || !abrir) return;
 
     function aplicarMoldura(id) {
