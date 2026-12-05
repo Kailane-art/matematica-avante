@@ -437,8 +437,19 @@ if (mensagemInicio && descricaoInicio) {
             ? `Olá, ${nomeUsuario}!`
             : "Olá!";
 
-        descricaoInicio.textContent =
-            "Pronto para continuar aprendendo matemática?";
+        const mensagensAluno = [
+            "Pronto para continuar aprendendo matemática?",
+            "Cada problema resolvido é mais um passo rumo ao domínio da matemática.",
+            "Não importa quantas tentativas sejam necessárias. O importante é continuar evoluindo.",
+            "Estude, pratique e supere seus próprios limites. Sua próxima conquista está mais perto!",
+            "Seu esforço de hoje constrói o conhecimento que você levará para o futuro."
+        ];
+
+        const indiceAleatorio = Math.floor(
+            Math.random() * mensagensAluno.length
+        );
+
+        descricaoInicio.textContent = mensagensAluno[indiceAleatorio];
 
     }
 
