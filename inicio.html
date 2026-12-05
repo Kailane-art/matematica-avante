@@ -531,6 +531,20 @@ async function carregarAvatarInicio() {
 
     try {
 
+        // Mostra o avatar salvo localmente antes da consulta ao perfil.
+        const { data: sessaoInicial } = await supabaseClient.auth.getSession();
+        const usuarioInicial = sessaoInicial?.session?.user;
+        const avatarEmCache = usuarioInicial
+            ? localStorage.getItem("avatarPath:" + usuarioInicial.id)
+            : null;
+
+        if (avatarEmCache) {
+            const { data: imagemCache } = supabaseClient.storage
+                .from("avatars")
+                .getPublicUrl(avatarEmCache);
+            avatarInicio.src = imagemCache.publicUrl;
+        }
+
         const {
             data: { user },
             error: erroUsuario
@@ -551,8 +565,12 @@ async function carregarAvatarInicio() {
         }
 
         if (!perfil || !perfil.avatar_path) {
+            localStorage.removeItem("avatarPath:" + user.id);
+            avatarInicio.removeAttribute("src");
             return;
         }
+
+        localStorage.setItem("avatarPath:" + user.id, perfil.avatar_path);
 
         const { data } = supabaseClient
             .storage
