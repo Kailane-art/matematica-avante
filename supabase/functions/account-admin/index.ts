@@ -98,8 +98,17 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "Método não permitido." }, 405);
   try {
-    const body = await req.json();
-    if (body?.action === "cleanup") {
+    let body: Record<string, unknown>;
+    try {
+      const parsed = await req.json();
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return reply({ error: "Corpo da solicitação inválido." }, 400);
+      }
+      body = parsed as Record<string, unknown>;
+    } catch {
+      return reply({ error: "Corpo JSON inválido." }, 400);
+    }
+    if (body.action === "cleanup") {
       const secret = req.headers.get("x-cron-secret") || "";
       const { data: allowed, error } = await admin.rpc("verify_account_cleanup_secret", { p_secret: secret });
       if (error || allowed !== true) return reply({ error: "Não autorizado." }, 401);
@@ -125,6 +134,15 @@ Deno.serve(async (req) => {
     const { data: actor, error: actorError } = await admin.from("profiles").select("tipo_usuario")
       .eq("id", authData.user.id).maybeSingle();
     if (actorError || actor?.tipo_usuario !== "dev") return reply({ error: "Somente contas DEV podem executar ações administrativas." }, 403);
+
+    if (body.action === "security_overview") {
+      if (authData.user.id !== PRIMARY_DEV_USER_ID) {
+        return reply({ error: "Somente a DEV principal pode consultar o painel de segurança." }, 403);
+      }
+      const { data: overview, error: overviewError } = await admin.rpc("ma_admin_security_overview");
+      if (overviewError) throw overviewError;
+      return reply(overview || {});
+    }
 
     if (body.action === "list_users") {
       // A listagem geral de perfis fica restrita à DEV principal.
@@ -155,13 +173,188 @@ Deno.serve(async (req) => {
       return reply({ users: users || [] });
     }
 
+
+    if (["progress_search", "progress_overview", "progress_adjust_xp", "progress_grant_title", "progress_revoke_title"].includes(body.action)) {
+      if (authData.user.id !== PRIMARY_DEV_USER_ID) {
+        return reply({ error: "Somente a DEV principal pode administrar XP, níveis e títulos." }, 403);
+      }
+
+      if (body.action === "progress_search") {
+        const search = String(body.search || "").trim().slice(0, 80)
+          .replace(/[,%()]/g, " ").replace(/\\\\/g, " ").replace(/^@/, "").trim();
+        let query = admin.from("profiles")
+          .select("id, display_name, username, tipo_usuario, created_at")
+          .order("created_at", { ascending: false }).limit(30);
+        if (search) {
+          const pattern = "%" + search + "%";
+          query = query.or("display_name.ilike." + pattern + ",username.ilike." + pattern);
+        }
+        const { data: users, error: searchError } = await query;
+        if (searchError) throw searchError;
+        return reply({ users: users || [] });
+      }
+
+      const progressTargetId = String(body.target_user_id || "");
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(progressTargetId)) {
+        return reply({ error: "Usuário de destino inválido." }, 400);
+      }
+      const { data: progressTarget, error: progressTargetError } = await admin.from("profiles")
+        .select("id, username, display_name, tipo_usuario")
+        .eq("id", progressTargetId).maybeSingle();
+      if (progressTargetError) throw progressTargetError;
+      if (!progressTarget) return reply({ error: "Perfil não encontrado." }, 404);
+
+      if (body.action === "progress_overview") {
+        const [
+          xpResult, phaseResult, attemptResult, correctResult,
+          achievementResult, auditResult, studyResult
+        ] = await Promise.all([
+          admin.from("user_progress").select("total_xp").eq("user_id", progressTargetId).maybeSingle(),
+          admin.from("user_level_progress").select("level_number, phase_number").eq("user_id", progressTargetId).eq("completed", true),
+          admin.from("user_question_attempts").select("id", { count: "exact", head: true }).eq("user_id", progressTargetId),
+          admin.from("user_question_attempts").select("id", { count: "exact", head: true }).eq("user_id", progressTargetId).eq("is_correct", true),
+          admin.from("user_achievements").select("achievement_key, unlocked_at").eq("user_id", progressTargetId).order("unlocked_at", { ascending: false }),
+          admin.from("admin_progress_audit").select("action, xp_delta, achievement_key, previous_value, new_value, created_at, actor_id").eq("target_user_id", progressTargetId).order("created_at", { ascending: false }).limit(20),
+          admin.from("user_study_days").select("study_date").eq("user_id", progressTargetId).eq("is_verified", true).order("study_date", { ascending: false }).limit(400)
+        ]);
+        for (const result of [xpResult, phaseResult, attemptResult, correctResult, achievementResult, auditResult, studyResult]) {
+          if (result.error) throw result.error;
+        }
+        const totalXp = Math.max(0, Number(xpResult.data?.total_xp) || 0);
+        const maxLevel = progressTarget.tipo_usuario === "dev" ? 100 : 10;
+        const level = Math.min(Math.floor(totalXp / 500) + 1, maxLevel);
+        return reply({
+          user: progressTarget,
+          total_xp: totalXp,
+          level,
+          completed_phases: (phaseResult.data || []).length,
+          total_attempts: attemptResult.count || 0,
+          correct_attempts: correctResult.count || 0,
+          achievements: achievementResult.data || [],
+          recent_admin_changes: auditResult.data || [],
+          verified_study_days: (studyResult.data || []).length
+        });
+      }
+
+      if (body.action === "progress_adjust_xp") {
+        const mode = body.mode === "remove" ? "remove" : body.mode === "add" ? "add" : "";
+        const amount = Number(body.amount);
+        if (!mode || !Number.isSafeInteger(amount) || amount < 1 || amount > 1000000) {
+          return reply({ error: "Informe se deseja adicionar ou remover e uma quantidade inteira entre 1 e 1.000.000 XP." }, 400);
+        }
+        const { data: result, error: adjustError } = await admin.rpc("ma_admin_adjust_user_xp", {
+          p_actor_id: authData.user.id,
+          p_target_user_id: progressTargetId,
+          p_delta: mode === "add" ? amount : -amount
+        });
+        if (adjustError) throw adjustError;
+        return reply(result || { success: true });
+      }
+
+      if (body.action === "progress_grant_title" || body.action === "progress_revoke_title") {
+        const achievementKey = String(body.achievement_key || "");
+        const { data: result, error: titleError } = await admin.rpc("ma_admin_set_user_achievement", {
+          p_actor_id: authData.user.id,
+          p_target_user_id: progressTargetId,
+          p_achievement_key: achievementKey,
+          p_grant: body.action === "progress_grant_title"
+        });
+        if (titleError) throw titleError;
+        return reply(result || { success: true });
+      }
+    }
+
     const targetId = String(body?.target_user_id || "");
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(targetId) || targetId === authData.user.id) {
       return reply({ error: "Usuário de destino inválido." }, 400);
     }
+    // Exclusão definitiva é uma operação irreversível e exclusiva da DEV principal.
+    // A checagem ocorre antes de consultar o alvo ou executar qualquer efeito colateral.
+    if (body.action === "delete" && authData.user.id !== PRIMARY_DEV_USER_ID) {
+      return reply({ error: "Somente a DEV principal pode excluir definitivamente contas." }, 403);
+    }
+
     const { data: target, error: targetError } = await admin.from("profiles").select("id, username, tipo_usuario")
       .eq("id", targetId).maybeSingle();
     if (targetError || !target) return reply({ error: "Perfil não encontrado." }, 404);
+
+    if (body.action === "promote_to_dev") {
+      if (authData.user.id !== PRIMARY_DEV_USER_ID) {
+        return reply({ error: "Somente a DEV principal pode promover contas para DEV." }, 403);
+      }
+      if (target.tipo_usuario === "dev") {
+        return reply({ error: "Esta conta já é DEV." }, 409);
+      }
+
+      const expectedCommand = "/TIA_DEV @" + target.username;
+      if (typeof body.confirmation_command !== "string" || body.confirmation_command !== expectedCommand) {
+        return reply({ error: "O comando de confirmação não corresponde exatamente ao usuário selecionado." }, 409);
+      }
+
+      const { data: restriction, error: restrictionError } = await admin.from("account_restrictions")
+        .select("restriction_type, expires_at").eq("user_id", targetId).maybeSingle();
+      if (restrictionError) throw restrictionError;
+      const restrictionActive = restriction?.restriction_type === "pending_deletion" ||
+        (restriction?.restriction_type === "temporary_suspension" &&
+          new Date(restriction.expires_at).getTime() > Date.now());
+      if (restrictionActive) {
+        return reply({ error: "Não é possível promover uma conta com restrição administrativa ativa." }, 409);
+      }
+
+      const { data: updatedProfile, error: promotionError } = await admin.from("profiles")
+        .update({ tipo_usuario: "dev" })
+        .eq("id", targetId)
+        .eq("tipo_usuario", target.tipo_usuario)
+        .select("id")
+        .maybeSingle();
+      if (promotionError) throw promotionError;
+      if (!updatedProfile) {
+        return reply({ error: "O tipo desta conta foi alterado durante a confirmação. Atualize o perfil e tente novamente." }, 409);
+      }
+
+      console.info("account-admin: promote_to_dev", JSON.stringify({
+        actor_id: authData.user.id,
+        target_user_id: targetId,
+        target_username: target.username,
+        promoted_at: new Date().toISOString()
+      }));
+      return reply({ success: true, promoted_username: target.username });
+    }
+
+    if (body.action === "demote_dev") {
+      if (authData.user.id !== PRIMARY_DEV_USER_ID) {
+        return reply({ error: "Somente a DEV principal pode transformar outra conta DEV em aluno." }, 403);
+      }
+      if (target.tipo_usuario !== "dev") {
+        return reply({ error: "Esta conta não é DEV." }, 409);
+      }
+
+      const expectedCommand = "/TIA_ALUNO @" + target.username;
+      if (typeof body.confirmation_command !== "string" || body.confirmation_command !== expectedCommand) {
+        return reply({ error: "O comando de confirmação não corresponde exatamente ao usuário selecionado." }, 409);
+      }
+
+      const { data: updatedProfile, error: demotionError } = await admin.from("profiles")
+        .update({ tipo_usuario: "aluno" })
+        .eq("id", targetId)
+        .eq("tipo_usuario", "dev")
+        .select("id")
+        .maybeSingle();
+      if (demotionError) throw demotionError;
+      if (!updatedProfile) {
+        return reply({ error: "O tipo desta conta foi alterado durante a confirmação. Atualize o perfil e tente novamente." }, 409);
+      }
+
+      const sessionsRevoked = await revokeUserSessions(targetId);
+      console.info("account-admin: demote_dev", JSON.stringify({
+        actor_id: authData.user.id,
+        target_user_id: targetId,
+        target_username: target.username,
+        sessions_revoked: sessionsRevoked,
+        demoted_at: new Date().toISOString()
+      }));
+      return reply({ success: true, demoted_username: target.username, sessions_revoked: sessionsRevoked });
+    }
 
     const actionsRestrictedForDevTargets = ["ban", "suspend", "restore", "unsuspend"];
     if (
@@ -327,7 +520,7 @@ Deno.serve(async (req) => {
     }
     return reply({ error: "Ação administrativa desconhecida." }, 400);
   } catch (error) {
-    console.error("account-admin:", error);
-    return reply({ error: error instanceof Error ? error.message : "Erro interno." }, 400);
+    console.error("account-admin: falha interna", error);
+    return reply({ error: "Não foi possível concluir a operação administrativa agora." }, 500);
   }
 });
