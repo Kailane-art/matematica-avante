@@ -3235,9 +3235,7 @@ function maPrepararNotificacaoTitulo() {
     fechar.textContent = "Fechar";
     fechar.addEventListener("click", maFecharNotificacaoTitulo);
 
-    chamada.textContent = item.chamada || "Parabéns! Você acabou de receber uma conquista";
-    const icone = notificacao.querySelector(".ma-icone-conquista");
-    if (icone) icone.textContent = item.icone || "🏆";
+    chamada.textContent = "Parabéns! Você acabou de receber o título";
     chamada.appendChild(nome);
     cartao.append(icone, chamada, descricao, fechar);
     notificacao.appendChild(cartao);
@@ -3266,9 +3264,14 @@ function maExibirProximaNotificacaoTitulo() {
     const notificacao = document.getElementById("maNotificacaoNovoTitulo");
     const nome = notificacao.querySelector(".ma-notificacao-titulo-nome");
     const descricao = notificacao.querySelector(".ma-notificacao-titulo-descricao");
+    const chamada = notificacao.querySelector(".ma-notificacao-titulo-chamada");
+    const icone = notificacao.querySelector(".ma-icone-conquista");
 
     nome.textContent = item.nome;
     descricao.textContent = item.descricao;
+    chamada.textContent = item.chamada || "Parabéns! Você acabou de receber o título";
+    chamada.appendChild(nome);
+    if (icone) icone.textContent = item.icone || "🏆";
     notificacao.classList.add("ma-visivel");
     maNotificacaoTituloVisivel = true;
 
