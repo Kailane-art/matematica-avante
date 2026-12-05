@@ -80,7 +80,7 @@ $function$;
 revoke all on function private.ma_sync_level_profile_frames() from public, anon, authenticated;
 
 create trigger ma_sync_level_profile_frames
-after insert or update of completed on public.user_level_progress
+after insert or update on public.user_level_progress
 for each row
 when (new.completed = true)
 execute function private.ma_sync_level_profile_frames();
@@ -103,7 +103,7 @@ $function$;
 revoke all on function private.ma_sync_teacher_profile_frame() from public, anon, authenticated;
 
 create trigger ma_sync_teacher_profile_frame
-after insert or update of tipo_usuario, status_professor on public.profiles
+after insert or update on public.profiles
 for each row
 execute function private.ma_sync_teacher_profile_frame();
 
@@ -162,7 +162,7 @@ $function$;
 revoke all on function private.ma_sync_darkness_profile_frame_trigger() from public, anon, authenticated;
 
 create trigger ma_sync_darkness_profile_frame
-after insert or update of status, winner_id on private.friend_challenges
+after insert or update on private.friend_challenges
 for each row
 when (new.status = 'completed')
 execute function private.ma_sync_darkness_profile_frame_trigger();
