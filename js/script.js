@@ -3407,9 +3407,59 @@ async function maVerificarNovasMolduras() {
     }
 }
 
+async function maVerificarNovaNotificacaoPremium() {
+    if (
+        !supabaseClient ||
+        paginaLogin ||
+        paginaAtual === "painel-dev.html" ||
+        window.maVerificacaoPremiumEmAndamento
+    ) return;
+
+    window.maVerificacaoPremiumEmAndamento = true;
+
+    try {
+        const { data: { user }, error: erroUsuario } = await obterUsuarioAutenticado();
+        if (erroUsuario || !user) return;
+
+        const { data, error } = await supabaseClient.rpc("ma_claim_my_premium_notification");
+        if (error) throw error;
+        if (!data || typeof data !== "object") return;
+
+        const ehRenovacao = data.event_type === "renewal";
+        const duracao = data.permanent === true
+            ? "Duração: Premium permanente."
+            : "Duração: " + Math.max(1, Number(data.duration_days) || 1) + " dias.";
+        const plano = data.plan_type === "mensal"
+            ? "Plano mensal."
+            : data.plan_type === "anual"
+                ? "Plano anual."
+                : "Concessão personalizada.";
+
+        maFilaNotificacoesTitulos.push({
+            nome: "Matemática Avante Premium",
+            descricao: (ehRenovacao
+                ? "Seu acesso Premium foi renovado."
+                : "Sua conta agora tem acesso aos benefícios exclusivos do Matemática Avante.") +
+                " " + duracao + " " + plano,
+            chamada: ehRenovacao
+                ? "Seu Premium foi renovado!"
+                : "Parabéns! Você agora é Premium!",
+            icone: "👑"
+        });
+
+        maExibirProximaNotificacaoTitulo();
+    } catch (erro) {
+        console.error("Não foi possível verificar a notificação de aquisição Premium:", erro);
+    } finally {
+        window.maVerificacaoPremiumEmAndamento = false;
+    }
+}
+
 if (paginaAtual !== "painel-dev.html") {
+    maVerificarNovaNotificacaoPremium();
     maVerificarNovosTitulos();
     maVerificarNovasMolduras();
+    setInterval(maVerificarNovaNotificacaoPremium, 12000);
     setInterval(maVerificarNovosTitulos, 12000);
     setInterval(maVerificarNovasMolduras, 12000);
 }
