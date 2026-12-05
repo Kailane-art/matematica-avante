@@ -2162,12 +2162,14 @@
                     const selecionar = document.createElement("button");
                     selecionar.type = "button";
                     selecionar.className = "painel-dev-usuario-info";
-                    selecionar.textContent = "Selecionar";
-                    selecionar.setAttribute("aria-label", "Gerenciar Premium de @" + (usuario.username || "usuário"));
+                    selecionar.innerHTML = '<i data-lucide="user-check" aria-hidden="true"></i>';
+                    selecionar.title = "Selecionar usuário";
+                    selecionar.setAttribute("aria-label", "Selecionar usuário para gerenciar o Premium de @" + (usuario.username || "usuário"));
                     selecionar.addEventListener("click", () => selecionarUsuario(usuario));
                     item.append(info, selecionar);
                     resultados.appendChild(item);
                 });
+                if (window.lucide) lucide.createIcons();
             }
 
             async function pesquisarUsuarios(event) {
