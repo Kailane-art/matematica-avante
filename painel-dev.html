@@ -517,11 +517,32 @@
                                 </div>
                                 <small>Os ajustes não alteram partidas, vitórias ou rankings.</small>
                             </section>
+                            <section class="painel-dev-seguranca-bloco">
+                                <h3>Administrar molduras</h3>
+                                <label for="molduraProgressao">Moldura</label>
+                                <select id="molduraProgressao">
+                                    <option value="">Selecione uma moldura</option>
+                                    <option value="bronze">Bronze</option>
+                                    <option value="silver">Prata</option>
+                                    <option value="gold">Ouro</option>
+                                    <option value="crystal">Cristalina Docente</option>
+                                    <option value="darkness">Aura das Trevas</option>
+                                </select>
+                                <div class="painel-dev-progressao-botoes">
+                                    <button type="button" id="concederMolduraProgressao">Disponibilizar moldura</button>
+                                    <button type="button" id="retirarMolduraProgressao">Retirar moldura</button>
+                                </div>
+                                <small>A concessão administrativa desbloqueia a moldura permanentemente, sem alterar o requisito original da conquista.</small>
+                            </section>
                         </div>
                         <p id="mensagemAcaoProgressao" class="painel-dev-estado" role="status" aria-live="polite"></p>
                         <section class="painel-dev-seguranca-bloco painel-dev-progressao-titulos">
                             <h3>Títulos atuais</h3>
                             <div id="listaTitulosProgressao" class="painel-dev-progressao-lista"><p>Carregando...</p></div>
+                        </section>
+                        <section class="painel-dev-seguranca-bloco painel-dev-progressao-titulos">
+                            <h3>Molduras desbloqueadas</h3>
+                            <div id="listaMoldurasProgressao" class="painel-dev-progressao-lista"><p>Carregando...</p></div>
                         </section>
                         <section class="painel-dev-seguranca-bloco painel-dev-progressao-historico">
                             <h3>Histórico de alterações administrativas</h3>
