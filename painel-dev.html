@@ -522,6 +522,7 @@
                                 <label for="molduraProgressao">Moldura</label>
                                 <select id="molduraProgressao">
                                     <option value="">Selecione uma moldura</option>
+                                    <option value="__todas__">Todas as molduras</option>
                                     <option value="bronze">Bronze</option>
                                     <option value="silver">Prata</option>
                                     <option value="gold">Ouro</option>
@@ -532,7 +533,7 @@
                                     <button type="button" id="concederMolduraProgressao">Disponibilizar moldura</button>
                                     <button type="button" id="retirarMolduraProgressao">Retirar moldura</button>
                                 </div>
-                                <small>A concessão administrativa desbloqueia a moldura permanentemente, sem alterar o requisito original da conquista.</small>
+                                <small>A concessão administrativa desbloqueia a moldura permanentemente, sem alterar o requisito original. A Cristalina Docente pode ser desbloqueada novamente pela regra automática se a conta cumprir o critério de professor.</small>
                             </section>
                         </div>
                         <p id="mensagemAcaoProgressao" class="painel-dev-estado" role="status" aria-live="polite"></p>
@@ -2214,24 +2215,70 @@
                 darkness: "Aura das Trevas"
             };
 
+            async function concederTodasMolduras() {
+                if (!usuarioSelecionado || carregando) return;
+                const molduras = Object.keys(nomesMoldurasAdmin);
+                const confirmacao = `Disponibilizar todas as ${molduras.length} molduras para @${usuarioSelecionado.username}? As que já estiverem desbloqueadas serão mantidas.`;
+                if (!window.confirm(confirmacao)) return;
+                carregando = true;
+                mensagem.textContent = "Disponibilizando todas as molduras...";
+                let concedidas = 0;
+                let jaPossuia = 0;
+                try {
+                    for (const frame_id of molduras) {
+                        const data = await chamarAdmin("progress_grant_frame", { target_user_id: usuarioSelecionado.id, frame_id });
+                        if (data.changed === false) jaPossuia++;
+                        else concedidas++;
+                    }
+                    mensagem.textContent = concedidas
+                        ? `Operação concluída: ${concedidas} moldura(s) disponibilizada(s). ${jaPossuia} já estavam desbloqueadas.`
+                        : `A conta já possuía todas as ${jaPossuia} molduras disponíveis.`;
+                    await carregarDetalhes();
+                } catch (erro) {
+                    console.error("Erro ao disponibilizar todas as molduras:", erro);
+                    mensagem.textContent = `Operação interrompida após ${concedidas + jaPossuia} de ${molduras.length} molduras processadas. ${concedidas} disponibilizada(s), ${jaPossuia} já existentes. Erro: ` + (erro.message || "falha desconhecida");
+                    try { await carregarDetalhes(); } catch (erroAtualizacao) { console.error("Erro ao atualizar molduras após concessão parcial:", erroAtualizacao); }
+                } finally { carregando = false; }
+            }
+
+            async function retirarTodasMolduras() {
+                if (!usuarioSelecionado || carregando) return;
+                const molduras = Object.keys(nomesMoldurasAdmin);
+                const confirmacao = `Retirar as ${molduras.length} molduras de @${usuarioSelecionado.username}? Todas as molduras equipadas nessa conta serão removidas e desequipadas. A Cristalina Docente poderá ser desbloqueada novamente pela regra automática se a conta cumprir o critério de professor.`;
+                if (!window.confirm(confirmacao)) return;
+                carregando = true;
+                mensagem.textContent = "Retirando todas as molduras...";
+                let retiradas = 0;
+                let jaNaoPossuia = 0;
+                try {
+                    for (const frame_id of molduras) {
+                        const data = await chamarAdmin("progress_revoke_frame", { target_user_id: usuarioSelecionado.id, frame_id });
+                        if (data.changed === false) jaNaoPossuia++;
+                        else retiradas++;
+                    }
+                    mensagem.textContent = retiradas
+                        ? `Operação concluída: ${retiradas} moldura(s) retirada(s). ${jaNaoPossuia} já não estavam desbloqueadas.`
+                        : `Nenhuma moldura precisou ser retirada. A conta já não possuía as ${jaNaoPossuia} molduras disponíveis.`;
+                    await carregarDetalhes();
+                } catch (erro) {
+                    console.error("Erro ao retirar todas as molduras:", erro);
+                    mensagem.textContent = `Operação interrompida após ${retiradas + jaNaoPossuia} de ${molduras.length} molduras processadas. ${retiradas} retirada(s), ${jaNaoPossuia} já ausentes. Erro: ` + (erro.message || "falha desconhecida");
+                    try { await carregarDetalhes(); } catch (erroAtualizacao) { console.error("Erro ao atualizar molduras após retirada parcial:", erroAtualizacao); }
+                } finally { carregando = false; }
+            }
+
             document.getElementById("concederMolduraProgressao").addEventListener("click", () => {
                 const frameId = seletorMoldura.value;
                 if (!frameId) { mensagem.textContent = "Selecione uma moldura."; return; }
-                executarAcao(
-                    "progress_grant_frame",
-                    { frame_id: frameId },
-                    `Disponibilizar a moldura "${nomesMoldurasAdmin[frameId]}" para @${usuarioSelecionado.username}?`
-                );
+                if (frameId === "__todas__") { concederTodasMolduras(); return; }
+                executarAcao("progress_grant_frame", { frame_id: frameId }, `Disponibilizar a moldura "${nomesMoldurasAdmin[frameId]}" para @${usuarioSelecionado.username}?`);
             });
 
             document.getElementById("retirarMolduraProgressao").addEventListener("click", () => {
                 const frameId = seletorMoldura.value;
                 if (!frameId) { mensagem.textContent = "Selecione uma moldura."; return; }
-                executarAcao(
-                    "progress_revoke_frame",
-                    { frame_id: frameId },
-                    `Retirar a moldura "${nomesMoldurasAdmin[frameId]}" de @${usuarioSelecionado.username}? Se estiver equipada, ela também será desequipada.`
-                );
+                if (frameId === "__todas__") { retirarTodasMolduras(); return; }
+                executarAcao("progress_revoke_frame", { frame_id: frameId }, `Retirar a moldura "${nomesMoldurasAdmin[frameId]}" de @${usuarioSelecionado.username}? Se estiver equipada, ela também será desequipada.`);
             });
 
             formulario.addEventListener("submit", pesquisarUsuarios);
