@@ -1009,16 +1009,14 @@ function mostrarFotoPerfil(url) {
 
 }
 
-function obterUrlPublicaAvatar(caminho, forcarAtualizacao = false) {
+function obterUrlPublicaAvatar(caminho) {
 
     const { data } = supabaseClient
         .storage
         .from("avatars")
         .getPublicUrl(caminho);
 
-    return forcarAtualizacao
-        ? data.publicUrl + "?v=" + Date.now()
-        : data.publicUrl;
+    return data.publicUrl;
 
 }
 
@@ -1104,7 +1102,7 @@ async function salvarAvatarNaNuvem(arquivo, usuario) {
         .storage
         .from("avatars")
         .upload(caminho, arquivoOtimizado, {
-            cacheControl: "300",
+            cacheControl: "31536000",
             contentType: tipoArquivo,
             upsert: false
         });
@@ -1154,6 +1152,17 @@ async function carregarAvatarDaConta() {
     }
 
     try {
+
+        // Exibe o último avatar conhecido enquanto consulta a versão atual.
+        const { data: sessaoInicial } = await supabaseClient.auth.getSession();
+        const usuarioInicial = sessaoInicial?.session?.user;
+        const avatarEmCache = usuarioInicial
+            ? localStorage.getItem("avatarPath:" + usuarioInicial.id)
+            : null;
+
+        if (avatarEmCache) {
+            mostrarFotoPerfil(obterUrlPublicaAvatar(avatarEmCache));
+        }
 
         const {
             data: { user },
@@ -1292,11 +1301,12 @@ async function carregarAvatarDaConta() {
 
         if (perfil.avatar_path) {
 
-            mostrarFotoPerfil(
-                obterUrlPublicaAvatar(perfil.avatar_path)
-            );
+            localStorage.setItem("avatarPath:" + user.id, perfil.avatar_path);
+            mostrarFotoPerfil(obterUrlPublicaAvatar(perfil.avatar_path));
 
         } else {
+
+            localStorage.removeItem("avatarPath:" + user.id);
 
             // Migra a foto antiga do navegador para a conta, se existir.
 
@@ -1319,9 +1329,8 @@ async function carregarAvatarDaConta() {
                         user
                     );
 
-                    mostrarFotoPerfil(
-                        obterUrlPublicaAvatar(caminho, true)
-                    );
+                    localStorage.setItem("avatarPath:" + user.id, caminho);
+                    mostrarFotoPerfil(obterUrlPublicaAvatar(caminho));
 
                     localStorage.removeItem("fotoPerfil");
 
@@ -1400,9 +1409,8 @@ if (uploadFoto) {
                 throw error || new Error("Não foi possível confirmar a foto salva.");
             }
 
-            mostrarFotoPerfil(
-                obterUrlPublicaAvatar(perfilAtualizado.avatar_path, true)
-            );
+            localStorage.setItem("avatarPath:" + user.id, perfilAtualizado.avatar_path);
+            mostrarFotoPerfil(obterUrlPublicaAvatar(perfilAtualizado.avatar_path));
 
             localStorage.removeItem("fotoPerfil");
 
