@@ -16,9 +16,10 @@
         }
     </style>
     <title>Perfil público - Matemática Avante</title>
-    <link rel="stylesheet" href="css/style.css?v=20261205-crystal-png1">
+    <link rel="stylesheet" href="css/style.css?v=20261205-molduras1">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/molduras.js?v=20261205-catalog1"></script>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
@@ -1247,7 +1248,7 @@ async function carregarPerfilPublico() {
             );
             if (erroMoldura) throw erroMoldura;
             const areaAvatar = foto.parentElement;
-            if (areaAvatar && ["bronze", "silver", "gold", "crystal", "darkness"].includes(moldura)) {
+            if (areaAvatar && window.MA_MOLDURAS?.ids.includes(moldura)) {
                 areaAvatar.dataset.molduraPerfil = moldura;
             }
         } catch (erroMoldura) {
