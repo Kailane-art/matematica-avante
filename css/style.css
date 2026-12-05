@@ -9352,7 +9352,7 @@ body.pagina-perfil-publico .perfil-banner-area {
     top: 0;
     left: 0;
     width: 100%;
-    height: 245px;
+    height: 205px;
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
@@ -9365,9 +9365,15 @@ body.pagina-perfil-publico .perfil-banner-area[hidden] {
 }
 
 body.pagina-perfil .card-perfil.identidade > :not(.perfil-banner-area),
-body.pagina-perfil-publico .card-perfil.identidade > :not(.perfil-banner-area) {
+body.pagina-perfil-publico .card-perfil.identidade > :not(.perfil-banner-area):not(.botao-favorito-perfil):not(.botao-informacao-admin-perfil) {
     position: relative;
     z-index: 1;
+}
+
+body.pagina-perfil-publico .botao-favorito-perfil,
+body.pagina-perfil-publico .botao-informacao-admin-perfil {
+    position: absolute;
+    z-index: 3;
 }
 
 body.pagina-perfil .avatar-area,
