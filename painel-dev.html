@@ -1781,6 +1781,7 @@
             const detalhes = document.getElementById("detalhesProgressao");
             const mensagem = document.getElementById("mensagemAcaoProgressao");
             const seletorTitulo = document.getElementById("tituloProgressao");
+            const seletorMoldura = document.getElementById("molduraProgressao");
             let usuarioSelecionado = null;
             let carregando = false;
 
@@ -1975,6 +1976,27 @@
                     });
                 }
 
+                const nomesMolduras = {
+                    bronze: "Bronze",
+                    silver: "Prata",
+                    gold: "Ouro",
+                    crystal: "Cristalina Docente",
+                    darkness: "Aura das Trevas"
+                };
+                const listaMolduras = document.getElementById("listaMoldurasProgressao");
+                listaMolduras.replaceChildren();
+                const moldurasAtuais = Array.isArray(data.unlocked_frames) ? data.unlocked_frames : [];
+                if (!moldurasAtuais.length) {
+                    listaMolduras.textContent = "Este usuário ainda não possui molduras desbloqueadas.";
+                } else {
+                    moldurasAtuais.forEach(frameId => {
+                        listaMolduras.appendChild(criarItem(
+                            nomesMolduras[frameId] || frameId,
+                            "Moldura desbloqueada na conta"
+                        ));
+                    });
+                }
+
                 const historico = document.getElementById("historicoProgressao");
                 historico.replaceChildren();
                 if (!data.recent_admin_changes?.length) {
@@ -1988,9 +2010,18 @@
                         if (item.action === "achievement_revoked") descricao = "Título removido";
                         if (item.action === "trophy_added") descricao = "Troféus adicionados";
                         if (item.action === "trophy_removed") descricao = "Troféus removidos";
+                        if (item.action === "frame_granted") descricao = "Moldura disponibilizada";
+                        if (item.action === "frame_revoked") descricao = "Moldura retirada";
+                        const nomesMoldurasHistorico = {
+                            "frame:bronze": "Bronze",
+                            "frame:silver": "Prata",
+                            "frame:gold": "Ouro",
+                            "frame:crystal": "Cristalina Docente",
+                            "frame:darkness": "Aura das Trevas"
+                        };
                         let extra = item.xp_delta !== null
                             ? (Number(item.xp_delta) > 0 ? "+" : "") + item.xp_delta + " XP"
-                            : (titulos[item.achievement_key]?.[0] || item.achievement_key || "");
+                            : (nomesMoldurasHistorico[item.achievement_key] || titulos[item.achievement_key]?.[0] || item.achievement_key || "");
                         if (item.action === "trophy_added" || item.action === "trophy_removed") {
                             const delta = Number(item.new_value?.delta || 0);
                             extra = (delta > 0 ? "+" : "") + Math.abs(delta) + " troféu(s)";
@@ -2133,6 +2164,34 @@
                     return;
                 }
                 executarAcao("progress_revoke_title", { achievement_key: key }, `Retirar o título "${titulos[key][0]}" de @${usuarioSelecionado.username}?`);
+            });
+
+            const nomesMoldurasAdmin = {
+                bronze: "Bronze",
+                silver: "Prata",
+                gold: "Ouro",
+                crystal: "Cristalina Docente",
+                darkness: "Aura das Trevas"
+            };
+
+            document.getElementById("concederMolduraProgressao").addEventListener("click", () => {
+                const frameId = seletorMoldura.value;
+                if (!frameId) { mensagem.textContent = "Selecione uma moldura."; return; }
+                executarAcao(
+                    "progress_grant_frame",
+                    { frame_id: frameId },
+                    `Disponibilizar a moldura "${nomesMoldurasAdmin[frameId]}" para @${usuarioSelecionado.username}?`
+                );
+            });
+
+            document.getElementById("retirarMolduraProgressao").addEventListener("click", () => {
+                const frameId = seletorMoldura.value;
+                if (!frameId) { mensagem.textContent = "Selecione uma moldura."; return; }
+                executarAcao(
+                    "progress_revoke_frame",
+                    { frame_id: frameId },
+                    `Retirar a moldura "${nomesMoldurasAdmin[frameId]}" de @${usuarioSelecionado.username}? Se estiver equipada, ela também será desequipada.`
+                );
             });
 
             formulario.addEventListener("submit", pesquisarUsuarios);
