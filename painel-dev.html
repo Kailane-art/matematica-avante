@@ -528,6 +528,7 @@
                                     <option value="gold">Ouro</option>
                                     <option value="crystal">Cristalina Docente</option>
                                     <option value="darkness">Aura das Trevas</option>
+                                    <option value="celestial">Aura Celestial (Divina)</option>
                                 </select>
                                 <div class="painel-dev-progressao-botoes">
                                     <button type="button" id="concederMolduraProgressao">Disponibilizar moldura</button>
@@ -749,7 +750,7 @@
     </div>
     <button id="botaoInformacaoAdminPerfil" type="button" hidden aria-hidden="true" tabindex="-1"></button>
 
-    <script src="js/script.js?v=20261205-premium-notification1"></script>
+    <script src="js/script.js?v=20261205-celestial-frame1"></script>
     <script>
         (async function controlarVisibilidadeModulosDev() {
             const elementosExclusivos = document.querySelectorAll(".painel-dev-acesso-principal");
@@ -1982,7 +1983,8 @@
                     silver: "Prata",
                     gold: "Ouro",
                     crystal: "Cristalina Docente",
-                    darkness: "Aura das Trevas"
+                    darkness: "Aura das Trevas",
+                    celestial: "Aura Celestial"
                 };
                 const listaMolduras = document.getElementById("listaMoldurasProgressao");
                 listaMolduras.replaceChildren();
@@ -2018,7 +2020,8 @@
                             "frame:silver": "Prata",
                             "frame:gold": "Ouro",
                             "frame:crystal": "Cristalina Docente",
-                            "frame:darkness": "Aura das Trevas"
+                            "frame:darkness": "Aura das Trevas",
+                            "frame:celestial": "Aura Celestial"
                         };
                         let extra = item.xp_delta !== null
                             ? (Number(item.xp_delta) > 0 ? "+" : "") + item.xp_delta + " XP"
@@ -2212,7 +2215,8 @@
                 silver: "Prata",
                 gold: "Ouro",
                 crystal: "Cristalina Docente",
-                darkness: "Aura das Trevas"
+                darkness: "Aura das Trevas",
+                    celestial: "Aura Celestial"
             };
 
             async function concederTodasMolduras() {

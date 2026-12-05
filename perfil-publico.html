@@ -16,7 +16,7 @@
         }
     </style>
     <title>Perfil público - Matemática Avante</title>
-    <link rel="stylesheet" href="css/style.css?v=20261205-avatar-border-bluegray1">
+    <link rel="stylesheet" href="css/style.css?v=20261205-celestial-frame1">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="manifest" href="manifest.webmanifest">
@@ -204,7 +204,7 @@
 
 </main>
 
-<script src="js/script.js?v=20261205-premium-notification1"></script>
+<script src="js/script.js?v=20261205-celestial-frame1"></script>
     <script src="js/notificacoes-push.js"></script>
 
 <script>
@@ -1247,7 +1247,7 @@ async function carregarPerfilPublico() {
             );
             if (erroMoldura) throw erroMoldura;
             const areaAvatar = foto.parentElement;
-            if (areaAvatar && ["bronze", "silver", "gold", "crystal", "darkness"].includes(moldura)) {
+            if (areaAvatar && ["bronze", "silver", "gold", "crystal", "darkness", "celestial"].includes(moldura)) {
                 areaAvatar.dataset.molduraPerfil = moldura;
             }
         } catch (erroMoldura) {

@@ -11,7 +11,7 @@
 <title>Perfil - Matemática Avante</title>
 
 
-<link rel="stylesheet" href="css/style.css?v=20261205-frame-unlocks1">
+<link rel="stylesheet" href="css/style.css?v=20261205-celestial-frame1">
 
 
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -182,6 +182,11 @@
             <button type="button" class="opcao-moldura-perfil" data-moldura-perfil="darkness" aria-pressed="false">
                 <span class="amostra-moldura moldura-trevas"><i data-lucide="user-round"></i></span>
                 <span class="dados-moldura-perfil"><strong>Aura das Trevas</strong><small>Mítica</small></span>
+                <span class="estado-moldura-perfil">Equipar</span>
+            </button>
+            <button type="button" class="opcao-moldura-perfil" data-moldura-perfil="celestial" aria-pressed="false">
+                <span class="amostra-moldura moldura-celestial"><i data-lucide="user-round"></i></span>
+                <span class="dados-moldura-perfil"><strong>Aura Celestial</strong><small>Divina</small></span>
                 <span class="estado-moldura-perfil">Equipar</span>
             </button>
         </div>
@@ -668,7 +673,7 @@ Sair
     
 </section>
 
-<script src="js/script.js?v=20261205-premium-notification1"></script>
+<script src="js/script.js?v=20261205-celestial-frame1"></script>
     <script src="js/notificacoes-push.js"></script> 
 
 <script>
@@ -1802,7 +1807,7 @@ if (botaoSair) {
     const remover = document.getElementById("botaoRemoverMolduraPerfil");
     const mensagem = document.getElementById("mensagemMoldurasPerfil");
     const estadoVazio = document.getElementById("estadoVazioMoldurasPerfil");
-    const moldurasPermitidas = ["bronze", "silver", "gold", "crystal", "darkness"];
+    const moldurasPermitidas = ["bronze", "silver", "gold", "crystal", "darkness", "celestial"];
     let moldurasDesbloqueadas = new Set();
     if (!avatar || !modal || !abrir) return;
 

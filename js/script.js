@@ -3318,14 +3318,16 @@ async function maVerificarNovasMolduras() {
             silver: "Prata",
             gold: "Ouro",
             crystal: "Cristalina Docente",
-            darkness: "Aura das Trevas"
+            darkness: "Aura das Trevas",
+            celestial: "Aura Celestial"
         };
         const descricoes = {
             bronze: "Você concluiu 5 fases do Nível 1.",
             silver: "Você concluiu todas as fases do Nível 2.",
             gold: "Você concluiu todas as fases do Nível 3.",
             crystal: "Você conquistou o tipo de conta Professor.",
-            darkness: "Você venceu 50 desafios consecutivos."
+            darkness: "Você venceu 50 desafios consecutivos.",
+            celestial: "Você alcançou o nível 50 e desbloqueou uma moldura Divina."
         };
 
         const atuais = (Array.isArray(data) ? data : []).filter(chave => nomes[chave]);
