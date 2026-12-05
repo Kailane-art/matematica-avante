@@ -2156,11 +2156,51 @@
                 executarAcao("progress_grant_title", { achievement_key: key }, `Conceder o título "${titulos[key][0]}" para @${usuarioSelecionado.username}?`);
             });
 
+            async function retirarTodosTitulos() {
+                if (!usuarioSelecionado || carregando) return;
+
+                const chaves = Object.keys(titulos);
+                const confirmacao = `Retirar os ${chaves.length} títulos disponíveis de @${usuarioSelecionado.username}? O título em destaque também será removido se estiver nessa lista. Conquistas automáticas ainda poderão ser desbloqueadas novamente quando os requisitos forem cumpridos.`;
+                if (!window.confirm(confirmacao)) return;
+
+                carregando = true;
+                mensagem.textContent = "Retirando todos os títulos...";
+                let retirados = 0;
+                let jaNaoPossuia = 0;
+
+                try {
+                    for (const achievement_key of chaves) {
+                        const data = await chamarAdmin("progress_revoke_title", {
+                            target_user_id: usuarioSelecionado.id,
+                            achievement_key
+                        });
+
+                        if (data.changed === false) jaNaoPossuia++;
+                        else retirados++;
+                    }
+
+                    mensagem.textContent = retirados
+                        ? `Operação concluída: ${retirados} título(s) retirado(s). ${jaNaoPossuia} já não estavam desbloqueados.`
+                        : `Nenhum título precisou ser retirado. A conta já não possuía os ${jaNaoPossuia} títulos disponíveis.`;
+                    await carregarDetalhes();
+                } catch (erro) {
+                    console.error("Erro ao retirar todos os títulos:", erro);
+                    mensagem.textContent = `A operação foi interrompida após ${retirados + jaNaoPossuia} de ${chaves.length} títulos processados. ${retirados} retirado(s), ${jaNaoPossuia} já ausentes. Erro: ` + (erro.message || "falha desconhecida");
+                    try {
+                        await carregarDetalhes();
+                    } catch (erroAtualizacao) {
+                        console.error("Erro ao atualizar progresso após retirada parcial:", erroAtualizacao);
+                    }
+                } finally {
+                    carregando = false;
+                }
+            }
+
             document.getElementById("retirarTituloProgressao").addEventListener("click", () => {
                 const key = seletorTitulo.value;
                 if (!key) { mensagem.textContent = "Selecione um título."; return; }
                 if (key === "__todos__") {
-                    mensagem.textContent = "A opção Todos os títulos só pode ser usada para conceder títulos.";
+                    retirarTodosTitulos();
                     return;
                 }
                 executarAcao("progress_revoke_title", { achievement_key: key }, `Retirar o título "${titulos[key][0]}" de @${usuarioSelecionado.username}?`);
