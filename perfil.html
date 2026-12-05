@@ -11,12 +11,62 @@
 <title>Perfil - Matemática Avante</title>
 
 
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261128-divino1">
 
 
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+<style>
+    .avaliacoes-mensais-descricao {
+        margin: -5px 0 15px;
+        color: var(--texto-secundario, #64748b);
+        font-size: 13px;
+        line-height: 1.5;
+    }
+    .lista-avaliacoes-mensais {
+        display: grid;
+        gap: 10px;
+    }
+    .avaliacao-mensal-perfil {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 13px 14px;
+        border: 1px solid rgba(100,130,180,.22);
+        border-radius: 12px;
+        background: rgba(80,120,190,.055);
+    }
+    .avaliacao-mensal-perfil strong {
+        display: block;
+        margin-bottom: 4px;
+    }
+    .avaliacao-mensal-perfil small {
+        color: var(--texto-secundario, #64748b);
+        font-size: 12px;
+        line-height: 1.45;
+    }
+    .avaliacao-mensal-nota {
+        flex: 0 0 auto;
+        color: #2452b5;
+        font-size: 20px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+    body.modo-escuro .avaliacao-mensal-perfil {
+        border-color: #3b5b85;
+        background: rgba(110,150,210,.10);
+    }
+    body.modo-escuro .avaliacao-mensal-nota { color: #bfdbfe; }
+    @media(max-width:420px) {
+        .avaliacao-mensal-perfil { align-items: flex-start; padding: 12px 10px; }
+        .avaliacao-mensal-nota { font-size: 18px; }
+    }
+</style>
 </head>
 
 
@@ -83,11 +133,7 @@ Perfil
 
 
 
-<button id="modoEscuro" type="button">
 
-<i data-lucide="moon"></i>
-
-</button>
 
 
 </header>
@@ -266,7 +312,7 @@ Não possui
 ⭐ XP acumulado:
 
 <span id="xpAcumuladoPerfil">
-    0 XP
+    Carregando...
 </span>
 
 </p>
@@ -327,6 +373,21 @@ Não possui
 
 
 
+
+
+
+<div class="card-perfil avaliacoes-mensais">
+    <h2>
+        <i data-lucide="clipboard-check"></i>
+        Desempenho nas avaliações
+    </h2>
+    <p class="avaliacoes-mensais-descricao">
+        Notas das edições oficiais do Simulado do Mês.
+    </p>
+    <div id="listaAvaliacoesMensais" class="lista-avaliacoes-mensais" role="status" aria-live="polite">
+        <p>Carregando avaliações...</p>
+    </div>
+</div>
 
 
 <div class="card-perfil configuracoes">
@@ -473,6 +534,18 @@ Sair
                 placeholder="https://..."
             >
 
+            <label for="editarTituloDestaque">
+                Título em destaque
+            </label>
+
+            <select id="editarTituloDestaque">
+                <option value="">Não exibir título</option>
+            </select>
+
+            <small>
+                Escolha uma conquista que você já desbloqueou. Você pode trocar ou ocultar o título quando quiser.
+            </small>
+
             <p
                 id="mensagemEditarPerfil"
                 aria-live="polite"
@@ -504,7 +577,8 @@ Sair
     
 </section>
 
-<script src="js/script.js"></script> 
+<script src="js/script.js?v=20261128-divino1"></script>
+    <script src="js/notificacoes-push.js"></script> 
 
 <script>
 
@@ -567,7 +641,7 @@ async function carregarProgressoFasesPerfil() {
         const { data: fases, error } = await supabaseClient
             .from("user_level_progress")
             .select("level_number, phase_number, completed")
-            .in("level_number", [1, 2, 3])
+            .in("level_number", [1, 2, 3, 4, 5])
             .eq("completed", true);
 
         if (error) {
@@ -578,7 +652,7 @@ async function carregarProgressoFasesPerfil() {
             return fase.completed === true;
         }).length;
 
-        const totalFasesAtuais = 30;
+        const totalFasesAtuais = 50;
 
         const porcentagemEvolucao = Math.min(
             100,
@@ -601,7 +675,7 @@ async function carregarProgressoFasesPerfil() {
 
         console.error("Não foi possível carregar o progresso das fases:", erro);
 
-        if (elementoFases) elementoFases.textContent = "— / 30";
+        if (elementoFases) elementoFases.textContent = "— / 50";
         if (elementoEvolucao) elementoEvolucao.textContent = "—";
         if (barraEvolucao) barraEvolucao.style.width = "0%";
 
@@ -692,79 +766,83 @@ if (elementoSequencia) {
 
 } 
     // =====================================================
-// XP ACUMULADO
+// XP ACUMULADO E NÍVEL ATUAL
+// Recupera o valor persistido no Supabase.
+// O localStorage é mantido apenas como cache.
 // =====================================================
 
-const xpAtualPerfil =
-    obterXP();
+async function carregarXPPerfil() {
 
+    const elementoXP = document.getElementById("xpAcumuladoPerfil");
+    const elementoNivel = document.getElementById("nivelResumo");
+    const elementoProximoNivel = document.getElementById("proximoNivelPerfil");
 
-const elementoXP =
-    document.getElementById(
-        "xpAcumuladoPerfil"
-    );
+    if (elementoXP) elementoXP.textContent = "Carregando...";
+    if (elementoNivel) elementoNivel.textContent = "Carregando...";
+    if (elementoProximoNivel) elementoProximoNivel.textContent = "Carregando...";
 
+    try {
 
-if (elementoXP) {
+        if (!supabaseClient) {
+            throw new Error("A conexão com o Supabase não está disponível.");
+        }
 
-    elementoXP.textContent =
-        xpAtualPerfil + " XP";
+        const {
+            data: { user },
+            error: erroUsuario
+        } = await supabaseClient.auth.getUser();
 
-}
-// =====================================================
-// NÍVEL ATUAL
-// =====================================================
+        if (erroUsuario || !user) {
+            throw erroUsuario || new Error("Usuário não autenticado.");
+        }
 
-const informacoesNivel =
-    obterInformacoesNivel(
-        xpAtualPerfil
-    );
+        const { data, error } = await supabaseClient
+            .from("user_progress")
+            .select("total_xp")
+            .eq("user_id", user.id)
+            .maybeSingle();
 
+        if (error) {
+            throw error;
+        }
 
-const elementoNivel =
-    document.getElementById(
-        "nivelResumo"
-    );
+        const xpAtualPerfil = Math.max(0, Number(data?.total_xp) || 0);
 
+        // Mantém o valor local sincronizado, mas não o usa como fonte principal.
+        localStorage.setItem("xpUsuario", String(xpAtualPerfil));
 
-if (elementoNivel) {
+        if (elementoXP) {
+            elementoXP.textContent = xpAtualPerfil + " XP";
+        }
 
-    elementoNivel.textContent =
-        "Nível " +
-        informacoesNivel.nivel;
+        const informacoesNivel = obterInformacoesNivel(xpAtualPerfil);
 
-}
+        if (elementoNivel) {
+            elementoNivel.textContent = "Nível " + informacoesNivel.nivel;
+        }
 
-// =====================================================
-// PROGRESSO PARA O PRÓXIMO NÍVEL
-// =====================================================
+        if (elementoProximoNivel) {
+            elementoProximoNivel.textContent = informacoesNivel.nivelMaximo
+                ? "Nível máximo"
+                : informacoesNivel.xpNoNivel +
+                  " / " +
+                  informacoesNivel.xpNecessario +
+                  " XP";
+        }
 
-const elementoProximoNivel =
-    document.getElementById(
-        "proximoNivelPerfil"
-    );
+    } catch (erro) {
 
+        console.error("Não foi possível carregar o XP do perfil:", erro);
 
-if (elementoProximoNivel) {
-
-    if (
-        informacoesNivel.nivelMaximo
-    ) {
-
-        elementoProximoNivel.textContent =
-            "Nível máximo";
-
-    } else {
-
-        elementoProximoNivel.textContent =
-            informacoesNivel.xpNoNivel +
-            " / " +
-            informacoesNivel.xpNecessario +
-            " XP";
+        if (elementoXP) elementoXP.textContent = "Indisponível";
+        if (elementoNivel) elementoNivel.textContent = "Indisponível";
+        if (elementoProximoNivel) elementoProximoNivel.textContent = "Indisponível";
 
     }
 
 }
+
+carregarXPPerfil();
 
 </script>
 
@@ -802,18 +880,65 @@ function mostrarFotoPerfil(url) {
     }
 
     fotoPerfil.src = url;
+    fotoPerfil.decoding = "async";
+    fotoPerfil.loading = "eager";
+    fotoPerfil.fetchPriority = "high";
     fotoPerfil.hidden = false;
 
 }
 
-function obterUrlPublicaAvatar(caminho) {
+function obterUrlPublicaAvatar(caminho, forcarAtualizacao = false) {
 
     const { data } = supabaseClient
         .storage
         .from("avatars")
         .getPublicUrl(caminho);
 
-    return data.publicUrl + "?v=" + Date.now();
+    return forcarAtualizacao
+        ? data.publicUrl + "?v=" + Date.now()
+        : data.publicUrl;
+
+}
+
+async function prepararAvatarParaUpload(arquivo) {
+
+    if (typeof createImageBitmap !== "function") {
+        return arquivo;
+    }
+
+    let imagem;
+
+    try {
+        imagem = await createImageBitmap(arquivo);
+
+        const limite = 512;
+        const escala = Math.min(1, limite / Math.max(imagem.width, imagem.height));
+        const largura = Math.max(1, Math.round(imagem.width * escala));
+        const altura = Math.max(1, Math.round(imagem.height * escala));
+        const canvas = document.createElement("canvas");
+
+        canvas.width = largura;
+        canvas.height = altura;
+
+        const contexto = canvas.getContext("2d");
+        if (!contexto) return arquivo;
+
+        contexto.drawImage(imagem, 0, 0, largura, altura);
+
+        const blob = await new Promise(resolve => {
+            canvas.toBlob(resolve, "image/webp", 0.82);
+        });
+
+        return blob && blob.size > 0 ? blob : arquivo;
+
+    } catch (erro) {
+        console.warn("Não foi possível otimizar a imagem; será enviado o arquivo original.", erro);
+        return arquivo;
+    } finally {
+        if (imagem && typeof imagem.close === "function") {
+            imagem.close();
+        }
+    }
 
 }
 
@@ -827,14 +952,15 @@ async function salvarAvatarNaNuvem(arquivo, usuario) {
         throw new Error("A imagem deve ter no máximo 5 MB.");
     }
 
+    const arquivoOtimizado = await prepararAvatarParaUpload(arquivo);
     const caminho = usuario.id + "/avatar";
 
     const { error: erroUpload } = await supabaseClient
         .storage
         .from("avatars")
-        .upload(caminho, arquivo, {
-            cacheControl: "3600",
-            contentType: arquivo.type,
+        .upload(caminho, arquivoOtimizado, {
+            cacheControl: "300",
+            contentType: arquivoOtimizado.type || arquivo.type,
             upsert: true
         });
 
@@ -879,7 +1005,7 @@ async function carregarAvatarDaConta() {
 
         const { data: perfil, error } = await supabaseClient
             .from("profiles")
-            .select("avatar_path, username, display_name, bio, tipo_usuario")
+            .select("id, avatar_path, username, display_name, bio, tipo_usuario, featured_title")
             .eq("id", user.id)
             .single();
 
@@ -928,30 +1054,76 @@ async function carregarAvatarDaConta() {
 
         const elementoSeloRotulo = document.getElementById("seloContaRotulo");
         const elementoSeloNome = document.getElementById("seloContaNome");
-
         const elementoSeloIcone = document.getElementById("seloContaIcone");
+        const titulosDisponiveis = {
+            estudante_dedicado: {
+                nome: "Estudante Dedicado",
+                icone: "🔥",
+                classe: "titulo-estudante-dedicado"
+            },
+            estrategista_matematico: {
+                nome: "Estrategista Matemático",
+                icone: "🧠",
+                classe: "titulo-estrategista-matematico"
+            },
+            guardiao_constancia: {
+                nome: "Guardião da Constância",
+                icone: "🛡️",
+                classe: "titulo-guardiao-constancia"
+            },
+            mestre_matematica: {
+                nome: "Mestre da Matemática",
+                icone: "🏆",
+                classe: "titulo-nivel5"
+            },
+            soberano_numeros: {
+                nome: "Soberano dos Números",
+                icone: "👑",
+                classe: "titulo-divino-rgb"
+            }
+        };
 
-        if (perfil.tipo_usuario === "dev") {
-            if (elementoSeloIcone) {
-                elementoSeloIcone.textContent = "⚡";
-            }
-            if (elementoSeloRotulo) {
-                elementoSeloRotulo.textContent = "Selo:";
-            }
+        const tituloSelecionado = titulosDisponiveis[perfil.featured_title] || null;
+
+        if (elementoSeloNome) {
+            elementoSeloNome.classList.remove(
+                "selo-dev-nome",
+                "selo-dev-secundario",
+                "titulo-nivel5",
+                "titulo-estudante-dedicado",
+                "titulo-estrategista-matematico",
+                "titulo-guardiao-constancia",
+                "titulo-divino-rgb"
+            );
+        }
+
+        const ehDevPrincipal = perfil.tipo_usuario === "dev" &&
+            perfil.id === "356e82f3-2ad0-4932-bc2c-e328bc7066d2";
+
+        if (ehDevPrincipal || (perfil.tipo_usuario === "dev" && !tituloSelecionado)) {
+            const ehDevPrincipalAtual = ehDevPrincipal;
+            if (elementoSeloIcone) elementoSeloIcone.textContent = ehDevPrincipalAtual ? "⚡" : "🛡️";
+            if (elementoSeloRotulo) elementoSeloRotulo.textContent = "Selo:";
             if (elementoSeloNome) {
-                elementoSeloNome.textContent = "Coração da Matrix";
-                elementoSeloNome.classList.add("selo-dev-nome");
+                elementoSeloNome.textContent = ehDevPrincipalAtual
+                    ? "Coração da Matrix"
+                    : "Guardião da Matrix";
+                elementoSeloNome.classList.add(
+                    ehDevPrincipalAtual ? "selo-dev-nome" : "selo-dev-secundario"
+                );
+            }
+        } else if (tituloSelecionado) {
+            if (elementoSeloIcone) elementoSeloIcone.textContent = tituloSelecionado.icone;
+            if (elementoSeloRotulo) elementoSeloRotulo.textContent = "Título:";
+            if (elementoSeloNome) {
+                elementoSeloNome.textContent = tituloSelecionado.nome;
+                elementoSeloNome.classList.add(tituloSelecionado.classe);
             }
         } else {
-            if (elementoSeloIcone) {
-                elementoSeloIcone.textContent = "💎";
-            }
-            if (elementoSeloRotulo) {
-                elementoSeloRotulo.textContent = " Selo Premium:";
-            }
+            if (elementoSeloIcone) elementoSeloIcone.textContent = "💎";
+            if (elementoSeloRotulo) elementoSeloRotulo.textContent = " Selo Premium:";
             if (elementoSeloNome) {
                 elementoSeloNome.textContent = "Não possui";
-                elementoSeloNome.classList.remove("selo-dev-nome");
             }
         }
 
@@ -987,7 +1159,7 @@ async function carregarAvatarDaConta() {
                     );
 
                     mostrarFotoPerfil(
-                        obterUrlPublicaAvatar(caminho)
+                        obterUrlPublicaAvatar(caminho, true)
                     );
 
                     localStorage.removeItem("fotoPerfil");
@@ -1068,7 +1240,7 @@ if (uploadFoto) {
             }
 
             mostrarFotoPerfil(
-                obterUrlPublicaAvatar(perfilAtualizado.avatar_path)
+                obterUrlPublicaAvatar(perfilAtualizado.avatar_path, true)
             );
 
             localStorage.removeItem("fotoPerfil");
@@ -1101,7 +1273,77 @@ if (botaoAlterarAvatar && uploadFoto) {
 }
 
 
+
+async function carregarAvaliacoesMensaisPerfil() {
+    const lista = document.getElementById("listaAvaliacoesMensais");
+    if (!lista) return;
+
+    try {
+        if (!supabaseClient) {
+            throw new Error("A conexão com o servidor não está disponível.");
+        }
+
+        const { data, error } = await supabaseClient.rpc(
+            "simulado_monthly_history",
+            { p_limit: 12 }
+        );
+
+        if (error) throw error;
+
+        lista.replaceChildren();
+
+        if (!Array.isArray(data) || data.length === 0) {
+            const vazio = document.createElement("p");
+            vazio.textContent = "Você ainda não concluiu nenhuma edição mensal.";
+            lista.appendChild(vazio);
+            return;
+        }
+
+        const meses = [
+            "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+            "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"
+        ];
+
+        data.forEach(function(item) {
+            const linha = document.createElement("article");
+            linha.className = "avaliacao-mensal-perfil";
+
+            const informacoes = document.createElement("div");
+            const titulo = document.createElement("strong");
+            const detalhes = document.createElement("small");
+            const nota = document.createElement("span");
+
+            titulo.textContent =
+                "Simulado de " + meses[Number(item.edition_month) - 1] +
+                " de " + item.edition_year;
+
+            const dataConclusao = item.finished_at
+                ? new Date(item.finished_at).toLocaleDateString("pt-BR")
+                : "Data não disponível";
+
+            detalhes.textContent =
+                Number(item.correct_count || 0) + " acertos · " +
+                Number(item.wrong_count || 0) + " erros · " +
+                "Concluído em " + dataConclusao;
+
+            nota.className = "avaliacao-mensal-nota";
+            nota.textContent =
+                Number(item.score || 0).toFixed(2).replace(".", ",") + "/10";
+
+            informacoes.append(titulo, detalhes);
+            linha.append(informacoes, nota);
+            lista.appendChild(linha);
+        });
+
+    } catch (erro) {
+        console.error("Não foi possível carregar as avaliações mensais:", erro);
+        lista.textContent = "Não foi possível carregar suas notas neste momento.";
+    }
+}
+
+
 carregarAvatarDaConta();
+carregarAvaliacoesMensaisPerfil();
 
 
 if (botaoSair) {
@@ -1115,6 +1357,10 @@ if (botaoSair) {
         }
 
         try {
+
+            if (window.maPushNotifications) {
+                await window.maPushNotifications.desvincularDispositivo();
+            }
 
             const { error } = await supabaseClient.auth.signOut();
 

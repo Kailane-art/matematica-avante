@@ -18,7 +18,8 @@
     function abrirPainel() {
         if (!painel || !fundoPainel || !botaoPainel) return;
 
-        carregarContatosChat();
+        selecaoManualPainel = false;
+        carregarContatosChat(true);
         painel.classList.add("aberto");
         fundoPainel.classList.add("aberto");
         painel.removeAttribute("inert");
@@ -73,6 +74,7 @@
     abasPainel.forEach(function(aba) {
         aba.addEventListener("click", function() {
             const secao = aba.dataset.secaoChat;
+            selecaoManualPainel = true;
 
             if (secao === "solicitacoes" || secao === "amigos") {
                 carregarContatosChat();
@@ -134,6 +136,8 @@
             const foto = document.createElement("img");
             foto.src = imagem.data.publicUrl;
             foto.alt = "";
+            foto.loading = "lazy";
+            foto.decoding = "async";
             foto.onerror = function() {
                 foto.remove();
                 atualizarIcones();
@@ -146,6 +150,7 @@
 
         const nome = document.createElement("strong");
         nome.textContent = perfil.display_name || "Usuário";
+        adicionarVerificadoDev(nome, perfil);
 
         const username = document.createElement("span");
         username.textContent = "@" + perfil.username;
@@ -170,67 +175,119 @@
         }
 
         card.append(...elementosCard);
-        resultadoPesquisa.replaceChildren(card);
-        areaResultado.hidden = false;
-
-        atualizarIcones();
+        return card;
     }
 
-    if (formularioPesquisa) {
-        formularioPesquisa.addEventListener("submit", async function(event) {
-            event.preventDefault();
+    let temporizadorPesquisaChat = null;
+    let requisicaoPesquisaChat = 0;
 
-            const username = (campoPesquisa.value || "")
-                .trim()
-                .replace(/^@/, "")
-                .toLowerCase();
+    function adicionarIndicadorMais(texto) {
+        const indicador = document.createElement("div");
+        indicador.className = "chat-resultado-mais";
+        indicador.textContent = texto;
+        resultadoPesquisa.appendChild(indicador);
+    }
 
-            if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
-                mostrarStatusPesquisa("Digite um @username válido, com 3 a 20 caracteres.");
-                return;
-            }
+    async function executarPesquisaChat(imediata, completa = false) {
+        const termo = (campoPesquisa?.value || "")
+            .trim()
+            .replace(/^@/, "")
+            .toLowerCase();
 
-            if (!supabaseClient) {
-                mostrarStatusPesquisa("Não foi possível conectar ao serviço de perfis.");
-                return;
-            }
+        if (temporizadorPesquisaChat) {
+            clearTimeout(temporizadorPesquisaChat);
+            temporizadorPesquisaChat = null;
+        }
 
-            mostrarStatusPesquisa("Pesquisando perfil...");
+        const requisicaoAtual = ++requisicaoPesquisaChat;
+
+        if (!termo) {
+            if (resultadoPesquisa) resultadoPesquisa.replaceChildren();
+            if (areaResultado) areaResultado.hidden = true;
+            return;
+        }
+
+        if (termo.length > 40) {
+            mostrarStatusPesquisa("A pesquisa pode ter no máximo 40 caracteres.");
+            return;
+        }
+
+        if (!supabaseClient) {
+            mostrarStatusPesquisa("Não foi possível conectar ao serviço de perfis.");
+            return;
+        }
+
+        const pesquisar = async () => {
+            if (requisicaoAtual !== requisicaoPesquisaChat) return;
+            mostrarStatusPesquisa("Procurando usuários...");
 
             try {
-                const { data, error } = await supabaseClient.rpc(
-                    "get_public_profile",
-                    { p_username: username }
+                await carregarFavoritosUsuario();
+
+                const [respostaPerfis, respostaContagem, respostaSessao] = await Promise.all([
+                    supabaseClient.rpc("search_public_profiles", { p_query: termo }),
+                    supabaseClient.rpc("count_public_profiles", { p_query: termo }),
+                    supabaseClient.auth.getUser()
+                ]);
+
+                if (respostaPerfis.error) throw respostaPerfis.error;
+                if (respostaContagem.error) throw respostaContagem.error;
+                if (respostaSessao.error) throw respostaSessao.error;
+                if (requisicaoAtual !== requisicaoPesquisaChat) return;
+
+                const perfis = (Array.isArray(respostaPerfis.data) ? respostaPerfis.data : [])
+                    .filter(perfil => !respostaSessao.data?.user?.id || perfil.id !== respostaSessao.data.user.id);
+
+                const totalPerfis = Math.max(0, Number(respostaContagem.data) || 0);
+
+                if (!perfis.length) {
+                    mostrarStatusPesquisa("Nenhum usuário encontrado com esse início de nome ou username.");
+                    return;
+                }
+
+                const perfisVisiveis = completa ? perfis.slice(0, 20) : perfis.slice(0, 3);
+
+                resultadoPesquisa.replaceChildren(
+                    ...perfisVisiveis.map(criarResultadoPerfil)
                 );
 
-                if (error) throw error;
-
-                const perfil = Array.isArray(data) ? data[0] : data;
-
-                if (!perfil) {
-                    mostrarStatusPesquisa("Nenhum perfil encontrado com esse username.");
-                    return;
+                if (!completa && totalPerfis > 3) {
+                    adicionarIndicadorMais("Mais...");
+                } else if (completa && totalPerfis > 20) {
+                    adicionarIndicadorMais("Mais (" + (totalPerfis - 20) + ")");
                 }
 
-                const { data: sessao } = await supabaseClient.auth.getUser();
-
-                if (sessao && sessao.user && perfil.id === sessao.user.id) {
-                    mostrarStatusPesquisa("Esse é o seu próprio perfil.");
-                    return;
-                }
-
-                await carregarFavoritosUsuario();
-                criarResultadoPerfil(perfil);
+                areaResultado.hidden = false;
+                atualizarIcones();
 
             } catch (erro) {
-                console.error("Erro ao pesquisar perfil no Chat:", erro);
+                if (requisicaoAtual !== requisicaoPesquisaChat) return;
+                console.error("Erro ao pesquisar perfis no Chat:", erro);
                 mostrarStatusPesquisa("Não foi possível pesquisar agora. Tente novamente.");
             }
+        };
+
+        if (imediata) {
+            await pesquisar();
+        } else {
+            temporizadorPesquisaChat = setTimeout(pesquisar, 250);
+        }
+    }
+
+    if (campoPesquisa) {
+        campoPesquisa.addEventListener("input", function() {
+            executarPesquisaChat(false, false);
         });
     }
 
-
-    // =========================================
+    if (formularioPesquisa) {
+        formularioPesquisa.addEventListener("submit", function(event) {
+            event.preventDefault();
+            executarPesquisaChat(true, true);
+        });
+    }
+    
+        // =========================================
     // AMIZADES E SOLICITAÇÕES
     // =========================================
 
@@ -245,8 +302,11 @@
     let usuarioAtualId = null;
     let tipoUsuarioAtual = null;
     let quantidadeSolicitacoesRecebidas = 0;
+    let selecaoManualPainel = false;
     let quantidadeNotificacoesProfessorNaoLidas = 0;
+    let quantidadeAlertasNaoLidos = 0;
     let notificacoesProfessor = [];
+    let notificacoesAlertas = [];
     let recarregandoConversas = false;
     let recargaPendente = false;
     const itensPorConversa = new Map();
@@ -284,6 +344,26 @@
         }
     }
 
+    const DEV_PRINCIPAL_ID = "356e82f3-2ad0-4932-bc2c-e328bc7066d2";
+
+    function adicionarVerificadoDev(nome, perfil) {
+        if (perfil?.tipo_usuario !== "dev") return;
+
+        const verificado = document.createElement("i");
+        verificado.setAttribute("data-lucide", "badge-check");
+        verificado.className = perfil.id === DEV_PRINCIPAL_ID
+            ? "chat-dev-verificado chat-dev-verificado-principal"
+            : "chat-dev-verificado chat-dev-verificado-equipe";
+        verificado.setAttribute("role", "img");
+        verificado.setAttribute("aria-label", perfil.id === DEV_PRINCIPAL_ID
+            ? "Conta DEV principal verificada"
+            : "Conta DEV verificada");
+        verificado.title = perfil.id === DEV_PRINCIPAL_ID
+            ? "DEV principal"
+            : "DEV";
+        nome.appendChild(verificado);
+    }
+
     function adicionarEstrelaFavorito(nome, perfilId) {
         if (!perfisFavoritos.has(perfilId)) return;
 
@@ -299,10 +379,14 @@
         window.location.href = "conversa.html?usuario=" + encodeURIComponent(contato.username);
     }
 
-    function formatarPreviaChat(body) {
-        return String(body || "").startsWith("[[TEACHER_REQUEST:")
+    function formatarPreviaChat(body, remetenteId) {
+        const texto = String(body || "").startsWith("[[TEACHER_REQUEST:")
             ? "Nova solicitação para professor"
-            : body;
+            : String(body || "");
+
+        return remetenteId === usuarioAtualId && usuarioAtualId
+            ? "Você: " + texto
+            : texto;
     }
 
     function criarItemConversa(contato, previa, naoLida, conversaId) {
@@ -323,13 +407,19 @@
             const foto = document.createElement("img");
             foto.src = url;
             foto.alt = "";
+            foto.loading = "lazy";
+            foto.decoding = "async";
             avatar.replaceChildren(foto);
+        }
+        if (window.atualizarIndicadorPresenca) {
+            window.atualizarIndicadorPresenca(avatar, contato.contact_id);
         }
 
         const dados = document.createElement("span");
         dados.className = "chat-conversa-dados";
         const nome = document.createElement("strong");
         nome.textContent = contato.display_name || "Usuário";
+        adicionarVerificadoDev(nome, { id: contato.contact_id, tipo_usuario: contato.tipo_usuario });
         adicionarEstrelaFavorito(nome, contato.contact_id);
         const username = document.createElement("small");
         username.textContent = "@" + contato.username;
@@ -338,25 +428,51 @@
         ultimaMensagem.textContent = previa || "Conversa iniciada";
         dados.append(nome, username, ultimaMensagem);
 
-        const indicador = criarIndicadorConversa(naoLida);
+        const indicador = criarIndicadorConversa(contato.contact_id, naoLida);
         item.append(avatar, dados, indicador);
         return item;
     }
 
-    function criarIndicadorConversa(naoLida) {
+    function criarIndicadorConversa(contatoId, naoLida) {
+        const indicadores = document.createElement("span");
+        indicadores.className = "chat-conversa-indicadores";
+
+        const status = document.createElement("span");
+        status.className = "chat-conversa-status";
+        status.dataset.presenceUserId = contatoId;
+        atualizarStatusConversa(status);
+        indicadores.appendChild(status);
+
         if (naoLida) {
             const bolinha = document.createElement("span");
             bolinha.className = "chat-conversa-nao-lida";
             bolinha.setAttribute("aria-label", "Mensagem não lida");
             bolinha.title = "Nova mensagem";
-            return bolinha;
+            indicadores.appendChild(bolinha);
         }
 
-        const aviao = document.createElement("i");
-        aviao.setAttribute("data-lucide", "send");
-        aviao.className = "chat-conversa-aviao";
-        return aviao;
+        return indicadores;
     }
+
+    function atualizarStatusConversa(elemento) {
+        if (!elemento || !elemento.dataset.presenceUserId) return;
+
+        const online = Boolean(
+            window.maPresencaOnline &&
+            window.maPresencaOnline.has(elemento.dataset.presenceUserId)
+        );
+
+        elemento.textContent = online ? "Online" : "Offline";
+        elemento.classList.toggle("online", online);
+        elemento.classList.toggle("offline", !online);
+        elemento.setAttribute("aria-label", online ? "Usuário online" : "Usuário offline");
+        elemento.title = online ? "Online" : "Offline";
+    }
+
+    window.addEventListener("ma:presenca-atualizada", function() {
+        document.querySelectorAll(".chat-conversa-status[data-presence-user-id]")
+            .forEach(atualizarStatusConversa);
+    });
 
     async function iniciarAtualizacoesEmTempoReal(usuarioId) {
         if (canalListaMensagens || !usuarioId) return;
@@ -388,6 +504,22 @@
             .on("postgres_changes", {
                 event: "INSERT",
                 schema: "public",
+                table: "global_alert_notifications",
+                filter: "recipient_id=eq." + usuarioId
+            }, () => {
+                carregarNotificacoesChat();
+            })
+            .on("postgres_changes", {
+                event: "UPDATE",
+                schema: "public",
+                table: "global_alert_notifications",
+                filter: "recipient_id=eq." + usuarioId
+            }, () => {
+                carregarNotificacoesChat();
+            })
+            .on("postgres_changes", {
+                event: "INSERT",
+                schema: "public",
                 table: "messages"
             }, payload => {
                 const mensagem = payload.new;
@@ -402,7 +534,7 @@
                     if (contatoRemetente && mensagem.sender_id !== usuarioAtualId) {
                         const elemento = criarItemConversa(
                             contatoRemetente,
-                            formatarPreviaChat(mensagem.body),
+                            formatarPreviaChat(mensagem.body, mensagem.sender_id),
                             true,
                             mensagem.conversation_id
                         );
@@ -410,7 +542,7 @@
                         itensPorConversa.set(mensagem.conversation_id, {
                             contato: contatoRemetente,
                             element: elemento,
-                            previa: formatarPreviaChat(mensagem.body),
+                            previa: formatarPreviaChat(mensagem.body, mensagem.sender_id),
                             naoLida: true
                         });
 
@@ -426,7 +558,7 @@
                     return;
                 }
 
-                conversa.previa = formatarPreviaChat(mensagem.body);
+                conversa.previa = formatarPreviaChat(mensagem.body, mensagem.sender_id);
                 if (mensagem.sender_id !== usuarioAtualId) {
                     conversa.naoLida = true;
                 }
@@ -435,7 +567,7 @@
                 if (previa) previa.textContent = conversa.previa;
 
                 const indicadorAtual = conversa.element.lastElementChild;
-                const novoIndicador = criarIndicadorConversa(conversa.naoLida);
+                const novoIndicador = criarIndicadorConversa(conversa.contato.contact_id, conversa.naoLida);
                 if (indicadorAtual) {
                     indicadorAtual.replaceWith(novoIndicador);
                 } else {
@@ -585,17 +717,23 @@
             const foto = document.createElement("img");
             foto.src = publicUrl;
             foto.alt = "";
+            foto.loading = "lazy";
+            foto.decoding = "async";
             foto.onerror = () => {
                 foto.remove();
                 atualizarIcones();
             };
             avatar.replaceChildren(foto);
         }
+        if (tipo === "friend" && window.atualizarIndicadorPresenca) {
+            window.atualizarIndicadorPresenca(avatar, contato.contact_id);
+        }
 
         const dados = document.createElement("div");
         dados.className = "chat-contato-dados";
         const nome = document.createElement("strong");
         nome.textContent = contato.display_name || "Usuário";
+        adicionarVerificadoDev(nome, { id: contato.contact_id, tipo_usuario: contato.tipo_usuario });
         if (tipo === "friend") adicionarEstrelaFavorito(nome, contato.contact_id);
         const username = document.createElement("span");
         username.textContent = "@" + contato.username;
@@ -652,7 +790,9 @@
     function atualizarBadgeNotificacoes() {
         if (!badgeNotificacoes) return;
 
-        const total = quantidadeSolicitacoesRecebidas + quantidadeNotificacoesProfessorNaoLidas;
+        const total = notificacoesSiteAtivadas
+            ? quantidadeSolicitacoesRecebidas + quantidadeNotificacoesProfessorNaoLidas + quantidadeAlertasNaoLidos
+            : 0;
         badgeNotificacoes.hidden = total === 0;
         badgeNotificacoes.textContent = total ? String(total) : "";
     }
@@ -667,18 +807,48 @@
         });
     }
 
-    async function carregarNotificacoesChat() {
+    let notificacoesSiteAtivadas = true;
+
+    async function carregarNotificacoesChatInterno() {
         if (!listaNotificacoes) return;
 
-        if (tipoUsuarioAtual !== "dev") {
+        let usuario = usuarioAtualId ? { id: usuarioAtualId } : null;
+        try {
+            if (!usuario) {
+                const { data: sessao, error: erroUsuario } = await supabaseClient.auth.getUser();
+                if (erroUsuario) throw erroUsuario;
+                usuario = sessao?.user || null;
+                usuarioAtualId = usuario?.id || null;
+            }
+
+            if (usuario) {
+                const { data: preferencias, error: erroPreferencias } = await supabaseClient
+                    .from("user_settings")
+                    .select("site_notifications_enabled")
+                    .eq("user_id", usuario.id)
+                    .maybeSingle();
+                if (erroPreferencias) throw erroPreferencias;
+                notificacoesSiteAtivadas = preferencias?.site_notifications_enabled !== false;
+            }
+        } catch (erro) {
+            console.error("Não foi possível consultar a preferência de notificações:", erro);
+            notificacoesSiteAtivadas = true;
+        }
+
+        if (!notificacoesSiteAtivadas) {
             quantidadeNotificacoesProfessorNaoLidas = 0;
+            quantidadeAlertasNaoLidos = 0;
             notificacoesProfessor = [];
-            estadoPainel(
-                listaNotificacoes,
-                "bell",
-                "Nenhuma notificação nova",
-                "Quando houver avisos destinados à sua conta, eles aparecerão aqui."
-            );
+            notificacoesAlertas = [];
+            estadoPainel(listaNotificacoes, "bell-off", "Notificações desativadas", "Você pode reativá-las nas configurações do site.");
+            atualizarBadgeNotificacoes();
+            return;
+        }
+
+        if (!usuario) {
+            quantidadeNotificacoesProfessorNaoLidas = 0;
+            quantidadeAlertasNaoLidos = 0;
+            estadoPainel(listaNotificacoes, "bell", "Entre na sua conta", "Faça login para consultar suas notificações.");
             atualizarBadgeNotificacoes();
             return;
         }
@@ -686,86 +856,129 @@
         estadoPainel(listaNotificacoes, "loader-circle", "Carregando notificações...");
 
         try {
-            const { data, error } = await supabaseClient.rpc("get_teacher_request_notifications");
-            if (error) throw error;
+            const agora = new Date().toISOString();
+            const [resultadoAlertas, resultadoProfessor] = await Promise.all([
+                supabaseClient
+                    .from("global_alert_notifications")
+                    .select("id,alert_id,created_at,read_at,alert:global_alerts!inner(message,author_name,author_username,published_at,expires_at)")
+                    .eq("recipient_id", usuario.id)
+                    .gt("alert.expires_at", agora)
+                    .order("created_at", { ascending: false }),
+                tipoUsuarioAtual === "dev"
+                    ? supabaseClient.rpc("get_teacher_request_notifications")
+                    : Promise.resolve({ data: [], error: null })
+            ]);
 
-            notificacoesProfessor = data || [];
+            if (resultadoAlertas.error) throw resultadoAlertas.error;
+            if (resultadoProfessor.error) {
+                console.warn("Não foi possível carregar as notificações administrativas:", resultadoProfessor.error);
+            }
+
+            notificacoesAlertas = resultadoAlertas.data || [];
+            notificacoesProfessor = resultadoProfessor.error ? [] : (resultadoProfessor.data || []);
+            quantidadeAlertasNaoLidos = notificacoesAlertas.filter(item => !item.read_at).length;
             quantidadeNotificacoesProfessorNaoLidas =
                 notificacoesProfessor.filter(item => !item.read_at).length;
 
-            if (!notificacoesProfessor.length) {
+            const fragmento = document.createDocumentFragment();
+            const itens = [];
+
+            notificacoesAlertas.forEach(function(notificacao) {
+                itens.push({
+                    tipo: "alerta",
+                    data: notificacao.created_at,
+                    notificacao: notificacao
+                });
+            });
+
+            notificacoesProfessor.forEach(function(notificacao) {
+                itens.push({
+                    tipo: "professor",
+                    data: notificacao.created_at,
+                    notificacao: notificacao
+                });
+            });
+
+            itens.sort((a, b) => new Date(b.data) - new Date(a.data));
+
+            if (!itens.length) {
                 estadoPainel(
                     listaNotificacoes,
                     "bell",
                     "Nenhuma notificação por enquanto",
-                    "Novas solicitações de cadastro como professor aparecerão aqui."
+                    "Quando houver novos alertas ou avisos destinados à sua conta, eles aparecerão aqui."
                 );
-            } else {
-                const fragmento = document.createDocumentFragment();
+                atualizarBadgeNotificacoes();
+                return;
+            }
 
-                notificacoesProfessor.forEach(function(notificacao) {
-                    const item = document.createElement("button");
-                    item.type = "button";
-                    item.className = "chat-notificacao-item";
-                    if (!notificacao.read_at) item.classList.add("nao-lida");
+            itens.forEach(function(registro) {
+                const notificacao = registro.notificacao;
+                const ehAlerta = registro.tipo === "alerta";
+                const item = document.createElement("button");
+                item.type = "button";
+                item.className = "chat-notificacao-item";
+                if (!notificacao.read_at) item.classList.add("nao-lida");
 
-                    const icone = document.createElement("span");
-                    icone.className = "chat-notificacao-icone";
-                    const desenho = document.createElement("i");
-                    desenho.setAttribute("data-lucide", "graduation-cap");
-                    icone.appendChild(desenho);
+                const icone = document.createElement("span");
+                icone.className = "chat-notificacao-icone";
+                const desenho = document.createElement("i");
+                desenho.setAttribute("data-lucide", ehAlerta ? "megaphone" : "graduation-cap");
+                icone.appendChild(desenho);
 
-                    const dados = document.createElement("span");
-                    dados.className = "chat-notificacao-dados";
+                const dados = document.createElement("span");
+                dados.className = "chat-notificacao-dados";
 
-                    const titulo = document.createElement("strong");
-                    titulo.textContent = "Nova solicitação";
+                const titulo = document.createElement("strong");
+                titulo.textContent = ehAlerta ? "Novo alerta" : "Nova solicitação";
 
-                    const autor = document.createElement("span");
-                    autor.textContent = "Por @" + (notificacao.candidate_username || "usuário");
+                const autor = document.createElement("span");
+                autor.textContent = ehAlerta
+                    ? "Por: " + (notificacao.alert?.author_name || "Equipe Matemática Avante")
+                    : "Por @" + (notificacao.candidate_username || "usuário");
 
-                    const data = document.createElement("small");
-                    data.textContent = formatarDataNotificacao(notificacao.created_at);
+                const data = document.createElement("small");
+                data.textContent = formatarDataNotificacao(notificacao.created_at);
+                dados.append(titulo, autor, data);
 
-                    dados.append(titulo, autor, data);
+                const seta = document.createElement("i");
+                seta.setAttribute("data-lucide", "chevron-right");
+                seta.className = "chat-notificacao-seta";
+                item.append(icone, dados, seta);
 
-                    const seta = document.createElement("i");
-                    seta.setAttribute("data-lucide", "chevron-right");
-                    seta.className = "chat-notificacao-seta";
-
-                    item.append(icone, dados, seta);
-
-                    item.addEventListener("click", async function() {
-                        item.disabled = true;
-
-                        try {
-                            if (!notificacao.read_at) {
-                                const { error: erroLeitura } = await supabaseClient.rpc(
-                                    "mark_teacher_request_notification_read",
-                                    { p_notification_id: notificacao.notification_id }
-                                );
-                                if (erroLeitura) throw erroLeitura;
-                            }
-                        } catch (erro) {
-                            console.error("Não foi possível marcar a notificação como lida:", erro);
+                item.addEventListener("click", async function() {
+                    item.disabled = true;
+                    try {
+                        if (!notificacao.read_at) {
+                            const rpc = ehAlerta
+                                ? "mark_global_alert_notification_read"
+                                : "mark_teacher_request_notification_read";
+                            const { error: erroLeitura } = await supabaseClient.rpc(rpc, {
+                                p_notification_id: notificacao.id || notificacao.notification_id
+                            });
+                            if (erroLeitura) throw erroLeitura;
                         }
+                    } catch (erro) {
+                        console.error("Não foi possível marcar a notificação como lida:", erro);
+                    }
 
+                    if (ehAlerta) {
+                        window.location.href = "alertas.html";
+                    } else {
                         window.location.href =
                             "conversa.html?usuario=" +
                             encodeURIComponent(notificacao.candidate_username);
-                    });
-
-                    fragmento.appendChild(item);
+                    }
                 });
 
-                listaNotificacoes.replaceChildren(fragmento);
-                atualizarIcones();
-            }
+                fragmento.appendChild(item);
+            });
 
+            listaNotificacoes.replaceChildren(fragmento);
+            atualizarIcones();
             atualizarBadgeNotificacoes();
-
         } catch (erro) {
-            console.error("Erro ao carregar notificações administrativas:", erro);
+            console.error("Erro ao carregar notificações:", erro);
             estadoPainel(
                 listaNotificacoes,
                 "alert-circle",
@@ -774,28 +987,59 @@
             );
         }
 
-        return quantidadeNotificacoesProfessorNaoLidas;
+        return quantidadeNotificacoesProfessorNaoLidas + quantidadeAlertasNaoLidos;
     }
 
-    async function carregarContatosChat() {
+    // Agrupa eventos próximos do Realtime para evitar várias leituras simultâneas.
+    let carregamentoNotificacoesEmAndamento = null;
+    let recargaNotificacoesPendente = false;
+
+    function carregarNotificacoesChat() {
+        if (carregamentoNotificacoesEmAndamento) {
+            recargaNotificacoesPendente = true;
+            return carregamentoNotificacoesEmAndamento;
+        }
+
+        carregamentoNotificacoesEmAndamento = (async function() {
+            do {
+                recargaNotificacoesPendente = false;
+                await carregarNotificacoesChatInterno();
+            } while (recargaNotificacoesPendente);
+        })().finally(function() {
+            carregamentoNotificacoesEmAndamento = null;
+        });
+
+        return carregamentoNotificacoesEmAndamento;
+    }
+
+    async function carregarContatosChat(selecionarSecaoComNovidades = false) {
         if (!supabaseClient) return;
 
         if (listaAmigos) estadoPainel(listaAmigos, "loader-circle", "Carregando amizades...");
         if (listaSolicitacoes) estadoPainel(listaSolicitacoes, "loader-circle", "Carregando solicitações...");
 
         try {
-            await carregarFavoritosUsuario();
+            // Favoritos/perfil e contatos não dependem um do outro.
+            const [resultadoContatos] = await Promise.all([
+                (async function() {
+                    const { data, error } = await supabaseClient.rpc("get_chat_contacts");
+                    if (error) throw error;
+                    return data || [];
+                })(),
+                carregarFavoritosUsuario()
+            ]);
 
-            const { data, error } = await supabaseClient.rpc("get_chat_contacts");
-            if (error) throw error;
-
-            const contatos = data || [];
+            const contatos = resultadoContatos;
             const amigos = contatos.filter(item => item.friendship_status === "accepted");
-            await atualizarListaConversas(amigos);
             const recebidas = contatos.filter(item => item.friendship_status === "pending" && item.request_direction === "received");
             const enviadas = contatos.filter(item => item.friendship_status === "pending" && item.request_direction === "sent");
             quantidadeSolicitacoesRecebidas = recebidas.length;
-            await carregarNotificacoesChat();
+
+            // Conversas e notificações também podem ser atualizadas em paralelo.
+            await Promise.all([
+                atualizarListaConversas(amigos),
+                carregarNotificacoesChat()
+            ]);
 
             if (listaAmigos) {
                 if (!amigos.length) {
@@ -831,11 +1075,11 @@
             atualizarBadgeNotificacoes();
 
             const secaoComNovidades =
-                tipoUsuarioAtual === "dev" && quantidadeNotificacoesProfessorNaoLidas > 0
+                (quantidadeNotificacoesProfessorNaoLidas + quantidadeAlertasNaoLidos) > 0
                     ? "notificacoes"
                     : (recebidas.length ? "solicitacoes" : null);
 
-            if (secaoComNovidades) {
+            if (selecionarSecaoComNovidades && !selecaoManualPainel && secaoComNovidades) {
                 abasPainel.forEach(function(aba) {
                     const ativa = aba.dataset.secaoChat === secaoComNovidades;
                     aba.classList.toggle("ativa", ativa);
@@ -861,6 +1105,9 @@
                 p_accept: aceitar
             });
             if (error) throw error;
+            if (window.maPushNotifications) {
+                await window.maPushNotifications.enviarEvento("friend_response", { request_id: id });
+            }
             await carregarContatosChat();
         } catch (erro) {
             console.error("Erro ao responder solicitação:", erro);

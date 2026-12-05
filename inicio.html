@@ -11,13 +11,15 @@
 <title>Início - Matemática Avante</title>
 
 
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261127-avatar-fix1">
 
 
 <script src="https://unpkg.com/lucide@latest"></script> 
     
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script> 
 
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 
 
@@ -33,7 +35,7 @@ Matemática Avante
 <a href="perfil.html" class="avatar-link">
 
 
-<img id="avatarInicio" src="" alt="Avatar do usuário">
+<img id="avatarInicio" src="" alt="Avatar do usuário" loading="eager" decoding="async" fetchpriority="high">
 
 <i id="avatarPadrao" data-lucide="user-round"></i>
 
@@ -43,11 +45,7 @@ Matemática Avante
 
 
 
-<button id="modoEscuro" type="button" class="icon-button">
 
-<i data-lucide="moon"></i>
-
-</button>
 
 
 
@@ -94,6 +92,12 @@ Pronto para continuar aprendendo matemática?
 
 </button>
 
+<a href="desafios-diarios.html" id="desafiosDiarios" class="botao-desafio-diario">
+
+🎯 Desafios diários
+
+</a>
+
 
 
 
@@ -112,7 +116,7 @@ Pronto para continuar aprendendo matemática?
 
 
 <h3>
-📚 Matérias
+Matérias
 </h3>
 
 
@@ -136,7 +140,7 @@ Ver conteúdos
 
 
 <h3>
-📝 Exercícios
+Exercícios
 </h3>
 
 
@@ -160,7 +164,7 @@ Praticar
 
 
 <h3>
-👨‍🏫 Professores
+Professores
 </h3>
 
 
@@ -176,7 +180,7 @@ Encontrar ajuda
 
     <i data-lucide="messages-square"></i>
 
-    <h3>💬 Chat</h3>
+    <h3>Chat</h3>
 
     <p>Conversar com amigos</p>
 
@@ -270,14 +274,6 @@ Menu
 
 
 
-<a href="perfil.html" class="menu-item">
-
-<i data-lucide="user-round"></i>
-
-<span>Perfil</span>
-
-</a>
-
 <a href="chat.html" class="menu-item">
 
 <i data-lucide="messages-square"></i>
@@ -343,13 +339,13 @@ Menu
 
 
 
-<div class="menu-item">
+<a href="configuracoes.html" class="menu-item">
 
 <i data-lucide="settings"></i>
 
 <span>Configurações</span>
 
-</div>
+</a>
 
 
 
@@ -362,12 +358,19 @@ Menu
 
 </a>
 
+<a href="alertas.html" class="menu-item">
+    <i data-lucide="megaphone"></i>
+    <span>Alertas e Eventos</span>
+</a>
+
+
 
 
 </div>
 
 
-<script src="js/script.js"></script>
+<script src="js/script.js?v=20261125-painel-dev2"></script>
+    <script src="js/notificacoes-push.js"></script>
 
 
 
@@ -447,7 +450,6 @@ if (mensagemInicio && descricaoInicio) {
 
 
 const avatarInicio = document.getElementById("avatarInicio");
-const avatarPadrao = document.getElementById("avatarPadrao");
 
 // A foto agora é carregada do Storage, vinculada à conta do usuário.
 async function carregarAvatarInicio() {
@@ -486,20 +488,11 @@ async function carregarAvatarInicio() {
             .from("avatars")
             .getPublicUrl(perfil.avatar_path);
 
-        avatarInicio.onload = function() {
-            if (avatarPadrao) {
-                avatarPadrao.style.display = "none";
-            }
-        };
-
         avatarInicio.onerror = function() {
             avatarInicio.src = "";
-            if (avatarPadrao) {
-                avatarPadrao.style.display = "";
-            }
         };
 
-        avatarInicio.src = data.publicUrl + "?v=" + Date.now();
+        avatarInicio.src = data.publicUrl;
 
     } catch (erro) {
 

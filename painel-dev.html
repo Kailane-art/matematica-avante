@@ -1,0 +1,2346 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="verificando-sessao">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1E3A8A">
+    <title>Painel DEV - Matemática Avante</title>
+    <link rel="stylesheet" href="css/style.css?v=20261128-xp-admin1">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        .pagina-painel-dev {
+            min-height: 100vh;
+            background: #f4f8ff;
+            color: #222;
+        }
+        .painel-dev-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+            margin: 0;
+            padding: 18px max(16px, calc((100% - 900px) / 2));
+            background: #1E3A8A;
+            color: #fff;
+            box-sizing: border-box;
+        }
+        .painel-dev-header .icon-button {
+            display: grid;
+            place-items: center;
+            width: 45px;
+            height: 45px;
+            flex: 0 0 45px;
+            border: 0;
+            border-radius: 50%;
+            background: #0b1d3a;
+            color: #fff;
+            cursor: pointer;
+            transition: transform .2s ease, background .2s ease;
+        }
+        .painel-dev-header .icon-button:hover {
+            transform: scale(1.08);
+            background: #294ec5;
+        }
+        .painel-dev-header-text { flex: 1; min-width: 0; text-align: center; }
+        .painel-dev-header-text::after { content: ""; display: block; width: 45px; height: 1px; margin-left: auto; }
+        .painel-dev-header h1 { margin: 0; color: #fff; font-size: clamp(20px, 4vw, 27px); }
+        .painel-dev-header p { margin: 4px 0 0; color: #dbeafe; font-size: 13px; }
+        .painel-dev-conteudo {
+            width: min(900px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 25px 0 56px;
+        }
+        .painel-dev-apresentacao {
+            position: relative;
+            overflow: hidden;
+            padding: clamp(22px, 4vw, 30px);
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 20px;
+            background: #4169e1;
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, .15);
+        }
+        .painel-dev-apresentacao h2 { margin: 0; color: #fff; font-size: clamp(23px, 4vw, 30px); }
+        .painel-dev-secao { margin-top: 30px; }
+        .painel-dev-secao-cabecalho { margin-bottom: 15px; }
+         .painel-dev-secao-cabecalho h2 { margin: 0; color: #1E3A8A; font-size: 20px; }
+        .painel-dev-secao-cabecalho p { margin: 5px 0 0; color: #526176; font-size: 13px; line-height: 1.5; }
+        .painel-dev-grade {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+        .painel-dev-modulo {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            min-width: 0;
+            padding: 19px;
+            border: 1px solid rgba(255,255,255,.18);
+            border-radius: 20px;
+            background: #4169e1;
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, .15);
+        }
+        .painel-dev-modulo-icone {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
+            border-radius: 13px;
+            background: rgba(255,255,255,.16);
+            color: #fff;
+        }
+        .painel-dev-modulo-icone svg { width: 21px; height: 21px; }
+        .painel-dev-modulo-conteudo { flex: 1; min-width: 0; }
+        .painel-dev-modulo h3 { margin: 1px 0 6px; color: #fff; font-size: 15px; }
+        .painel-dev-modulo p { min-height: 38px; margin: 0 0 13px; color: rgba(255,255,255,.9); font-size: 13px; line-height: 1.5; }
+        .painel-dev-botao {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 35px;
+            padding: 8px 12px;
+            border: 1px solid rgba(255,255,255,.55);
+            border-radius: 15px;
+            background: #294ec5;
+            color: #fff;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: not-allowed;
+            opacity: 1;
+        }
+        .painel-dev-botao:disabled { color: #fff; background: #294ec5; opacity: 1; }
+        .painel-dev-modulo-status {
+            display: block;
+            margin-top: 8px;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+        }
+        .painel-dev-modulo-status::before { content: "•"; margin-right: 6px; color: #ffd54f; }
+        .painel-dev-modulo-especial {
+            border-color: rgba(255,255,255,.18);
+            background: #4169e1;
+        }
+        .modo-escuro.pagina-painel-dev { background: #0d1b2e; color: #e5edf8; }
+        .modo-escuro .painel-dev-header h1,
+        .modo-escuro .painel-dev-secao-cabecalho h2 { color: #e5efff; }
+        .modo-escuro .painel-dev-header p,
+        .modo-escuro .painel-dev-secao-cabecalho p { color: #a9bbd2; }
+        .modo-escuro .painel-dev-header .icon-button,
+        .modo-escuro .painel-dev-modulo { border-color: #294361; background: #142a45; color: #e5edf8; }
+        .modo-escuro .painel-dev-modulo h3 { color: #e5efff; }
+        .modo-escuro .painel-dev-modulo p { color: #b5c5d9; }
+        .modo-escuro .painel-dev-modulo-icone { background: #203d62; color: #a9ceff; }
+        .modo-escuro .painel-dev-botao,
+        .modo-escuro .painel-dev-botao:disabled { border-color: #4169e1; background: #294ec5; color: #fff; }
+        .modo-escuro .painel-dev-apresentacao { border-color: #29466e; background: #132b4c; color: #bfdbfe; }
+        .modo-escuro .painel-dev-apresentacao h2 { color: #bfdbfe; }
+        .modo-escuro .painel-dev-modulo-especial { border-color: #38516e; background: linear-gradient(145deg, #142a45, #183251); }
+        .painel-dev-listagem[hidden] { display: none !important; }
+        .painel-dev-listagem:not([hidden]) { grid-column: 1 / -1; }
+        .painel-dev-seguranca-acoes { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:12px 0 16px; }
+        .painel-dev-seguranca-acoes .painel-dev-estado { margin:0; }
+        .painel-dev-seguranca-resumo { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+        .painel-dev-seguranca-indicador, .painel-dev-seguranca-bloco { min-width:0; padding:16px; border:1px solid #d5e0ef; border-radius:17px; background:#fff; color:#24364b; }
+        .painel-dev-seguranca-indicador span, .painel-dev-seguranca-indicador small { display:block; color:#526176; font-size:12px; line-height:1.5; }
+        .painel-dev-seguranca-indicador strong { display:block; margin:7px 0; color:#1e3a8a; font-size:27px; }
+        .painel-dev-seguranca-listas { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:14px; }
+        .painel-dev-seguranca-bloco h3 { margin:0 0 12px; color:#1e3a8a; font-size:15px; }
+        .painel-dev-seguranca-itens { display:grid; gap:9px; }
+        .painel-dev-seguranca-item { padding:11px 12px; border:1px solid #e0e8f2; border-radius:12px; background:#f7faff; color:#24364b; font-size:12px; line-height:1.55; overflow-wrap:anywhere; }
+        .painel-dev-seguranca-item strong { display:block; margin-bottom:3px; color:#1e3a8a; font-size:13px; }
+        .painel-dev-seguranca-atualizado { margin:12px 0 0; color:#718096; font-size:11px; }
+        .modo-escuro .painel-dev-seguranca-indicador, .modo-escuro .painel-dev-seguranca-bloco { border-color:#294361; background:#142a45; color:#e5edf8; }
+        .modo-escuro .painel-dev-seguranca-indicador span, .modo-escuro .painel-dev-seguranca-indicador small, .modo-escuro .painel-dev-seguranca-atualizado { color:#a9bbd2; }
+        .modo-escuro .painel-dev-seguranca-indicador strong, .modo-escuro .painel-dev-seguranca-bloco h3 { color:#bfdbfe; }
+        .modo-escuro .painel-dev-seguranca-item { border-color:#294361; background:#172b43; color:#dbeafe; }
+        .modo-escuro .painel-dev-seguranca-item strong { color:#bfdbfe; }
+        @media(max-width:680px) { .painel-dev-seguranca-resumo, .painel-dev-seguranca-listas { grid-template-columns:1fr; } }
+
+        .painel-dev-progressao-resumo {
+            display:grid;
+            grid-template-columns:repeat(2,minmax(0,1fr));
+            gap:10px;
+        }
+        .painel-dev-progressao-resumo .painel-dev-seguranca-indicador {
+            display:flex;
+            aspect-ratio:1 / .92;
+            min-width:0;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            padding:12px 9px;
+            text-align:center;
+        }
+        .painel-dev-progressao-resumo .painel-dev-seguranca-indicador span {
+            font-size:11px;
+            line-height:1.35;
+        }
+        .painel-dev-progressao-resumo .painel-dev-seguranca-indicador strong {
+            margin:9px 0 0;
+            font-size:clamp(21px,4vw,27px);
+            line-height:1.15;
+            overflow-wrap:anywhere;
+        }
+        .painel-dev-progressao-resumo .painel-dev-seguranca-indicador small {
+            margin-top:6px;
+            font-size:10px;
+            line-height:1.3;
+        }
+        @media(min-width:681px) {
+            .painel-dev-progressao-resumo { grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+        }
+        .painel-dev-progressao-detalhes[hidden] { display:none !important; }
+        .painel-dev-progressao-detalhes { display:grid; gap:14px; margin-top:18px; }
+        .painel-dev-progressao-busca { grid-template-columns:minmax(0,1fr) auto; }
+        .painel-dev-progressao-usuario { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:15px; border-radius:15px; background:#eaf1ff; color:#24364b; }
+        .painel-dev-progressao-usuario h3 { margin:0; color:#1e3a8a; font-size:17px; }
+        .painel-dev-progressao-usuario p { margin:4px 0 0; color:#526176; font-size:12px; }
+        .painel-dev-progressao-usuario a { color:#1d4ed8; font-size:12px; font-weight:700; }
+        .painel-dev-progressao-acoes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+        .painel-dev-progressao-acoes label { display:block; margin:0 0 7px; color:#526176; font-size:12px; }
+        .painel-dev-progressao-acoes input,.painel-dev-progressao-acoes select { width:100%; box-sizing:border-box; padding:11px 12px; border:1px solid #cbd8e8; border-radius:10px; background:#fff; color:#24364b; font:inherit; }
+        .painel-dev-progressao-botoes { display:flex; flex-wrap:wrap; gap:8px; margin-top:11px; }
+        .painel-dev-progressao-botoes button { flex:1 1 120px; min-height:39px; padding:9px 11px; border:1px solid #4169e1; border-radius:11px; background:#294ec5; color:#fff; font:inherit; font-size:12px; font-weight:750; cursor:pointer; }
+        .painel-dev-progressao-lista { display:grid; gap:8px; }
+        .painel-dev-progressao-item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; border:1px solid #e0e8f2; border-radius:11px; background:#f7faff; color:#24364b; font-size:12px; overflow-wrap:anywhere; }
+        .painel-dev-progressao-item small { color:#718096; text-align:right; }
+        .painel-dev-progressao-item strong { color:#1e3a8a; }
+
+        .painel-dev-professores-acoes { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:14px 0; }
+        .painel-dev-professores-acoes button, .painel-dev-professor-botoes button { min-height:38px; padding:9px 12px; border:1px solid #4169e1; border-radius:11px; background:#294ec5; color:#fff; font:inherit; font-size:12px; font-weight:750; cursor:pointer; }
+        .painel-dev-professores-resumo { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+        .painel-dev-professores-resumo .painel-dev-seguranca-indicador { min-width:0; padding:13px 9px; text-align:center; }
+        .painel-dev-professores-resumo .painel-dev-seguranca-indicador strong { font-size:24px; }
+        .painel-dev-professores-listas { display:grid; gap:16px; margin-top:18px; }
+        .painel-dev-professores-bloco { min-width:0; padding:15px; border:1px solid #d5e0ef; border-radius:16px; background:#fff; color:#24364b; }
+        .painel-dev-professores-bloco h3 { margin:0 0 12px; color:#1e3a8a; font-size:16px; }
+        .painel-dev-professores-filtros { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; margin:14px 0; }
+        .painel-dev-professores-filtros input, .painel-dev-professores-filtros select { min-width:0; width:100%; box-sizing:border-box; padding:11px 12px; border:1px solid #cbd8e8; border-radius:10px; background:#fff; color:#24364b; font:inherit; }
+        .painel-dev-professores-itens { display:grid; gap:10px; }
+        .painel-dev-professor-item { min-width:0; padding:13px; border:1px solid #e0e8f2; border-radius:12px; background:#f7faff; color:#24364b; font-size:12px; line-height:1.55; overflow-wrap:anywhere; }
+        .painel-dev-professor-cabecalho { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+        .painel-dev-professor-cabecalho strong { display:block; color:#1e3a8a; font-size:14px; }
+        .painel-dev-professor-cabecalho small { display:block; margin-top:3px; color:#526176; }
+        .painel-dev-professor-status { flex:0 0 auto; padding:4px 8px; border-radius:20px; background:#e2e8f0; color:#334155; font-size:10px; font-weight:800; }
+        .painel-dev-professor-status.pendente { background:#fef3c7; color:#92400e; }
+        .painel-dev-professor-status.em_analise { background:#dbeafe; color:#1e40af; }
+        .painel-dev-professor-status.aprovada { background:#dcfce7; color:#166534; }
+        .painel-dev-professor-status.rejeitada { background:#fee2e2; color:#991b1b; }
+        .painel-dev-professor-detalhes { margin-top:10px; padding-top:10px; border-top:1px solid #dbe5f1; }
+        .painel-dev-professor-detalhes p { margin:5px 0; }
+        .painel-dev-professor-detalhes a { color:#1d4ed8; font-weight:700; }
+        .painel-dev-professor-botoes { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+        .painel-dev-professor-botoes button:disabled { cursor:not-allowed; opacity:.55; }
+        .painel-dev-professor-botoes .rejeitar { border-color:#b91c1c; background:#991b1b; }
+        .painel-dev-professor-botoes .analise { border-color:#1d4ed8; background:#1e40af; }
+        .modo-escuro .painel-dev-professores-bloco { border-color:#294361; background:#142a45; color:#e5edf8; }
+        .modo-escuro .painel-dev-professores-bloco h3 { color:#bfdbfe; }
+        .modo-escuro .painel-dev-professores-filtros input, .modo-escuro .painel-dev-professores-filtros select { border-color:#38516e; background:#172b43; color:#e5edf8; }
+        .modo-escuro .painel-dev-professor-item { border-color:#294361; background:#172b43; color:#e5edf8; }
+        .modo-escuro .painel-dev-professor-cabecalho strong { color:#bfdbfe; }
+        .modo-escuro .painel-dev-professor-cabecalho small { color:#a9bbd2; }
+        .modo-escuro .painel-dev-professor-detalhes { border-color:#38516e; }
+        @media(min-width:681px) { .painel-dev-professores-resumo { grid-template-columns:repeat(4,minmax(0,1fr)); } .painel-dev-professores-listas { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; } }
+        @media(max-width:520px) { .painel-dev-professores-filtros { grid-template-columns:1fr; } .painel-dev-professor-cabecalho { flex-direction:column; } }
+        .modo-escuro .painel-dev-progressao-usuario { background:#203d62; color:#e5edf8; }
+        .modo-escuro .painel-dev-progressao-usuario h3,.modo-escuro .painel-dev-progressao-usuario a { color:#bfdbfe; }
+        .modo-escuro .painel-dev-progressao-usuario p { color:#a9bbd2; }
+        .modo-escuro .painel-dev-progressao-acoes input,.modo-escuro .painel-dev-progressao-acoes select { border-color:#38516e; background:#172b43; color:#e5edf8; }
+        .modo-escuro .painel-dev-progressao-acoes label { color:#a9bbd2; }
+        .modo-escuro .painel-dev-progressao-item { border-color:#294361; background:#172b43; color:#e5edf8; }
+        .modo-escuro .painel-dev-progressao-item strong { color:#bfdbfe; }
+        .painel-dev-premium-busca { grid-template-columns:minmax(0,1fr) auto; }
+        .painel-dev-premium-detalhes[hidden] { display:none !important; }
+        .painel-dev-premium-detalhes { display:grid; gap:14px; margin-top:16px; }
+        .painel-dev-premium-formulario { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin-top:12px; }
+        .painel-dev-premium-formulario label { color:#526176; font-size:12px; font-weight:700; }
+        .painel-dev-premium-formulario input:not([type="checkbox"]),.painel-dev-premium-formulario select { width:100%; box-sizing:border-box; min-height:40px; padding:10px 12px; border:1px solid #cbd8e8; border-radius:10px; background:#fff; color:#24364b; font:inherit; }
+        .painel-dev-premium-permanente { display:flex; align-items:center; gap:9px; margin:7px 0; }
+        .painel-dev-premium-permanente input { width:17px; height:17px; }
+        .painel-dev-premium-status { margin:0; color:#1e3a8a; font-weight:800; }
+        .painel-dev-premium-historico-vazio { color:#718096; font-size:12px; }
+        .modo-escuro .painel-dev-premium-formulario label { color:#a9bbd2; }
+        .modo-escuro .painel-dev-premium-formulario input:not([type="checkbox"]),.modo-escuro .painel-dev-premium-formulario select { border-color:#38516e; background:#172b43; color:#e5edf8; }
+        .modo-escuro .painel-dev-premium-status { color:#bfdbfe; }
+        @media(max-width:680px) { .painel-dev-progressao-acoes { grid-template-columns:1fr; } .painel-dev-progressao-usuario { align-items:flex-start; flex-direction:column; } }
+
+        .painel-dev-filtros { display: grid; grid-template-columns: minmax(0, 1fr) 190px auto; gap: 10px; margin: 18px 0; }
+        .painel-dev-filtros input, .painel-dev-filtros select { min-width: 0; width: 100%; padding: 12px 14px; border: 1px solid #cbd8e8; border-radius: 15px; background: #fff; color: #24364b; font: inherit; }
+        .painel-dev-estado { color: #526176; margin: 12px 0; }
+        .painel-dev-usuarios { display: grid; gap: 10px; }
+        .painel-dev-usuario { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; border: 1px solid rgba(255,255,255,.18); border-radius: 20px; background: #4169e1; color: #fff; }
+        .painel-dev-usuario-informacoes { flex: 1 1 auto; min-width: 0; }
+        .painel-dev-usuario strong { display: block; color: #fff; }
+        .painel-dev-usuario small { display: block; margin-top: 4px; color: rgba(255,255,255,.88); }
+        .painel-dev-usuario a { display: inline-block; margin-top: 12px; color: #fff; font-weight: 700; text-decoration: underline; white-space: nowrap; }
+        .painel-dev-usuario-info { display: inline-grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; padding: 0; border: 1px solid rgba(255,255,255,.7); border-radius: 50%; background: transparent; color: #fff; cursor: pointer; }
+        .painel-dev-usuario-info svg { width: 21px; height: 21px; }
+        .painel-dev-usuario-info:hover { background: rgba(255,255,255,.10); }
+        .modo-escuro .painel-dev-usuario-info { border-color: rgba(255,255,255,.7); background: transparent; color: #fff; }
+        .painel-dev-modal-admin[hidden] { display: none !important; }
+        .painel-dev-modal-admin { position: fixed; inset: 0; z-index: 11000; display: flex; align-items: center; justify-content: center; padding: 18px; overflow-y: auto; background: rgba(8, 20, 45, .78); }
+        .painel-dev-modal-admin .conteudo-painel-admin-perfil { width: min(560px, 100%); max-height: min(88vh, 850px); overflow-y: auto; padding: 22px; border: 1px solid rgba(255,255,255,.22); border-radius: 22px; background: #1E3A8A; color: #fff; box-shadow: 0 18px 55px rgba(0,0,0,.35); }
+        .painel-dev-modal-admin .cabecalho-painel-admin-perfil { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+        .painel-dev-modal-admin .cabecalho-painel-admin-perfil h2 { margin:0; color:#fff; font-size:20px; }
+        .painel-dev-modal-admin button { font:inherit; cursor:pointer; }
+        .painel-dev-modal-admin .cabecalho-painel-admin-perfil button { width:36px; height:36px; border:1px solid rgba(255,255,255,.5); border-radius:50%; background:#294ec5; color:#fff; font-size:24px; line-height:1; }
+        .painel-dev-modal-admin .estado-admin-perfil, .painel-dev-modal-admin #mensagemAdminPerfil { color:#dbeafe; font-size:13px; line-height:1.5; }
+        .painel-dev-modal-admin .acoes-admin-perfil[hidden] { display:none !important; }
+        .painel-dev-modal-admin .acoes-admin-perfil { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:16px 0; }
+        .painel-dev-modal-admin .acoes-admin-perfil button, .painel-dev-modal-admin .form-suspensao-admin button { min-height:42px; padding:10px 13px; border:1px solid rgba(255,255,255,.45); border-radius:13px; background:#4169e1; color:#fff; font-weight:700; }
+        .painel-dev-modal-admin .acoes-admin-perfil button:hover, .painel-dev-modal-admin .form-suspensao-admin button:hover { background:#294ec5; }
+        .painel-dev-modal-admin .form-suspensao-admin { margin-top:14px; padding:15px; border:1px solid rgba(255,255,255,.25); border-radius:15px; background:rgba(8,20,45,.24); }
+        .painel-dev-modal-admin .form-suspensao-admin p, .painel-dev-modal-admin .form-suspensao-admin label { display:block; margin:0 0 10px; color:#fff; font-size:13px; line-height:1.5; }
+        .painel-dev-modal-admin .form-suspensao-admin input { width:100%; box-sizing:border-box; margin:5px 0 12px; padding:11px 12px; border:1px solid #bfdbfe; border-radius:10px; background:#fff; color:#172554; font:inherit; }
+        .painel-dev-modal-admin .botoes-suspensao-admin { display:flex; flex-wrap:wrap; gap:9px; }
+        .painel-dev-modal-admin .form-suspensao-admin button[type="submit"] { background:#1d4ed8; }
+        @media (max-width:520px) { .painel-dev-modal-admin { padding:10px; } .painel-dev-modal-admin .conteudo-painel-admin-perfil { padding:17px; } .painel-dev-modal-admin .acoes-admin-perfil { grid-template-columns:1fr; } }
+        .modo-escuro .painel-dev-filtros input, .modo-escuro .painel-dev-filtros select, .modo-escuro .painel-dev-usuario { background: #172b43; border-color: #38516e; color: #e3edf8; }
+        .modo-escuro .painel-dev-usuario strong { color: #e3edf8; }
+        .modo-escuro .painel-dev-usuario small, .modo-escuro .painel-dev-estado { color: #a9bad0; }
+        @media (max-width: 680px) {
+            .painel-dev-filtros { grid-template-columns: 1fr; }
+            .painel-dev-usuario { align-items: center; flex-direction: row; }
+            .painel-dev-usuario-info { flex-basis: 40px; }
+        }
+        @media (max-width: 680px) {
+            .painel-dev-header { padding: 15px 16px; }
+            .painel-dev-conteudo { padding-top: 20px; }
+            .painel-dev-grade { grid-template-columns: 1fr; gap: 11px; }
+            .painel-dev-modulo { padding: 16px; }
+            .painel-dev-modulo p { min-height: 0; }
+        }
+    </style>
+</head>
+<body class="pagina-painel-dev">
+    <header class="painel-dev-header">
+        <button id="voltarPagina" type="button" class="icon-button" aria-label="Voltar">
+            <i data-lucide="arrow-left"></i>
+        </button>
+        <div class="painel-dev-header-text">
+            <h1>Painel DEV</h1>
+            <p>Central de administração do Matemática Avante</p>
+        </div>
+    </header>
+
+    <main class="painel-dev-conteudo">
+        <section class="painel-dev-apresentacao">
+            <h2>Central de controle</h2>
+        </section>
+
+        <section class="painel-dev-secao">
+            <div class="painel-dev-secao-cabecalho">
+                <h2>Administração da plataforma</h2>
+                <p>Os módulos abaixo já têm seus espaços reservados. Suas funcionalidades serão implementadas em etapas.</p>
+            </div>
+            <div class="painel-dev-grade">
+                <article class="painel-dev-modulo">
+                    <span class="painel-dev-modulo-icone"><i data-lucide="users"></i></span>
+                    <div class="painel-dev-modulo-conteudo">
+                        <h3>Gerenciamento de usuários</h3>
+                        <p>Consulta e administração das contas cadastradas na plataforma.</p>
+                        <button id="abrirGerenciamentoUsuarios" class="painel-dev-botao" type="button">Abrir módulo</button>
+                    </div>
+                </article>
+        <section id="moduloUsuarios" class="painel-dev-secao painel-dev-listagem" hidden>
+            <div class="painel-dev-secao-cabecalho">
+                <h2>Gerenciamento de usuários</h2>
+                <p>Consulta de contas cadastradas. Esta área não permite alterar, suspender ou excluir usuários.</p>
+            </div>
+            <form id="formBuscaUsuarios" class="painel-dev-filtros">
+                <input id="buscaUsuarios" type="search" maxlength="80" placeholder="Pesquisar por nome ou @username" aria-label="Pesquisar usuários">
+                <select id="filtroTipoUsuario" aria-label="Filtrar por tipo de conta">
+                    <option value="all">Todos os tipos</option>
+                    <option value="aluno">Alunos</option>
+                    <option value="professor">Professores</option>
+                    <option value="dev">DEV</option>
+                </select>
+                <button class="painel-dev-botao" type="submit">Pesquisar</button>
+            </form>
+            <p id="estadoListaUsuarios" class="painel-dev-estado" role="status">Carregando usuários...</p>
+            <div id="listaUsuarios" class="painel-dev-usuarios"></div>
+        </section>
+                <article class="painel-dev-modulo">
+                    <span class="painel-dev-modulo-icone"><i data-lucide="graduation-cap"></i></span>
+                    <div class="painel-dev-modulo-conteudo">
+                        <h3>Gerenciamento de professores</h3>
+                        <p>Acompanhamento de professores e solicitações de cadastro.</p>
+                        <button id="abrirModuloProfessores" class="painel-dev-botao" type="button">Abrir módulo</button>
+                    </div>
+                </article>
+                <section id="moduloProfessores" class="painel-dev-secao painel-dev-listagem" hidden>
+                    <div class="painel-dev-secao-cabecalho">
+                        <h2>Gerenciamento de professores</h2>
+                        <p>Acompanhe os professores cadastrados e analise as solicitações recebidas. As decisões usam o fluxo oficial já existente.</p>
+                    </div>
+                    <div class="painel-dev-professores-acoes">
+                        <p id="estadoGerenciamentoProfessores" class="painel-dev-estado" role="status">Abra o módulo para carregar os dados.</p>
+                        <button id="atualizarGerenciamentoProfessores" type="button">Atualizar dados</button>
+                    </div>
+                    <div class="painel-dev-professores-resumo">
+                        <article class="painel-dev-seguranca-indicador"><span>Professores cadastrados</span><strong id="totalProfessoresGerenciados">—</strong></article>
+                        <article class="painel-dev-seguranca-indicador"><span>Solicitações pendentes</span><strong id="totalSolicitacoesPendentes">—</strong></article>
+                        <article class="painel-dev-seguranca-indicador"><span>Em análise</span><strong id="totalSolicitacoesAnalise">—</strong></article>
+                        <article class="painel-dev-seguranca-indicador"><span>Rejeitadas</span><strong id="totalSolicitacoesRejeitadas">—</strong></article>
+                    </div>
+                    <div class="painel-dev-professores-filtros">
+                        <select id="filtroSolicitacoesProfessores" aria-label="Filtrar solicitações">
+                            <option value="todas">Todas as solicitações</option>
+                            <option value="pendente">Pendentes</option>
+                            <option value="em_analise">Em análise</option>
+                            <option value="aprovada">Aprovadas</option>
+                            <option value="rejeitada">Rejeitadas</option>
+                        </select>
+                    </div>
+                    <div class="painel-dev-professores-listas">
+                        <section class="painel-dev-professores-bloco">
+                            <h3>Professores cadastrados</h3>
+                            <div id="listaProfessoresGerenciados" class="painel-dev-professores-itens"><p>Nenhum dado carregado.</p></div>
+                        </section>
+                        <section class="painel-dev-professores-bloco">
+                            <h3>Solicitações de cadastro</h3>
+                            <div id="listaSolicitacoesProfessores" class="painel-dev-professores-itens"><p>Nenhum dado carregado.</p></div>
+                        </section>
+                    </div>
+                </section>
+                <article class="painel-dev-modulo">
+                    <span class="painel-dev-modulo-icone"><i data-lucide="shield-check"></i></span>
+                    <div class="painel-dev-modulo-conteudo">
+                        <h3>Segurança e controle de acesso</h3>
+                        <p>Controles de segurança, restrições e proteção das contas.</p>
+                        <button id="abrirModuloSeguranca" class="painel-dev-botao" type="button">Abrir módulo</button>
+                    </div>
+                </article>
+                <section id="moduloSeguranca" class="painel-dev-secao painel-dev-listagem painel-dev-seguranca" hidden>
+                    <div class="painel-dev-secao-cabecalho">
+                        <h2>Segurança e controle de acesso</h2>
+                        <p>Monitoramento somente para leitura das sessões registradas, restrições administrativas e eventos de autenticação.</p>
+                    </div>
+                    <div class="painel-dev-seguranca-acoes">
+                        <p id="estadoSeguranca" class="painel-dev-estado" role="status">Aguardando consulta...</p>
+                        <button id="atualizarSeguranca" class="painel-dev-botao" type="button">Atualizar dados</button>
+                    </div>
+                    <div class="painel-dev-seguranca-resumo">
+                        <article class="painel-dev-seguranca-indicador"><span>Sessões válidas registradas</span><strong id="totalSessoesSeguranca">—</strong><small>Não representa usuários online neste instante.</small></article>
+                        <article class="painel-dev-seguranca-indicador"><span>Banimentos em prazo de recuperação</span><strong id="totalBanimentosSeguranca">—</strong><small>Contas aguardando exclusão definitiva.</small></article>
+                        <article class="painel-dev-seguranca-indicador"><span>Suspensões ativas</span><strong id="totalSuspensoesSeguranca">—</strong><small>Restrições temporárias ainda válidas.</small></article>
+                        <article class="painel-dev-seguranca-indicador"><span>Eventos de autenticação (7 dias)</span><strong id="totalEventosSeguranca">—</strong><small>Registros disponíveis no banco.</small></article>
+                    </div>
+                    <div class="painel-dev-seguranca-listas">
+                        <section class="painel-dev-seguranca-bloco">
+                            <h3>Restrições ativas</h3>
+                            <div id="listaRestricoesSeguranca" class="painel-dev-seguranca-itens"><p>Nenhuma consulta realizada.</p></div>
+                        </section>
+                        <section class="painel-dev-seguranca-bloco">
+                            <h3>Eventos recentes de autenticação</h3>
+                            <div id="listaEventosSeguranca" class="painel-dev-seguranca-itens"><p>Nenhuma consulta realizada.</p></div>
+                        </section>
+                    </div>
+                    <p id="atualizadoSeguranca" class="painel-dev-seguranca-atualizado"></p>
+                </section>
+                <article class="painel-dev-modulo">
+                    <span class="painel-dev-modulo-icone"><i data-lucide="trophy"></i></span>
+                    <div class="painel-dev-modulo-conteudo">
+                        <h3>XP, níveis e títulos</h3>
+                        <p>Consulte a evolução dos usuários e administre XP e títulos conquistados.</p>
+                        <button id="abrirModuloProgressao" class="painel-dev-botao" type="button">Abrir módulo</button>
+                    </div>
+                </article>
+                <section id="moduloProgressao" class="painel-dev-secao painel-dev-listagem" hidden>
+                    <div class="painel-dev-secao-cabecalho">
+                        <h2>XP, níveis e títulos</h2>
+                        <p>Pesquise uma conta para consultar a progressão, adicionar ou remover XP e conceder ou retirar títulos. Todas as alterações ficam registradas.</p>
+                    </div>
+                    <form id="formBuscaProgressao" class="painel-dev-filtros painel-dev-progressao-busca">
+                        <input id="buscaProgressao" type="search" maxlength="80" placeholder="Pesquisar por nome ou @username" aria-label="Pesquisar usuário para administrar progressão">
+                        <span></span>
+                        <button class="painel-dev-botao" type="submit">Pesquisar</button>
+                    </form>
+                    <p id="estadoProgressao" class="painel-dev-estado" role="status">Pesquise um usuário para começar.</p>
+                    <div id="resultadosProgressao" class="painel-dev-usuarios"></div>
+                    <section id="detalhesProgressao" class="painel-dev-progressao-detalhes" hidden>
+                        <div class="painel-dev-progressao-usuario">
+                            <div>
+                                <h3 id="nomeUsuarioProgressao">Usuário</h3>
+                                <p id="usernameUsuarioProgressao"></p>
+                            </div>
+                            <a id="perfilUsuarioProgressao" href="#" target="_blank" rel="noopener">Ver perfil</a>
+                        </div>
+                        <div class="painel-dev-seguranca-resumo painel-dev-progressao-resumo">
+                            <article class="painel-dev-seguranca-indicador"><span>XP total</span><strong id="xpTotalProgressao">—</strong></article>
+                            <article class="painel-dev-seguranca-indicador"><span>Nível atual</span><strong id="nivelProgressao">—</strong></article>
+                            <article class="painel-dev-seguranca-indicador"><span>Fases concluídas</span><strong id="fasesProgressao">—</strong></article>
+                            <article class="painel-dev-seguranca-indicador"><span>Questões corretas</span><strong id="acertosProgressao">—</strong></article>
+                            <article class="painel-dev-seguranca-indicador"><span>Tentativas registradas</span><strong id="totalQuestoesProgressao">—</strong></article>
+                            <article class="painel-dev-seguranca-indicador"><span>Dias de estudo verificados</span><strong id="diasProgressao">—</strong></article>
+                            <article class="painel-dev-seguranca-indicador"><span>Títulos conquistados</span><strong id="totalTitulosProgressao">—</strong></article>
+                            <article class="painel-dev-seguranca-indicador"><span>Troféus</span><strong id="totalTrofeusProgressao">—</strong><small id="detalhesTrofeusProgressao">Vitórias e ajustes</small></article>
+                        </div>
+                        <div class="painel-dev-progressao-acoes">
+                            <section class="painel-dev-seguranca-bloco">
+                                <h3>Administrar XP</h3>
+                                <form id="formAdministrarXP">
+                                    <label for="quantidadeXPProgressao">Quantidade de XP</label>
+                                    <input id="quantidadeXPProgressao" type="number" min="1" max="1000000" step="1" required>
+                                    <div class="painel-dev-progressao-botoes">
+                                        <button type="button" id="adicionarXPProgressao">Adicionar XP</button>
+                                        <button type="button" id="removerXPProgressao">Remover XP</button>
+                                    </div>
+                                </form>
+                            </section>
+                            <section class="painel-dev-seguranca-bloco">
+                                <h3>Administrar títulos</h3>
+                                <label for="tituloProgressao">Título</label>
+                                <select id="tituloProgressao">
+                                    <option value="">Selecione um título</option>
+                                </select>
+                                <div class="painel-dev-progressao-botoes">
+                                    <button type="button" id="concederTituloProgressao">Conceder título</button>
+                                    <button type="button" id="retirarTituloProgressao">Retirar título</button>
+                                </div>
+                            </section>
+                            <section class="painel-dev-seguranca-bloco">
+                                <h3>Administrar troféus</h3>
+                                <label for="quantidadeTrofeusProgressao">Quantidade de troféus</label>
+                                <input id="quantidadeTrofeusProgressao" type="number" min="1" max="1000" step="1" inputmode="numeric">
+                                <div class="painel-dev-progressao-botoes">
+                                    <button type="button" id="adicionarTrofeusProgressao">Adicionar troféus</button>
+                                    <button type="button" id="removerTrofeusProgressao">Remover troféus</button>
+                                </div>
+                                <small>Os ajustes não alteram partidas, vitórias ou rankings.</small>
+                            </section>
+                        </div>
+                        <p id="mensagemAcaoProgressao" class="painel-dev-estado" role="status" aria-live="polite"></p>
+                        <section class="painel-dev-seguranca-bloco painel-dev-progressao-titulos">
+                            <h3>Títulos atuais</h3>
+                            <div id="listaTitulosProgressao" class="painel-dev-progressao-lista"><p>Carregando...</p></div>
+                        </section>
+                        <section class="painel-dev-seguranca-bloco painel-dev-progressao-historico">
+                            <h3>Histórico de alterações administrativas</h3>
+                            <div id="historicoProgressao" class="painel-dev-progressao-lista"><p>Nenhuma alteração registrada.</p></div>
+                        </section>
+                    </section>
+                </section>
+                <article class="painel-dev-modulo">
+                    <span class="painel-dev-modulo-icone"><i data-lucide="messages-square"></i></span>
+                    <div class="painel-dev-modulo-conteudo">
+                        <h3>Chats e amizades</h3>
+                        <p>Recursos de acompanhamento e moderação das interações.</p>
+                        <button class="painel-dev-botao" type="button" disabled>Em desenvolvimento</button>
+                    </div>
+                </article>
+                <article class="painel-dev-modulo">
+                    <span class="painel-dev-modulo-icone"><i data-lucide="gem"></i></span>
+                    <div class="painel-dev-modulo-conteudo">
+                        <h3>Premium e assinaturas</h3>
+                        <p>Consulte contas Premium, conceda acesso, renove e acompanhe o histórico.</p>
+                        <button id="abrirModuloPremium" class="painel-dev-botao" type="button">Abrir módulo</button>
+                    </div>
+                </article>
+                <section id="moduloPremium" class="painel-dev-secao painel-dev-listagem" hidden>
+                    <div class="painel-dev-secao-cabecalho">
+                        <h2>Gerenciamento Premium</h2>
+                        <p>Concessões manuais para alunos e professores. A renovação é adicionada após a validade já existente, sem perder dias.</p>
+                    </div>
+                    <form id="formBuscaPremium" class="painel-dev-filtros painel-dev-premium-busca">
+                        <input id="buscaPremium" type="search" maxlength="80" placeholder="Pesquisar por nome ou @username" aria-label="Pesquisar usuário para Premium">
+                        <button class="painel-dev-botao" type="submit">Pesquisar</button>
+                    </form>
+                    <p id="estadoPremium" class="painel-dev-estado" role="status">Pesquise uma conta para começar.</p>
+                    <div id="resultadosPremium" class="painel-dev-usuarios"></div>
+                    <section id="detalhesPremium" class="painel-dev-premium-detalhes" hidden>
+                        <div class="painel-dev-progressao-usuario">
+                            <div>
+                                <h3 id="nomeUsuarioPremium">Usuário</h3>
+                                <p id="usernameUsuarioPremium"></p>
+                            </div>
+                            <a id="perfilUsuarioPremium" href="#" target="_blank" rel="noopener">Ver perfil</a>
+                        </div>
+                        <section class="painel-dev-seguranca-bloco">
+                            <h3>Situação atual</h3>
+                            <p id="statusPremiumSelecionado" class="painel-dev-premium-status">Selecione uma conta.</p>
+                            <div class="painel-dev-premium-formulario">
+                                <label for="tipoPlanoPremium">Tipo de concessão</label>
+                                <select id="tipoPlanoPremium">
+                                    <option value="personalizado">Personalizado</option>
+                                    <option value="mensal">Mensal</option>
+                                    <option value="anual">Anual</option>
+                                </select>
+                                <label for="diasPremium">Validade em dias</label>
+                                <input id="diasPremium" type="number" min="1" max="36500" step="1" value="30" inputmode="numeric">
+                                <label class="painel-dev-premium-permanente" for="premiumPermanente">
+                                    <input id="premiumPermanente" type="checkbox">
+                                    Conceder Premium permanente
+                                </label>
+                                <label for="motivoPremium">Motivo da remoção (opcional)</label>
+                                <input id="motivoPremium" type="text" maxlength="500" placeholder="Motivo para registro no histórico">
+                            </div>
+                            <div class="painel-dev-progressao-botoes">
+                                <button id="concederPremium" type="button">Conceder / renovar Premium</button>
+                                <button id="removerPremium" type="button">Remover Premium</button>
+                            </div>
+                            <p id="mensagemAcaoPremium" class="painel-dev-estado" role="status" aria-live="polite"></p>
+                        </section>
+                        <section class="painel-dev-seguranca-bloco">
+                            <h3>Histórico administrativo</h3>
+                            <div id="historicoPremium" class="painel-dev-progressao-lista"><p>Nenhuma alteração registrada.</p></div>
+                        </section>
+                    </section>
+                </section>
+                <article class="painel-dev-modulo">
+                    <span class="painel-dev-modulo-icone"><i data-lucide="chart-no-axes-combined"></i></span>
+                    <div class="painel-dev-modulo-conteudo">
+                        <h3>Estatísticas gerais</h3>
+                        <p>Indicadores de uso, atividade e crescimento da plataforma.</p>
+                        <button class="painel-dev-botao" type="button" disabled>Em desenvolvimento</button>
+                    </div>
+                </article>
+                <article class="painel-dev-modulo">
+                    <span class="painel-dev-modulo-icone"><i data-lucide="bell"></i></span>
+                    <div class="painel-dev-modulo-conteudo">
+                        <h3>Comunicados e notificações</h3>
+                        <p>Organização de avisos e comunicados destinados aos usuários.</p>
+                        <button class="painel-dev-botao" type="button" disabled>Em desenvolvimento</button>
+                    </div>
+                </article>
+                <article class="painel-dev-modulo">
+                    <span class="painel-dev-modulo-icone"><i data-lucide="clipboard-list"></i></span>
+                    <div class="painel-dev-modulo-conteudo">
+                        <h3>Logs e auditoria</h3>
+                        <p>Histórico de ações administrativas e eventos importantes.</p>
+                        <button class="painel-dev-botao" type="button" disabled>Em desenvolvimento</button>
+                    </div>
+                </article>
+                <article class="painel-dev-modulo">
+                    <span class="painel-dev-modulo-icone"><i data-lucide="crown"></i></span>
+                    <div class="painel-dev-modulo-conteudo">
+                        <h3>Administração exclusiva da DEV principal</h3>
+                        <p>Controles reservados à conta principal do projeto.</p>
+                        <button class="painel-dev-botao" type="button" disabled>Em desenvolvimento</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="painel-dev-secao">
+            <div class="painel-dev-secao-cabecalho">
+                <h2>Ferramentas complementares</h2>
+                <p>Áreas de apoio para situações especiais e organização do trabalho administrativo.</p>
+            </div>
+            <div class="painel-dev-grade">
+                <article class="painel-dev-modulo painel-dev-modulo-especial">
+                    <span class="painel-dev-modulo-icone"><i data-lucide="siren"></i></span>
+                    <div class="painel-dev-modulo-conteudo">
+                        <h3>Central de emergência</h3>
+                        <p>Acesso rápido a ferramentas para situações críticas da plataforma.</p>
+                        <button class="painel-dev-botao" type="button" disabled>Em desenvolvimento</button>
+                    </div>
+                </article>
+                <article class="painel-dev-modulo painel-dev-modulo-especial">
+                    <span class="painel-dev-modulo-icone"><i data-lucide="list-checks"></i></span>
+                    <div class="painel-dev-modulo-conteudo">
+                        <h3>Central de tarefas administrativas</h3>
+                        <p>Organização e acompanhamento das tarefas da equipe DEV.</p>
+                        <button class="painel-dev-botao" type="button" disabled>Em desenvolvimento</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+<div id="painelAdministrativoPerfil" class="painel-admin-perfil painel-dev-modal-admin" hidden>
+        <section class="conteudo-painel-admin-perfil" role="dialog" aria-modal="true" aria-labelledby="tituloPainelAdminPerfil">
+            <div class="cabecalho-painel-admin-perfil">
+                <h2 id="tituloPainelAdminPerfil">Informações administrativas</h2>
+                <button id="fecharPainelAdminPerfil" type="button" aria-label="Fechar">×</button>
+            </div>
+            <p id="estadoAdminPerfil" class="estado-admin-perfil" role="status"></p>
+            <div id="acoesAdminPerfil" class="acoes-admin-perfil">
+                <button id="botaoTornarDev" type="button" hidden>Tornar DEV</button>
+                <button id="botaoTornarAluno" type="button" hidden>Tornar aluno</button>
+                <button id="botaoSuspenderConta" type="button">Suspender conta</button>
+                <button id="botaoBanirConta" type="button">Banir conta</button>
+                <button id="botaoRebaixarProfessor" type="button" hidden>Mudar professor para aluno</button>
+                <button id="botaoReativarConta" type="button" hidden>Reativar conta</button>
+                <button id="botaoRetirarSuspensao" type="button" hidden>Retirar suspensão</button>
+                <button id="botaoExcluirConta" type="button">Excluir conta definitivamente</button>
+            </div>
+            <div id="confirmacaoPromocaoDev" class="form-suspensao-admin" hidden>
+                <p><strong>Atenção:</strong> tornar esta conta DEV concederá privilégios administrativos na plataforma.</p>
+                <p>Deseja realmente promover <strong id="nomeAlvoPromocaoDev"></strong>?</p>
+                <div class="botoes-suspensao-admin">
+                    <button id="confirmarEtapaPromocaoDev" type="button">Confirmar</button>
+                    <button id="cancelarEtapaPromocaoDev" type="button">Cancelar</button>
+                </div>
+            </div>
+            <div id="confirmacaoRebaixamentoDev" class="form-suspensao-admin" hidden>
+                <p><strong>Atenção:</strong> esta ação removerá os privilégios DEV desta conta e a transformará em aluno.</p>
+                <p>Deseja realmente alterar <strong id="nomeAlvoRebaixamentoDev"></strong> para aluno?</p>
+                <div class="botoes-suspensao-admin">
+                    <button id="confirmarEtapaRebaixamentoDev" type="button">Confirmar</button>
+                    <button id="cancelarEtapaRebaixamentoDev" type="button">Cancelar</button>
+                </div>
+            </div>
+            <form id="formRebaixamentoDev" class="form-suspensao-admin" hidden>
+                <label for="comandoRebaixamentoDev">Digite exatamente <strong id="comandoEsperadoRebaixamentoDev"></strong> para finalizar</label>
+                <input id="comandoRebaixamentoDev" name="comando_rebaixamento" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="/TIA_ALUNO @username" required>
+                <div class="botoes-suspensao-admin">
+                    <button id="confirmarRebaixamentoDev" type="submit">Tornar aluno</button>
+                    <button id="cancelarRebaixamentoDev" type="button">Cancelar</button>
+                </div>
+            </form>
+            <form id="formPromocaoDev" class="form-suspensao-admin" hidden>
+                <label for="comandoPromocaoDev">Digite exatamente <strong id="comandoEsperadoPromocaoDev"></strong> para finalizar</label>
+                <input id="comandoPromocaoDev" name="comando_promocao" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="/TIA_DEV @username" required>
+                <div class="botoes-suspensao-admin">
+                    <button id="confirmarPromocaoDev" type="submit">Tornar DEV</button>
+                    <button id="cancelarPromocaoDev" type="button">Cancelar</button>
+                </div>
+            </form>
+            <form id="formExclusaoDefinitivaAdmin" class="form-suspensao-admin form-exclusao-definitiva-admin" hidden>
+                <p>Esta ação excluirá permanentemente a conta e os dados associados. Não será possível recuperar o usuário.</p>
+                <label for="confirmarUsernameExclusaoAdmin">Digite @<span id="usernameConfirmacaoExclusaoAdmin"></span> para confirmar</label>
+                <input id="confirmarUsernameExclusaoAdmin" name="confirmar_username" type="text" autocomplete="off" spellcheck="false" placeholder="@nome de usuário" required>
+                <div class="botoes-suspensao-admin">
+                    <button id="confirmarExclusaoAdmin" type="submit">Excluir definitivamente</button>
+                    <button id="cancelarExclusaoAdmin" type="button">Cancelar</button>
+                </div>
+            </form>
+            <form id="formSuspensaoAdmin" class="form-suspensao-admin" hidden>
+                <label for="diasSuspensaoAdmin">Quantidade de dias da suspensão</label>
+                <input id="diasSuspensaoAdmin" name="dias" type="number" min="1" max="3650" step="1" inputmode="numeric" placeholder="Ex.: 7" required>
+                <div class="botoes-suspensao-admin">
+                    <button id="confirmarSuspensaoAdmin" type="submit">Confirmar</button>
+                    <button id="cancelarSuspensaoAdmin" type="button">Cancelar</button>
+                </div>
+            </form>
+            <p id="mensagemAdminPerfil" role="status" aria-live="polite"></p>
+        </section>
+    </div>
+    <button id="botaoInformacaoAdminPerfil" type="button" hidden aria-hidden="true" tabindex="-1"></button>
+
+    <script src="js/script.js?v=20261129-premium1"></script>
+    <script>
+        if (window.lucide) lucide.createIcons();
+
+        (() => {
+            const botao = document.getElementById("abrirGerenciamentoUsuarios");
+            const modulo = document.getElementById("moduloUsuarios");
+            const formulario = document.getElementById("formBuscaUsuarios");
+            const campoBusca = document.getElementById("buscaUsuarios");
+            const filtroTipo = document.getElementById("filtroTipoUsuario");
+            const estado = document.getElementById("estadoListaUsuarios");
+            const lista = document.getElementById("listaUsuarios");
+            let carregando = false;
+
+            function mostrarEstado(mensagem) {
+                estado.textContent = mensagem;
+            }
+
+            function renderizarUsuarios(usuarios) {
+                lista.replaceChildren();
+                if (!usuarios.length) {
+                    mostrarEstado("Nenhum usuário encontrado.");
+                    return;
+                }
+
+                mostrarEstado(usuarios.length === 30
+                    ? "Exibindo até 30 resultados. Refine a pesquisa para localizar outras contas."
+                    : usuarios.length + " usuário(s) encontrado(s).");
+
+                usuarios.forEach((usuario) => {
+                    const item = document.createElement("article");
+                    item.className = "painel-dev-usuario";
+
+                    const informacoes = document.createElement("div");
+                    informacoes.className = "painel-dev-usuario-informacoes";
+                    const nome = document.createElement("strong");
+                    nome.textContent = usuario.display_name || usuario.username || "Usuário sem nome";
+                    const detalhes = document.createElement("small");
+                    const tipo = usuario.tipo_usuario === "dev" ? "DEV" :
+                        usuario.tipo_usuario === "professor" ? "Professor" : "Aluno";
+                    detalhes.textContent = "@" + (usuario.username || "sem-username") + " · " + tipo;
+
+                    const link = document.createElement("a");
+                    const urlPerfil = "perfil-publico.html?usuario=" + encodeURIComponent(usuario.username || "");
+                    link.href = urlPerfil;
+                    link.textContent = "Ver perfil";
+                    informacoes.append(nome, detalhes, link);
+
+                    const botaoInfo = document.createElement("button");
+                    botaoInfo.type = "button";
+                    botaoInfo.className = "painel-dev-usuario-info";
+                    botaoInfo.innerHTML = '<i data-lucide="info"></i>';
+                    botaoInfo.setAttribute("aria-label", "Abrir informações administrativas de @" + (usuario.username || "usuário"));
+                    botaoInfo.title = "Informações administrativas";
+                    botaoInfo.disabled = !usuario.id || usuario.id === idUsuarioAtual;
+                    botaoInfo.addEventListener("click", () => abrirPainelAdminNoPainel(usuario));
+
+                    item.append(informacoes, botaoInfo);
+                    lista.appendChild(item);
+                });
+
+                if (window.lucide) lucide.createIcons();
+            }
+
+            let perfilPublicoAtual = null;
+            let usuarioAtualEhDev = true;
+            let idUsuarioAtual = null;
+            const painelAdmin = document.getElementById("painelAdministrativoPerfil");
+            const botaoAdminOculto = document.getElementById("botaoInformacaoAdminPerfil");
+
+            async function executarAcaoAdministrativaPerfil(action, extras = {}) {
+                const { data, error } = await supabaseClient.functions.invoke("account-admin", {
+                    body: { action, target_user_id: perfilPublicoAtual?.id, ...extras }
+                });
+                if (error) throw error;
+                if (data?.error) throw new Error(data.error);
+                return data;
+            }
+
+            async function configurarPainelAdministrativoPerfil(ehProprioPerfil, idUsuarioAtual) {
+    const botao = document.getElementById("botaoInformacaoAdminPerfil");
+    const painel = document.getElementById("painelAdministrativoPerfil");
+    const estado = document.getElementById("estadoAdminPerfil");
+    const mensagem = document.getElementById("mensagemAdminPerfil");
+    const acoes = document.getElementById("acoesAdminPerfil");
+    const formSuspensao = document.getElementById("formSuspensaoAdmin");
+    const campoDias = document.getElementById("diasSuspensaoAdmin");
+    const botaoRebaixar = document.getElementById("botaoRebaixarProfessor");
+    const botaoReativar = document.getElementById("botaoReativarConta");
+    const botaoRetirarSuspensao = document.getElementById("botaoRetirarSuspensao");
+    const botaoSuspender = document.getElementById("botaoSuspenderConta");
+    const botaoBanir = document.getElementById("botaoBanirConta");
+    const botaoExcluir = document.getElementById("botaoExcluirConta");
+    const formExclusao = document.getElementById("formExclusaoDefinitivaAdmin");
+    const campoConfirmacaoExclusao = document.getElementById("confirmarUsernameExclusaoAdmin");
+    const botaoConfirmarExclusao = document.getElementById("confirmarExclusaoAdmin");
+    const botaoCancelarExclusao = document.getElementById("cancelarExclusaoAdmin");
+    const botaoTornarDev = document.getElementById("botaoTornarDev");
+    const botaoTornarAluno = document.getElementById("botaoTornarAluno");
+    const confirmacaoRebaixamentoDev = document.getElementById("confirmacaoRebaixamentoDev");
+    const botaoConfirmarEtapaRebaixamentoDev = document.getElementById("confirmarEtapaRebaixamentoDev");
+    const botaoCancelarEtapaRebaixamentoDev = document.getElementById("cancelarEtapaRebaixamentoDev");
+    const formRebaixamentoDev = document.getElementById("formRebaixamentoDev");
+    const campoComandoRebaixamentoDev = document.getElementById("comandoRebaixamentoDev");
+    const botaoConfirmarRebaixamentoDev = document.getElementById("confirmarRebaixamentoDev");
+    const confirmacaoPromocaoDev = document.getElementById("confirmacaoPromocaoDev");
+    const botaoConfirmarEtapaPromocaoDev = document.getElementById("confirmarEtapaPromocaoDev");
+    const botaoCancelarEtapaPromocaoDev = document.getElementById("cancelarEtapaPromocaoDev");
+    const formPromocaoDev = document.getElementById("formPromocaoDev");
+    const campoComandoPromocaoDev = document.getElementById("comandoPromocaoDev");
+    const botaoConfirmarPromocaoDev = document.getElementById("confirmarPromocaoDev");
+
+    if (!botao || !painel || !usuarioAtualEhDev || ehProprioPerfil || !perfilPublicoAtual?.id) {
+        if (botao) botao.hidden = true;
+        return;
+    }
+
+    botao.hidden = false;
+    const alvoEhDev = perfilPublicoAtual.tipo_usuario === "dev";
+    const usuarioAtualEhDevPrincipal = idUsuarioAtual === "356e82f3-2ad0-4932-bc2c-e328bc7066d2";
+    botaoTornarDev.hidden = !usuarioAtualEhDevPrincipal || alvoEhDev;
+    botaoTornarAluno.hidden = !usuarioAtualEhDevPrincipal || !alvoEhDev;
+    document.getElementById("nomeAlvoRebaixamentoDev").textContent = "@" + perfilPublicoAtual.username;
+    document.getElementById("comandoEsperadoRebaixamentoDev").textContent = "/TIA_ALUNO @" + perfilPublicoAtual.username;
+    document.getElementById("nomeAlvoPromocaoDev").textContent = "@" + perfilPublicoAtual.username;
+    document.getElementById("comandoEsperadoPromocaoDev").textContent = "/TIA_DEV @" + perfilPublicoAtual.username;
+    const podeGerenciarRestricaoDoAlvo = !alvoEhDev || usuarioAtualEhDevPrincipal;
+    acoes.hidden = true;
+    botaoSuspender.hidden = !podeGerenciarRestricaoDoAlvo;
+    botaoBanir.hidden = !podeGerenciarRestricaoDoAlvo;
+    botaoReativar.hidden = !podeGerenciarRestricaoDoAlvo;
+    botaoRetirarSuspensao.hidden = !podeGerenciarRestricaoDoAlvo;
+    botaoRebaixar.hidden = perfilPublicoAtual.tipo_usuario !== "professor";
+    mensagem.textContent = "";
+    estado.textContent = "Verificando situação da conta...";
+
+    try {
+        const resultado = await executarAcaoAdministrativaPerfil("status");
+        const restricao = resultado.restriction;
+        if (restricao?.restriction_type === "pending_deletion") {
+            estado.textContent = "Conta banida. Prazo para reativação até " +
+                new Date(restricao.expires_at).toLocaleString("pt-BR");
+            botaoSuspender.hidden = true;
+            botaoBanir.hidden = true;
+            botaoRebaixar.hidden = true;
+            botaoReativar.hidden = false;
+            botaoRetirarSuspensao.hidden = true;
+        } else if (restricao?.restriction_type === "temporary_suspension") {
+            estado.textContent = "Conta suspensa por " + restricao.duration_days + " dia(s), até " +
+                new Date(restricao.expires_at).toLocaleString("pt-BR");
+            botaoSuspender.hidden = true;
+            botaoBanir.hidden = false;
+            botaoReativar.hidden = true;
+            botaoRetirarSuspensao.hidden = false;
+        } else {
+            estado.textContent = "Nenhuma restrição administrativa ativa.";
+            botaoSuspender.hidden = false;
+            botaoBanir.hidden = false;
+            botaoReativar.hidden = true;
+            botaoRetirarSuspensao.hidden = true;
+        }
+    } catch (erro) {
+        console.error("Erro ao consultar situação administrativa:", erro);
+        estado.textContent = "Não foi possível consultar a situação da conta. As ações administrativas continuam disponíveis.";
+        botaoSuspender.hidden = false;
+        botaoBanir.hidden = false;
+        botaoReativar.hidden = true;
+        botaoRetirarSuspensao.hidden = true;
+        botaoRebaixar.hidden = perfilPublicoAtual.tipo_usuario !== "professor";
+    }
+
+    if (!podeGerenciarRestricaoDoAlvo) {
+        botaoSuspender.hidden = true;
+        botaoBanir.hidden = true;
+        botaoReativar.hidden = true;
+        botaoRetirarSuspensao.hidden = true;
+        formSuspensao.hidden = true;
+    }
+
+    acoes.hidden = false;
+
+    botao.onclick = function() {
+        painel.hidden = false;
+        formSuspensao.hidden = true;
+        formExclusao.hidden = true;
+        confirmacaoPromocaoDev.hidden = true;
+        formPromocaoDev.hidden = true;
+        confirmacaoRebaixamentoDev.hidden = true;
+        formRebaixamentoDev.hidden = true;
+        campoComandoRebaixamentoDev.value = "";
+        campoComandoPromocaoDev.value = "";
+        campoConfirmacaoExclusao.value = "";
+        mensagem.textContent = "";
+    };
+
+    botaoTornarAluno.onclick = function() {
+        if (!usuarioAtualEhDevPrincipal || perfilPublicoAtual?.tipo_usuario !== "dev") return;
+        confirmacaoRebaixamentoDev.hidden = false;
+        formRebaixamentoDev.hidden = true;
+        mensagem.textContent = "";
+    };
+
+    botaoCancelarEtapaRebaixamentoDev.onclick = function() {
+        confirmacaoRebaixamentoDev.hidden = true;
+        formRebaixamentoDev.hidden = true;
+        campoComandoRebaixamentoDev.value = "";
+        mensagem.textContent = "";
+    };
+
+    botaoConfirmarEtapaRebaixamentoDev.onclick = function() {
+        confirmacaoRebaixamentoDev.hidden = true;
+        formRebaixamentoDev.hidden = false;
+        campoComandoRebaixamentoDev.value = "";
+        campoComandoRebaixamentoDev.focus();
+    };
+
+    document.getElementById("cancelarRebaixamentoDev").onclick = function() {
+        formRebaixamentoDev.hidden = true;
+        confirmacaoRebaixamentoDev.hidden = true;
+        campoComandoRebaixamentoDev.value = "";
+        mensagem.textContent = "";
+    };
+
+    formRebaixamentoDev.onsubmit = async function(evento) {
+        evento.preventDefault();
+        const comandoEsperado = "/TIA_ALUNO @" + String(perfilPublicoAtual?.username || "");
+        if (!usuarioAtualEhDevPrincipal || perfilPublicoAtual?.tipo_usuario !== "dev") return;
+        if (campoComandoRebaixamentoDev.value !== comandoEsperado) {
+            mensagem.textContent = "O comando digitado não corresponde exatamente ao perfil selecionado.";
+            campoComandoRebaixamentoDev.focus();
+            return;
+        }
+
+        botaoConfirmarRebaixamentoDev.disabled = true;
+        botaoTornarAluno.disabled = true;
+        mensagem.textContent = "Removendo privilégios DEV...";
+        try {
+            await executarAcaoAdministrativaPerfil("demote_dev", {
+                confirmation_command: campoComandoRebaixamentoDev.value
+            });
+            mensagem.textContent = "A conta agora é do tipo aluno.";
+            window.alert("@" + perfilPublicoAtual.username + " agora é uma conta de aluno. As sessões anteriores foram revogadas.");
+            window.location.reload();
+        } catch (erro) {
+            mensagem.textContent = erro.message || "Não foi possível alterar esta conta para aluno.";
+            botaoConfirmarRebaixamentoDev.disabled = false;
+            botaoTornarAluno.disabled = false;
+        }
+    };
+
+    botaoTornarDev.onclick = function() {
+        if (!usuarioAtualEhDevPrincipal || perfilPublicoAtual?.tipo_usuario === "dev") return;
+        confirmacaoPromocaoDev.hidden = false;
+        formPromocaoDev.hidden = true;
+        mensagem.textContent = "";
+    };
+
+    botaoCancelarEtapaPromocaoDev.onclick = function() {
+        confirmacaoPromocaoDev.hidden = true;
+        formPromocaoDev.hidden = true;
+        campoComandoPromocaoDev.value = "";
+        mensagem.textContent = "";
+    };
+
+    botaoConfirmarEtapaPromocaoDev.onclick = function() {
+        confirmacaoPromocaoDev.hidden = true;
+        formPromocaoDev.hidden = false;
+        campoComandoPromocaoDev.value = "";
+        campoComandoPromocaoDev.focus();
+    };
+
+    document.getElementById("cancelarPromocaoDev").onclick = function() {
+        formPromocaoDev.hidden = true;
+        confirmacaoPromocaoDev.hidden = true;
+        campoComandoPromocaoDev.value = "";
+        mensagem.textContent = "";
+    };
+
+    formPromocaoDev.onsubmit = async function(evento) {
+        evento.preventDefault();
+        const comandoEsperado = "/TIA_DEV @" + String(perfilPublicoAtual?.username || "");
+        if (!usuarioAtualEhDevPrincipal || perfilPublicoAtual?.tipo_usuario === "dev") return;
+        if (campoComandoPromocaoDev.value !== comandoEsperado) {
+            mensagem.textContent = "O comando digitado não corresponde exatamente ao perfil selecionado.";
+            campoComandoPromocaoDev.focus();
+            return;
+        }
+
+        botaoConfirmarPromocaoDev.disabled = true;
+        botaoTornarDev.disabled = true;
+        mensagem.textContent = "Promovendo conta para DEV...";
+        try {
+            await executarAcaoAdministrativaPerfil("promote_to_dev", {
+                confirmation_command: campoComandoPromocaoDev.value
+            });
+            mensagem.textContent = "Conta promovida para DEV com sucesso.";
+            window.alert("@" + perfilPublicoAtual.username + " agora é uma conta DEV.");
+            window.location.reload();
+        } catch (erro) {
+            mensagem.textContent = erro.message || "Não foi possível promover esta conta.";
+            botaoConfirmarPromocaoDev.disabled = false;
+            botaoTornarDev.disabled = false;
+        }
+    };
+
+    document.getElementById("fecharPainelAdminPerfil").onclick = function() {
+        painel.hidden = true;
+    };
+
+    document.getElementById("cancelarSuspensaoAdmin").onclick = function() {
+        formSuspensao.hidden = true;
+        campoDias.value = "";
+        mensagem.textContent = "";
+    };
+
+    botaoSuspender.onclick = function() {
+        formSuspensao.hidden = false;
+        campoDias.value = "";
+        campoDias.focus();
+        mensagem.textContent = "";
+    };
+
+    document.getElementById("usernameConfirmacaoExclusaoAdmin").textContent = perfilPublicoAtual.username;
+
+    botaoExcluir.onclick = function() {
+        formSuspensao.hidden = true;
+        formExclusao.hidden = false;
+        campoConfirmacaoExclusao.value = "";
+        mensagem.textContent = "A exclusão será permanente. Confira o nome de usuário antes de confirmar.";
+        campoConfirmacaoExclusao.focus();
+    };
+
+    botaoCancelarExclusao.onclick = function() {
+        formExclusao.hidden = true;
+        campoConfirmacaoExclusao.value = "";
+        mensagem.textContent = "";
+    };
+
+    formExclusao.onsubmit = async function(evento) {
+        evento.preventDefault();
+        const nomeDigitado = campoConfirmacaoExclusao.value.trim().replace(/^@/, "");
+        if (nomeDigitado.toLowerCase() !== String(perfilPublicoAtual.username || "").toLowerCase()) {
+            mensagem.textContent = "O nome de usuário digitado não corresponde ao perfil selecionado.";
+            campoConfirmacaoExclusao.focus();
+            return;
+        }
+
+        const confirmar = window.confirm(
+            "ATENÇÃO: a conta @" + perfilPublicoAtual.username +
+            " e seus dados associados serão excluídos definitivamente. Esta ação não pode ser desfeita. Continuar?"
+        );
+        if (!confirmar) return;
+
+        botaoConfirmarExclusao.disabled = true;
+        botaoExcluir.disabled = true;
+        mensagem.textContent = "Excluindo conta e removendo os arquivos associados...";
+
+        try {
+            await executarAcaoAdministrativaPerfil("delete", {
+                confirm_username: campoConfirmacaoExclusao.value.trim()
+            });
+            painel.hidden = true;
+            window.alert("A conta @" + perfilPublicoAtual.username + " foi excluída definitivamente.");
+            await carregarUsuarios();
+        } catch (erro) {
+            mensagem.textContent = erro.message || "Não foi possível excluir a conta.";
+            botaoConfirmarExclusao.disabled = false;
+            botaoExcluir.disabled = false;
+        }
+    };
+
+    formSuspensao.onsubmit = async function(evento) {
+        evento.preventDefault();
+        const dias = Number(campoDias.value);
+        if (!Number.isSafeInteger(dias) || dias < 1 || dias > 3650) {
+            mensagem.textContent = "Informe um número inteiro entre 1 e 3650 dias.";
+            return;
+        }
+        const confirmar = window.confirm("Confirmar suspensão desta conta por " + dias + " dia(s)?");
+        if (!confirmar) return;
+        const confirmarBotao = document.getElementById("confirmarSuspensaoAdmin");
+        confirmarBotao.disabled = true;
+        mensagem.textContent = "Aplicando suspensão...";
+        try {
+            const resultado = await executarAcaoAdministrativaPerfil("suspend", { days: dias });
+            estado.textContent = "Conta suspensa até " + new Date(resultado.expires_at).toLocaleString("pt-BR");
+            mensagem.textContent = "Suspensão aplicada.";
+            formSuspensao.hidden = true;
+            botaoSuspender.hidden = true;
+            botaoBanir.hidden = false;
+            botaoReativar.hidden = true;
+            botaoRetirarSuspensao.hidden = false;
+            campoDias.value = "";
+        } catch (erro) {
+            mensagem.textContent = erro.message || "Não foi possível suspender a conta.";
+        } finally {
+            confirmarBotao.disabled = false;
+        }
+    };
+
+    botaoBanir.onclick = async function() {
+        if (!window.confirm("Banir esta conta? Ela ficará bloqueada e poderá ser reativada por uma conta DEV durante 30 dias. Depois disso, será excluída definitivamente e o e-mail ficará bloqueado permanentemente.")) return;
+        botaoBanir.disabled = true;
+        mensagem.textContent = "Banindo conta...";
+        try {
+            const resultado = await executarAcaoAdministrativaPerfil("ban");
+            estado.textContent = "Conta banida. Prazo para reativação até " +
+                new Date(resultado.expires_at).toLocaleString("pt-BR");
+            mensagem.textContent = "Conta banida e prazo de recuperação iniciado.";
+            botaoSuspender.hidden = true;
+            botaoBanir.hidden = true;
+            botaoRebaixar.hidden = true;
+            botaoReativar.hidden = false;
+        } catch (erro) {
+            mensagem.textContent = erro.message || "Não foi possível banir a conta.";
+        } finally {
+            botaoBanir.disabled = false;
+        }
+    };
+
+    botaoRetirarSuspensao.onclick = async function() {
+        if (!window.confirm("Retirar a suspensão desta conta e liberar o login imediatamente?")) return;
+        botaoRetirarSuspensao.disabled = true;
+        mensagem.textContent = "Retirando suspensão...";
+        try {
+            await executarAcaoAdministrativaPerfil("unsuspend");
+            estado.textContent = "Nenhuma restrição administrativa ativa.";
+            mensagem.textContent = "Suspensão retirada. O usuário já pode fazer login.";
+            botaoSuspender.hidden = false;
+            botaoBanir.hidden = false;
+            botaoRetirarSuspensao.hidden = true;
+        } catch (erro) {
+            mensagem.textContent = erro.message || "Não foi possível retirar a suspensão.";
+        } finally {
+            botaoRetirarSuspensao.disabled = false;
+        }
+    };
+
+    botaoRebaixar.onclick = async function() {
+        if (perfilPublicoAtual?.tipo_usuario !== "professor") return;
+        if (!window.confirm("Mudar esta conta de professor para aluno?")) return;
+        botaoRebaixar.disabled = true;
+        mensagem.textContent = "Atualizando tipo de conta...";
+        try {
+            await executarAcaoAdministrativaPerfil("demote");
+            perfilPublicoAtual.tipo_usuario = "aluno";
+            botaoRebaixar.hidden = true;
+            mensagem.textContent = "A conta agora é do tipo aluno.";
+        } catch (erro) {
+            mensagem.textContent = erro.message || "Não foi possível alterar o tipo da conta.";
+        } finally {
+            botaoRebaixar.disabled = false;
+        }
+    };
+
+    botaoReativar.onclick = async function() {
+        if (!window.confirm("Reativar esta conta?")) return;
+        botaoReativar.disabled = true;
+        mensagem.textContent = "Reativando conta...";
+        try {
+            await executarAcaoAdministrativaPerfil("restore");
+            estado.textContent = "Conta reativada. Nenhuma restrição administrativa ativa.";
+            mensagem.textContent = "Conta reativada com sucesso.";
+            botaoSuspender.hidden = false;
+            botaoBanir.hidden = false;
+            botaoReativar.hidden = true;
+            botaoRetirarSuspensao.hidden = true;
+            botaoRebaixar.hidden = perfilPublicoAtual.tipo_usuario !== "professor";
+        } catch (erro) {
+            mensagem.textContent = erro.message || "Não foi possível reativar a conta.";
+        } finally {
+            botaoReativar.disabled = false;
+        }
+    };
+
+    if (!painel.dataset.fechamentoConfigurado) {
+        painel.dataset.fechamentoConfigurado = "1";
+        painel.addEventListener("click", function(evento) {
+            if (evento.target === painel) painel.hidden = true;
+        });
+    }
+}
+
+
+            function fecharPainelAdminNoPainel() {
+                painelAdmin.hidden = true;
+                perfilPublicoAtual = null;
+            }
+
+            async function abrirPainelAdminNoPainel(usuario) {
+                if (!usuario?.id || !usuario?.username || usuario.id === idUsuarioAtual) return;
+                perfilPublicoAtual = {
+                    id: usuario.id,
+                    username: usuario.username,
+                    tipo_usuario: usuario.tipo_usuario
+                };
+                painelAdmin.hidden = false;
+                document.getElementById("estadoAdminPerfil").textContent = "Carregando informações administrativas...";
+                document.getElementById("mensagemAdminPerfil").textContent = "";
+                await configurarPainelAdministrativoPerfil(false, idUsuarioAtual);
+                botaoAdminOculto.click();
+                if (window.lucide) lucide.createIcons();
+            }
+
+            document.getElementById("fecharPainelAdminPerfil").addEventListener("click", fecharPainelAdminNoPainel);
+            document.addEventListener("keydown", (evento) => {
+                if (evento.key === "Escape" && !painelAdmin.hidden) fecharPainelAdminNoPainel();
+            });
+
+            async function carregarUsuarios() {
+                if (carregando) return;
+                if (!supabaseClient) {
+                    mostrarEstado("Não foi possível conectar ao serviço de usuários.");
+                    return;
+                }
+
+                carregando = true;
+                lista.replaceChildren();
+                mostrarEstado("Carregando usuários...");
+
+                try {
+                    const { data: sessaoData, error: sessaoErro } = await supabaseClient.auth.getUser();
+                    if (sessaoErro || !sessaoData.user) {
+                        throw new Error("Sua sessão não está disponível. Entre novamente.");
+                    }
+                    idUsuarioAtual = sessaoData.user.id;
+
+                    const { data, error } = await supabaseClient.functions.invoke("account-admin", {
+                        body: {
+                            action: "list_users",
+                            search: campoBusca.value.trim(),
+                            user_type: filtroTipo.value
+                        }
+                    });
+
+                    if (error) throw error;
+                    if (data?.error) throw new Error(data.error);
+                    renderizarUsuarios(Array.isArray(data?.users) ? data.users : []);
+                } catch (erro) {
+                    console.error("Erro ao carregar usuários:", erro);
+                    mostrarEstado(erro.message || "Não foi possível carregar os usuários.");
+                } finally {
+                    carregando = false;
+                }
+            }
+
+            botao.addEventListener("click", () => {
+                const vaiAbrir = modulo.hidden;
+                modulo.hidden = !vaiAbrir;
+                botao.textContent = vaiAbrir ? "Fechar módulo" : "Abrir módulo";
+                if (vaiAbrir) carregarUsuarios();
+            });
+
+            formulario.addEventListener("submit", (evento) => {
+                evento.preventDefault();
+                carregarUsuarios();
+            });
+        })();
+
+        (() => {
+            const botao = document.getElementById("abrirModuloSeguranca");
+            const modulo = document.getElementById("moduloSeguranca");
+            const atualizar = document.getElementById("atualizarSeguranca");
+            const estado = document.getElementById("estadoSeguranca");
+            const listaRestricoes = document.getElementById("listaRestricoesSeguranca");
+            const listaEventos = document.getElementById("listaEventosSeguranca");
+            let carregando = false;
+
+            const formatarData = (valor) => {
+                if (!valor) return "Data não informada";
+                const data = new Date(valor);
+                return Number.isNaN(data.getTime()) ? "Data indisponível" :
+                    new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(data);
+            };
+
+            const adicionarTexto = (pai, texto) => {
+                const p = document.createElement("p");
+                p.textContent = texto;
+                pai.appendChild(p);
+            };
+
+            function renderizarRestricoes(restricoes) {
+                listaRestricoes.replaceChildren();
+                if (!restricoes.length) {
+                    adicionarTexto(listaRestricoes, "Nenhuma conta possui restrição administrativa ativa.");
+                    return;
+                }
+                restricoes.forEach((restricao) => {
+                    const item = document.createElement("article");
+                    item.className = "painel-dev-seguranca-item";
+                    const titulo = document.createElement("strong");
+                    titulo.textContent = "@" + (restricao.username || "usuário");
+                    const tipo = restricao.restriction_type === "pending_deletion" ?
+                        "Banimento · aguardando exclusão" : "Suspensão temporária";
+                    const prazo = restricao.restriction_type === "pending_deletion" ?
+                        "Prazo de exclusão: " : "Suspensão até: ";
+                    const detalhes = [
+                        tipo,
+                        prazo + formatarData(restricao.expires_at),
+                        "Aplicada em: " + formatarData(restricao.created_at)
+                    ];
+                    if (restricao.created_by_username) detalhes.push("Aplicada por: @" + restricao.created_by_username);
+                    if (restricao.reason) detalhes.push("Motivo: " + restricao.reason);
+                    item.append(titulo, document.createTextNode(detalhes.join(" · ")));
+                    listaRestricoes.appendChild(item);
+                });
+            }
+
+            function renderizarEventos(eventos) {
+                listaEventos.replaceChildren();
+                if (!eventos.length) {
+                    adicionarTexto(listaEventos, "Nenhum evento de autenticação foi registrado no banco nos últimos 7 dias.");
+                    return;
+                }
+                eventos.forEach((evento) => {
+                    const item = document.createElement("article");
+                    item.className = "painel-dev-seguranca-item";
+                    const titulo = document.createElement("strong");
+                    titulo.textContent = String(evento.event || "Evento de autenticação");
+                    item.append(titulo, document.createTextNode(formatarData(evento.created_at)));
+                    listaEventos.appendChild(item);
+                });
+            }
+
+            async function carregarSeguranca() {
+                if (carregando) return;
+                if (typeof supabaseClient === "undefined" || !supabaseClient) {
+                    estado.textContent = "Não foi possível conectar ao serviço de segurança.";
+                    return;
+                }
+                carregando = true;
+                atualizar.disabled = true;
+                estado.textContent = "Consultando dados de segurança...";
+                try {
+                    const { data, error } = await supabaseClient.functions.invoke("account-admin", {
+                        body: { action: "security_overview" }
+                    });
+                    if (error) throw error;
+                    if (data?.error) throw new Error(data.error);
+                    document.getElementById("totalSessoesSeguranca").textContent = String(data.active_sessions ?? 0);
+                    document.getElementById("totalBanimentosSeguranca").textContent = String(data.pending_deletions ?? 0);
+                    document.getElementById("totalSuspensoesSeguranca").textContent = String(data.temporary_suspensions ?? 0);
+                    const eventos = Array.isArray(data.recent_auth_events) ? data.recent_auth_events : [];
+                    document.getElementById("totalEventosSeguranca").textContent = String(eventos.length);
+                    renderizarRestricoes(Array.isArray(data.restrictions) ? data.restrictions : []);
+                    renderizarEventos(eventos);
+                    estado.textContent = "Dados de segurança carregados.";
+                    document.getElementById("atualizadoSeguranca").textContent =
+                        "Última atualização: " + formatarData(data.generated_at);
+                } catch (erro) {
+                    console.error("Erro ao carregar dados de segurança:", erro);
+                    estado.textContent = erro.message || "Não foi possível consultar os dados de segurança.";
+                } finally {
+                    carregando = false;
+                    atualizar.disabled = false;
+                }
+            }
+
+            botao.addEventListener("click", () => {
+                const vaiAbrir = modulo.hidden;
+                modulo.hidden = !vaiAbrir;
+                botao.textContent = vaiAbrir ? "Fechar módulo" : "Abrir módulo";
+                if (vaiAbrir) carregarSeguranca();
+            });
+            atualizar.addEventListener("click", carregarSeguranca);
+        })();
+
+        (() => {
+            const botao = document.getElementById("abrirModuloProfessores");
+            const modulo = document.getElementById("moduloProfessores");
+            const estado = document.getElementById("estadoGerenciamentoProfessores");
+            const atualizar = document.getElementById("atualizarGerenciamentoProfessores");
+            const filtro = document.getElementById("filtroSolicitacoesProfessores");
+            const listaProfessores = document.getElementById("listaProfessoresGerenciados");
+            const listaSolicitacoes = document.getElementById("listaSolicitacoesProfessores");
+            const statusNomes = {
+                pendente: "Pendente",
+                em_analise: "Em análise",
+                aprovada: "Aprovada",
+                rejeitada: "Rejeitada",
+                aprovado: "Aprovada"
+            };
+            let carregando = false;
+            let usuarioAtualId = null;
+            let professores = [];
+            let solicitacoes = [];
+            let mensagensSolicitacoes = new Map();
+            const situacoesContasProfessores = new Map();
+            const consultasSituacoesProfessores = new Map();
+
+            function formatarData(valor) {
+                if (!valor) return "Não informada";
+                const data = new Date(valor);
+                return Number.isNaN(data.getTime()) ? "Data indisponível" :
+                    new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(data);
+            }
+
+            function adicionarParagrafo(container, texto) {
+                const p = document.createElement("p");
+                p.textContent = texto;
+                container.appendChild(p);
+            }
+
+            function criarBotao(texto, classe, acao, desabilitado = false) {
+                const botaoAcao = document.createElement("button");
+                botaoAcao.type = "button";
+                botaoAcao.textContent = texto;
+                if (classe) botaoAcao.className = classe;
+                botaoAcao.disabled = desabilitado;
+                botaoAcao.addEventListener("click", acao);
+                return botaoAcao;
+            }
+
+            async function consultarSituacaoContaProfessor(professorId, elemento) {
+                if (situacoesContasProfessores.has(professorId)) {
+                    elemento.textContent = situacoesContasProfessores.get(professorId);
+                    return;
+                }
+
+                if (!consultasSituacoesProfessores.has(professorId)) {
+                    const consulta = (async () => {
+                        try {
+                            const { data, error } = await supabaseClient.functions.invoke("account-admin", {
+                                body: { action: "status", target_user_id: professorId }
+                            });
+                            if (error) throw error;
+                            if (data?.error) throw new Error(data.error);
+                            const restricao = data?.restriction;
+                            if (restricao?.restriction_type === "pending_deletion") {
+                                return "Situação da conta: Banida, aguardando exclusão até " + formatarData(restricao.expires_at);
+                            }
+                            if (restricao?.restriction_type === "temporary_suspension") {
+                                return "Situação da conta: Suspensa até " + formatarData(restricao.expires_at);
+                            }
+                            return "Situação da conta: Sem restrição administrativa ativa.";
+                        } catch (erro) {
+                            console.error("Erro ao consultar situação do professor:", erro);
+                            return "Situação da conta: Não foi possível consultar.";
+                        }
+                    })();
+                    consultasSituacoesProfessores.set(professorId, consulta);
+                }
+
+                const situacao = await consultasSituacoesProfessores.get(professorId);
+                situacoesContasProfessores.set(professorId, situacao);
+                consultasSituacoesProfessores.delete(professorId);
+                elemento.textContent = situacao;
+            }
+
+            function renderizarProfessores() {
+                listaProfessores.replaceChildren();
+                if (!professores.length) {
+                    adicionarParagrafo(listaProfessores, "Ainda não há professores cadastrados.");
+                    return;
+                }
+
+                professores.forEach(professor => {
+                    const item = document.createElement("article");
+                    item.className = "painel-dev-professor-item";
+                    const cabecalho = document.createElement("div");
+                    cabecalho.className = "painel-dev-professor-cabecalho";
+                    const identidade = document.createElement("div");
+                    const nome = document.createElement("strong");
+                    nome.textContent = professor.display_name || "Professor";
+                    const username = document.createElement("small");
+                    username.textContent = "@" + (professor.username || "sem-username");
+                    identidade.append(nome, username);
+                    const status = document.createElement("span");
+                    status.className = "painel-dev-professor-status aprovada";
+                    status.textContent = "Professor";
+                    cabecalho.append(identidade, status);
+                    const detalhes = document.createElement("div");
+                    detalhes.className = "painel-dev-professor-detalhes";
+                    const solicitacaoAprovada = solicitacoes
+                        .filter(item => item.user_id === professor.id && item.status === "aprovada")
+                        .sort((a, b) => new Date(b.decided_at || b.created_at) - new Date(a.decided_at || a.created_at))[0];
+                    if (solicitacaoAprovada) {
+                        const dataCadastro = document.createElement("p");
+                        dataCadastro.textContent = "Cadastro aprovado em: " + formatarData(solicitacaoAprovada.decided_at || solicitacaoAprovada.created_at);
+                        detalhes.appendChild(dataCadastro);
+                    }
+                    const situacaoConta = document.createElement("p");
+                    situacaoConta.textContent = "Situação da conta: consultando...";
+                    detalhes.appendChild(situacaoConta);
+                    consultarSituacaoContaProfessor(professor.id, situacaoConta);
+                    if (professor.formation) {
+                        const formacao = document.createElement("p");
+                        formacao.textContent = "Formação: " + professor.formation;
+                        detalhes.appendChild(formacao);
+                    }
+                    if (Array.isArray(professor.specialties) && professor.specialties.length) {
+                        const especialidades = document.createElement("p");
+                        especialidades.textContent = "Especialidades: " + professor.specialties.join(", ");
+                        detalhes.appendChild(especialidades);
+                    }
+                    if (professor.bio) {
+                        const bio = document.createElement("p");
+                        bio.textContent = "Apresentação: " + professor.bio;
+                        detalhes.appendChild(bio);
+                    }
+                    const link = document.createElement("a");
+                    link.href = "perfil-publico.html?usuario=" + encodeURIComponent(professor.username || "");
+                    link.textContent = "Ver perfil público";
+                    detalhes.appendChild(link);
+                    item.append(cabecalho, detalhes);
+                    listaProfessores.appendChild(item);
+                });
+            }
+
+            function renderizarSolicitacoes() {
+                listaSolicitacoes.replaceChildren();
+                const statusFiltro = filtro.value;
+                const encontrados = solicitacoes.filter(solicitacao =>
+                    statusFiltro === "todas" || solicitacao.status === statusFiltro
+                );
+
+                if (!encontrados.length) {
+                    adicionarParagrafo(listaSolicitacoes, solicitacoes.length
+                        ? "Nenhuma solicitação corresponde ao filtro selecionado."
+                        : "Nenhuma solicitação de cadastro foi recebida.");
+                    return;
+                }
+
+                encontrados.forEach(solicitacao => {
+                    const item = document.createElement("article");
+                    item.className = "painel-dev-professor-item";
+                    const cabecalho = document.createElement("div");
+                    cabecalho.className = "painel-dev-professor-cabecalho";
+                    const identidade = document.createElement("div");
+                    const nome = document.createElement("strong");
+                    nome.textContent = solicitacao.full_name || "Candidato a professor";
+                    const username = document.createElement("small");
+                    username.textContent = "@" + (solicitacao.username || "sem-username") +
+                        " · Enviada em " + formatarData(solicitacao.created_at);
+                    identidade.append(nome, username);
+                    const status = document.createElement("span");
+                    status.className = "painel-dev-professor-status " + (solicitacao.status || "");
+                    status.textContent = statusNomes[solicitacao.status] || solicitacao.status || "Desconhecido";
+                    cabecalho.append(identidade, status);
+
+                    const detalhes = document.createElement("div");
+                    detalhes.className = "painel-dev-professor-detalhes";
+                    const campos = [
+                        ["E-mail", solicitacao.email],
+                        ["Formação", solicitacao.formation],
+                        ["Instituição", solicitacao.institution],
+                        ["Especialidades", Array.isArray(solicitacao.specialties) ? solicitacao.specialties.join(", ") : ""],
+                        ["Outra especialidade", solicitacao.other_specialty],
+                        ["Experiência", solicitacao.experience],
+                        ["Telefone/WhatsApp", solicitacao.phone],
+                        ["Outro contato", solicitacao.other_contact]
+                    ];
+                    campos.forEach(([rotulo, valor]) => {
+                        if (!valor) return;
+                        const p = document.createElement("p");
+                        p.textContent = rotulo + ": " + valor;
+                        detalhes.appendChild(p);
+                    });
+                    const linkConversa = document.createElement("a");
+                    linkConversa.href = "conversa.html?usuario=" + encodeURIComponent(solicitacao.username || "");
+                    linkConversa.textContent = "Abrir conversa da solicitação";
+                    detalhes.appendChild(linkConversa);
+
+                    const botoes = document.createElement("div");
+                    botoes.className = "painel-dev-professor-botoes";
+                    const mensagemId = mensagensSolicitacoes.get(solicitacao.id);
+                    const decisaoFinal = ["aprovada", "rejeitada"].includes(solicitacao.status);
+                    if (!decisaoFinal) {
+                        const semVinculo = !mensagemId;
+                        botoes.append(
+                            criarBotao("Marcar em análise", "analise", () => decidirSolicitacao(solicitacao, "analise"), semVinculo || solicitacao.status === "em_analise"),
+                            criarBotao("Aprovar", "", () => decidirSolicitacao(solicitacao, "aprovar"), semVinculo),
+                            criarBotao("Rejeitar", "rejeitar", () => decidirSolicitacao(solicitacao, "reprovar"), semVinculo)
+                        );
+                        if (semVinculo) {
+                            const aviso = document.createElement("small");
+                            aviso.textContent = "Esta solicitação não possui vínculo de mensagem para sua conta DEV; a decisão deve ser feita pela conversa original.";
+                            botoes.appendChild(aviso);
+                        }
+                    } else {
+                        const decisao = document.createElement("p");
+                        decisao.textContent = "Decisão final registrada em " + formatarData(solicitacao.decided_at) + ".";
+                        detalhes.appendChild(decisao);
+                    }
+
+                    item.append(cabecalho, detalhes, botoes);
+                    listaSolicitacoes.appendChild(item);
+                });
+            }
+
+            function renderizarTudo() {
+                renderizarProfessores();
+                renderizarSolicitacoes();
+            }
+
+            async function decidirSolicitacao(solicitacao, decisao) {
+                if (carregando) return;
+                const rotulos = {
+                    aprovar: "aprovar",
+                    reprovar: "rejeitar",
+                    analise: "marcar esta solicitação como em análise"
+                };
+                if (!window.confirm("Deseja " + rotulos[decisao] + " a solicitação de @" + solicitacao.username + "?")) return;
+                const mensagemId = mensagensSolicitacoes.get(solicitacao.id);
+                if (!mensagemId) {
+                    estado.textContent = "Não foi encontrado o vínculo da solicitação com sua conta DEV. Abra a conversa original.";
+                    return;
+                }
+                carregando = true;
+                estado.textContent = "Registrando decisão da solicitação...";
+                atualizar.disabled = true;
+                try {
+                    const { data, error } = await supabaseClient.rpc("decide_teacher_request", {
+                        p_request_id: solicitacao.id,
+                        p_decision: decisao,
+                        p_message_id: mensagemId
+                    });
+                    if (error) throw error;
+                    const resultado = data === "aprovada" ? "Solicitação aprovada. A conta agora é de professor." :
+                        data === "rejeitada" ? "Solicitação rejeitada. A conta continua como aluno." :
+                        "Solicitação marcada como em análise.";
+                    estado.textContent = resultado;
+                    carregando = false;
+                    await carregarDados();
+                } catch (erro) {
+                    console.error("Erro ao decidir solicitação de professor:", erro);
+                    estado.textContent = erro.message || "Não foi possível registrar a decisão.";
+                } finally {
+                    carregando = false;
+                    atualizar.disabled = false;
+                }
+            }
+
+            async function carregarDados() {
+                if (carregando) return;
+                if (!supabaseClient) {
+                    estado.textContent = "A conexão com o banco não está disponível.";
+                    return;
+                }
+                carregando = true;
+                atualizar.disabled = true;
+                estado.textContent = "Verificando permissões e carregando dados...";
+                try {
+                    const { data: sessao, error: erroSessao } = await supabaseClient.auth.getUser();
+                    if (erroSessao || !sessao.user) throw new Error("Sua sessão expirou. Entre novamente.");
+                    const { data: perfil, error: erroPerfil } = await supabaseClient
+                        .from("profiles").select("tipo_usuario").eq("id", sessao.user.id).single();
+                    if (erroPerfil || !perfil || perfil.tipo_usuario !== "dev") {
+                        throw new Error("Acesso restrito a contas DEV.");
+                    }
+                    usuarioAtualId = sessao.user.id;
+                    const [resultadoSolicitacoes, resultadoMensagens, resultadoProfessores] = await Promise.all([
+                        supabaseClient.from("teacher_requests")
+                            .select("id,user_id,full_name,email,username,formation,institution,specialties,other_specialty,experience,phone,other_contact,status,created_at,reviewed_at,decided_at")
+                            .order("created_at", { ascending: false }),
+                        supabaseClient.from("teacher_request_messages")
+                            .select("request_id,message_id")
+                            .eq("recipient_id", usuarioAtualId),
+                        supabaseClient.rpc("get_public_teacher_profiles")
+                    ]);
+                    if (resultadoSolicitacoes.error) throw resultadoSolicitacoes.error;
+                    if (resultadoMensagens.error) throw resultadoMensagens.error;
+                    if (resultadoProfessores.error) throw resultadoProfessores.error;
+                    solicitacoes = Array.isArray(resultadoSolicitacoes.data) ? resultadoSolicitacoes.data : [];
+                    mensagensSolicitacoes = new Map((resultadoMensagens.data || []).map(item => [item.request_id, item.message_id]));
+                    professores = Array.isArray(resultadoProfessores.data) ? resultadoProfessores.data : [];
+                    document.getElementById("totalProfessoresGerenciados").textContent = String(professores.length);
+                    document.getElementById("totalSolicitacoesPendentes").textContent =
+                        String(solicitacoes.filter(item => item.status === "pendente").length);
+                    document.getElementById("totalSolicitacoesAnalise").textContent =
+                        String(solicitacoes.filter(item => item.status === "em_analise").length);
+                    document.getElementById("totalSolicitacoesRejeitadas").textContent =
+                        String(solicitacoes.filter(item => item.status === "rejeitada").length);
+                    estado.textContent = "Dados atualizados em " + formatarData(new Date().toISOString()) + ".";
+                    renderizarTudo();
+                    if (window.lucide) lucide.createIcons();
+                } catch (erro) {
+                    console.error("Erro ao carregar gerenciamento de professores:", erro);
+                    estado.textContent = erro.message || "Não foi possível carregar os dados de professores.";
+                    listaProfessores.replaceChildren();
+                    listaSolicitacoes.replaceChildren();
+                    adicionarParagrafo(listaProfessores, "Falha ao consultar professores.");
+                    adicionarParagrafo(listaSolicitacoes, "Falha ao consultar solicitações.");
+                } finally {
+                    carregando = false;
+                    atualizar.disabled = false;
+                }
+            }
+
+            function alternarModulo() {
+                const vaiAbrir = modulo.hidden;
+                modulo.hidden = !vaiAbrir;
+                botao.textContent = vaiAbrir ? "Fechar módulo" : "Abrir módulo";
+                if (vaiAbrir) carregarDados();
+            }
+
+            botao.addEventListener("click", alternarModulo);
+            atualizar.addEventListener("click", carregarDados);
+            filtro.addEventListener("change", renderizarSolicitacoes);
+        })();
+
+        (() => {
+            const botao = document.getElementById("abrirModuloProgressao");
+            const modulo = document.getElementById("moduloProgressao");
+            const formulario = document.getElementById("formBuscaProgressao");
+            const busca = document.getElementById("buscaProgressao");
+            const estado = document.getElementById("estadoProgressao");
+            const resultados = document.getElementById("resultadosProgressao");
+            const detalhes = document.getElementById("detalhesProgressao");
+            const mensagem = document.getElementById("mensagemAcaoProgressao");
+            const seletorTitulo = document.getElementById("tituloProgressao");
+            let usuarioSelecionado = null;
+            let carregando = false;
+
+            const titulos = {
+                // Comum
+                mestre_basico: ["Mestre da Matemática Básica", "Comum"],
+                estudante_dedicado: ["Estudante Dedicado", "Comum"],
+
+                // Raro
+                mestre_geometria: ["Mestre da Geometria", "Raro"],
+                mestre_fracoes: ["Mestre das Frações", "Raro"],
+                mestre_potenciacao: ["Mestre da Potenciação", "Raro"],
+                mestre_porcentagem: ["Mestre da Porcentagem", "Raro"],
+                mestre_estatistica: ["Mestre da Estatística", "Raro"],
+                mestre_probabilidade: ["Mestre da Probabilidade", "Raro"],
+                estrategista_matematico: ["Estrategista Matemático", "Raro"],
+
+                // Épico
+                perfeccionista: ["Perfeccionista", "Épico"],
+                mestre_algebra: ["Mestre da Álgebra", "Épico"],
+                mestre_funcoes: ["Mestre das Funções", "Épico"],
+                mestre_trigonometria: ["Mestre da Trigonometria", "Épico"],
+                guardiao_constancia: ["Guardião da Constância", "Épico"],
+
+                // Lendário
+                elite_matematica: ["Elite Matemática", "Lendário"],
+                mestre_matematica: ["Mestre da Matemática", "Lendário"],
+                invicto: ["Invicto", "Lendário"],
+
+                // Mítico
+                genio_calculos: ["Gênio dos Cálculos", "Mítico"],
+                lenda_constancia: ["Lenda da Constância", "Mítico"],
+                the_chosen_one: ["The Chosen One", "Mítico"],
+                unbroken: ["Unbroken", "Mítico"],
+                the_fallen: ["The Fallen", "Mítico"],
+
+                // Divino
+                soberano_numeros: ["👑 Soberano dos Números", "Divino"]
+            };
+
+            const opcaoTodosTitulos = document.createElement("option");
+            opcaoTodosTitulos.value = "__todos__";
+            opcaoTodosTitulos.textContent = "Todos os títulos";
+            seletorTitulo.appendChild(opcaoTodosTitulos);
+
+            Object.entries(titulos).forEach(([key, info]) => {
+                const option = document.createElement("option");
+                option.value = key;
+                option.textContent = info[0] + " · " + info[1];
+                seletorTitulo.appendChild(option);
+            });
+
+            async function chamarAdmin(action, extras = {}) {
+                const { data, error } = await supabaseClient.functions.invoke("account-admin", {
+                    body: { action, ...extras }
+                });
+                if (error) throw error;
+                if (data?.error) throw new Error(data.error);
+                return data || {};
+            }
+
+            function criarItem(texto, detalhe = "") {
+                const item = document.createElement("div");
+                item.className = "painel-dev-progressao-item";
+                const nome = document.createElement("strong");
+                nome.textContent = texto;
+                item.appendChild(nome);
+                if (detalhe) {
+                    const complemento = document.createElement("small");
+                    complemento.textContent = detalhe;
+                    item.appendChild(complemento);
+                }
+                return item;
+            }
+
+            let pesquisaAtual = 0;
+
+            async function pesquisarUsuarios(evento) {
+                if (evento) evento.preventDefault();
+                const termo = busca.value.trim();
+                const identificadorPesquisa = ++pesquisaAtual;
+                resultados.replaceChildren();
+                detalhes.hidden = true;
+
+                if (!termo) {
+                    estado.textContent = "Digite ao menos uma letra para pesquisar uma conta.";
+                    return;
+                }
+
+                estado.textContent = "Pesquisando usuários...";
+                try {
+                    const data = await chamarAdmin("progress_search", { search: termo });
+                    if (identificadorPesquisa !== pesquisaAtual) return;
+                    if (!data.users?.length) {
+                        estado.textContent = "Nenhum usuário encontrado.";
+                        return;
+                    }
+                    estado.textContent = data.users.length === 30
+                        ? "Exibindo até 30 resultados. Refine a pesquisa se necessário."
+                        : data.users.length + " usuário(s) encontrado(s).";
+                    data.users.forEach(usuario => {
+                        const item = document.createElement("article");
+                        item.className = "painel-dev-usuario";
+                        const info = document.createElement("div");
+                        info.className = "painel-dev-usuario-informacoes";
+                        const nome = document.createElement("strong");
+                        nome.textContent = usuario.display_name || usuario.username || "Usuário sem nome";
+                        const subtitulo = document.createElement("small");
+                        const tipo = usuario.tipo_usuario === "dev" ? "DEV" : usuario.tipo_usuario === "professor" ? "Professor" : "Aluno";
+                        subtitulo.textContent = "@" + usuario.username + " · " + tipo;
+                        info.append(nome, subtitulo);
+                        const abrir = document.createElement("button");
+                        abrir.type = "button";
+                        abrir.className = "painel-dev-botao";
+                        abrir.textContent = "Administrar";
+                        abrir.addEventListener("click", () => selecionarUsuario(usuario));
+                        item.append(info, abrir);
+                        resultados.appendChild(item);
+                    });
+                } catch (erro) {
+                    if (identificadorPesquisa !== pesquisaAtual) return;
+                    console.error("Erro ao pesquisar progressão:", erro);
+                    estado.textContent = erro.message || "Não foi possível pesquisar usuários.";
+                }
+            }
+
+            async function selecionarUsuario(usuario) {
+                usuarioSelecionado = usuario;
+                detalhes.hidden = false;
+                resultados.replaceChildren();
+                estado.textContent = "Carregando progresso de @" + usuario.username + "...";
+                mensagem.textContent = "";
+                document.getElementById("nomeUsuarioProgressao").textContent = usuario.display_name || usuario.username;
+                document.getElementById("usernameUsuarioProgressao").textContent = "@" + usuario.username;
+                document.getElementById("perfilUsuarioProgressao").href = "perfil-publico.html?usuario=" + encodeURIComponent(usuario.username);
+                try {
+                    await carregarDetalhes();
+                    estado.textContent = "Progresso carregado.";
+                } catch (erro) {
+                    console.error("Erro ao carregar progresso:", erro);
+                    estado.textContent = erro.message || "Não foi possível carregar o progresso.";
+                }
+            }
+
+            async function carregarDetalhes() {
+                if (!usuarioSelecionado) return;
+                const data = await chamarAdmin("progress_overview", { target_user_id: usuarioSelecionado.id });
+                const { data: trofeus, error: erroTrofeus } = await supabaseClient.rpc(
+                    "ma_admin_get_user_trophy_overview_public",
+                    { p_target_user_id: usuarioSelecionado.id }
+                );
+                if (erroTrofeus) throw erroTrofeus;
+                document.getElementById("xpTotalProgressao").textContent = Number(data.total_xp || 0).toLocaleString("pt-BR") + " XP";
+                document.getElementById("nivelProgressao").textContent = "Nível " + data.level;
+                document.getElementById("fasesProgressao").textContent = String(data.completed_phases || 0);
+                document.getElementById("acertosProgressao").textContent = String(data.correct_attempts || 0);
+                document.getElementById("totalQuestoesProgressao").textContent = String(data.total_attempts || 0);
+                document.getElementById("diasProgressao").textContent = String(data.verified_study_days || 0);
+                document.getElementById("totalTitulosProgressao").textContent = String(data.achievements?.length || 0);
+                document.getElementById("totalTrofeusProgressao").textContent =
+                    String(trofeus?.total_trophies || 0);
+                const ajusteTrofeus = Number(trofeus?.admin_adjustment || 0);
+                document.getElementById("detalhesTrofeusProgressao").textContent =
+                    "Vitórias: " + Number(trofeus?.challenge_wins || 0) +
+                    " · Ajustes: " + (ajusteTrofeus > 0 ? "+" : "") + ajusteTrofeus;
+
+                const listaTitulos = document.getElementById("listaTitulosProgressao");
+                listaTitulos.replaceChildren();
+                if (!data.achievements?.length) {
+                    listaTitulos.textContent = "Este usuário ainda não possui títulos.";
+                } else {
+                    const ordemRaridadeTitulos = {
+                        "Comum": 0,
+                        "Raro": 1,
+                        "Épico": 2,
+                        "Lendário": 3,
+                        "Mítico": 4,
+                        "Divino": 5
+                    };
+                    const conquistasOrdenadas = [...data.achievements].sort((a, b) => {
+                        const raridadeA = ordemRaridadeTitulos[titulos[a.achievement_key]?.[1]] ?? 99;
+                        const raridadeB = ordemRaridadeTitulos[titulos[b.achievement_key]?.[1]] ?? 99;
+                        return raridadeA - raridadeB;
+                    });
+
+                    conquistasOrdenadas.forEach(item => {
+                        const info = titulos[item.achievement_key];
+                        listaTitulos.appendChild(criarItem(
+                            info ? info[0] + " · " + info[1] : item.achievement_key,
+                            "Conquistado em " + new Date(item.unlocked_at).toLocaleString("pt-BR")
+                        ));
+                    });
+                }
+
+                const historico = document.getElementById("historicoProgressao");
+                historico.replaceChildren();
+                if (!data.recent_admin_changes?.length) {
+                    historico.textContent = "Nenhuma alteração administrativa registrada.";
+                } else {
+                    data.recent_admin_changes.forEach(item => {
+                        let descricao = item.action;
+                        if (item.action === "xp_added") descricao = "XP adicionado";
+                        if (item.action === "xp_removed") descricao = "XP removido";
+                        if (item.action === "achievement_granted") descricao = "Título concedido";
+                        if (item.action === "achievement_revoked") descricao = "Título removido";
+                        if (item.action === "trophy_added") descricao = "Troféus adicionados";
+                        if (item.action === "trophy_removed") descricao = "Troféus removidos";
+                        let extra = item.xp_delta !== null
+                            ? (Number(item.xp_delta) > 0 ? "+" : "") + item.xp_delta + " XP"
+                            : (titulos[item.achievement_key]?.[0] || item.achievement_key || "");
+                        if (item.action === "trophy_added" || item.action === "trophy_removed") {
+                            const delta = Number(item.new_value?.delta || 0);
+                            extra = (delta > 0 ? "+" : "") + Math.abs(delta) + " troféu(s)";
+                        }
+                        historico.appendChild(criarItem(descricao, extra + " · " + new Date(item.created_at).toLocaleString("pt-BR")));
+                    });
+                }
+            }
+
+            async function executarAcao(action, extras, confirmacao) {
+                if (!usuarioSelecionado || carregando) return;
+                if (!window.confirm(confirmacao)) return;
+                carregando = true;
+                mensagem.textContent = "Processando alteração...";
+                try {
+                    const data = await chamarAdmin(action, { target_user_id: usuarioSelecionado.id, ...extras });
+                    mensagem.textContent = data.changed === false
+                        ? "Nenhuma alteração foi necessária. O estado já estava assim."
+                        : "Alteração realizada e registrada no histórico.";
+                    await carregarDetalhes();
+                } catch (erro) {
+                    console.error("Erro na administração da progressão:", erro);
+                    mensagem.textContent = erro.message || "Não foi possível realizar a alteração.";
+                } finally {
+                    carregando = false;
+                }
+            }
+
+            async function executarAcaoTrofeus(mode) {
+                if (!usuarioSelecionado || carregando) return;
+                const amount = Number(document.getElementById("quantidadeTrofeusProgressao").value);
+                if (!Number.isSafeInteger(amount) || amount < 1 || amount > 1000) {
+                    mensagem.textContent = "Informe uma quantidade inteira entre 1 e 1.000 troféus.";
+                    return;
+                }
+                const delta = mode === "add" ? amount : -amount;
+                const acao = mode === "add" ? "Adicionar" : "Remover";
+                const confirmacao = mode === "add"
+                    ? acao + " " + amount + " troféu(s) para @" + usuarioSelecionado.username + "?"
+                    : acao + " " + amount + " troféu(s) de @" + usuarioSelecionado.username + "? O total não ficará negativo.";
+                if (!window.confirm(confirmacao)) return;
+
+                carregando = true;
+                mensagem.textContent = "Registrando ajuste de troféus...";
+                try {
+                    const { data, error } = await supabaseClient.rpc(
+                        "ma_admin_adjust_user_trophies_public",
+                        {
+                            p_target_user_id: usuarioSelecionado.id,
+                            p_delta: delta
+                        }
+                    );
+                    if (error) throw error;
+                    mensagem.textContent = "Troféus atualizados e ajuste registrado no histórico.";
+                    await carregarDetalhes();
+                } catch (erro) {
+                    console.error("Erro ao administrar troféus:", erro);
+                    mensagem.textContent = erro.message || "Não foi possível atualizar os troféus.";
+                } finally {
+                    carregando = false;
+                }
+            }
+
+            document.getElementById("adicionarTrofeusProgressao").addEventListener("click", () => {
+                executarAcaoTrofeus("add");
+            });
+            document.getElementById("removerTrofeusProgressao").addEventListener("click", () => {
+                executarAcaoTrofeus("remove");
+            });
+
+            document.getElementById("adicionarXPProgressao").addEventListener("click", () => {
+                const amount = Number(document.getElementById("quantidadeXPProgressao").value);
+                if (!Number.isSafeInteger(amount) || amount < 1 || amount > 1000000) {
+                    mensagem.textContent = "Informe uma quantidade inteira entre 1 e 1.000.000 XP.";
+                    return;
+                }
+                executarAcao("progress_adjust_xp", { mode: "add", amount }, "Adicionar " + amount + " XP para @" + usuarioSelecionado.username + "?");
+            });
+
+            document.getElementById("removerXPProgressao").addEventListener("click", () => {
+                const amount = Number(document.getElementById("quantidadeXPProgressao").value);
+                if (!Number.isSafeInteger(amount) || amount < 1 || amount > 1000000) {
+                    mensagem.textContent = "Informe uma quantidade inteira entre 1 e 1.000.000 XP.";
+                    return;
+                }
+                executarAcao("progress_adjust_xp", { mode: "remove", amount }, "Remover " + amount + " XP de @" + usuarioSelecionado.username + "? O total nunca ficará negativo.");
+            });
+
+            async function concederTodosTitulos() {
+                if (!usuarioSelecionado || carregando) return;
+                const chaves = Object.keys(titulos);
+                const confirmacao = `Conceder todos os ${chaves.length} títulos disponíveis para @${usuarioSelecionado.username}? Os títulos já desbloqueados serão mantidos, sem duplicação.`;
+                if (!window.confirm(confirmacao)) return;
+
+                carregando = true;
+                mensagem.textContent = "Concedendo todos os títulos...";
+                let concedidos = 0;
+                let jaPossuia = 0;
+                try {
+                    for (const achievement_key of chaves) {
+                        const data = await chamarAdmin("progress_grant_title", {
+                            target_user_id: usuarioSelecionado.id,
+                            achievement_key
+                        });
+                        if (data.changed === false) jaPossuia++;
+                        else concedidos++;
+                    }
+                    mensagem.textContent = concedidos
+                        ? `Operação concluída: ${concedidos} título(s) desbloqueado(s). ${jaPossuia} já estavam desbloqueados.`
+                        : `A conta já possuía todos os ${jaPossuia} títulos disponíveis.`;
+                    await carregarDetalhes();
+                } catch (erro) {
+                    console.error("Erro ao conceder todos os títulos:", erro);
+                    mensagem.textContent = `A operação foi interrompida após ${concedidos + jaPossuia} de ${chaves.length} títulos processados. ${concedidos} concedido(s), ${jaPossuia} já existentes. Erro: ` + (erro.message || "falha desconhecida");
+                    try {
+                        await carregarDetalhes();
+                    } catch (erroAtualizacao) {
+                        console.error("Erro ao atualizar progresso após concessão parcial:", erroAtualizacao);
+                    }
+                } finally {
+                    carregando = false;
+                }
+            }
+
+            document.getElementById("concederTituloProgressao").addEventListener("click", () => {
+                const key = seletorTitulo.value;
+                if (!key) { mensagem.textContent = "Selecione um título."; return; }
+                if (key === "__todos__") {
+                    concederTodosTitulos();
+                    return;
+                }
+                executarAcao("progress_grant_title", { achievement_key: key }, `Conceder o título "${titulos[key][0]}" para @${usuarioSelecionado.username}?`);
+            });
+
+            document.getElementById("retirarTituloProgressao").addEventListener("click", () => {
+                const key = seletorTitulo.value;
+                if (!key) { mensagem.textContent = "Selecione um título."; return; }
+                if (key === "__todos__") {
+                    mensagem.textContent = "A opção Todos os títulos só pode ser usada para conceder títulos.";
+                    return;
+                }
+                executarAcao("progress_revoke_title", { achievement_key: key }, `Retirar o título "${titulos[key][0]}" de @${usuarioSelecionado.username}?`);
+            });
+
+            formulario.addEventListener("submit", pesquisarUsuarios);
+            busca.addEventListener("input", pesquisarUsuarios);
+            botao.addEventListener("click", () => {
+                modulo.hidden = !modulo.hidden;
+                botao.textContent = modulo.hidden ? "Abrir módulo" : "Fechar módulo";
+                if (!modulo.hidden) {
+                    pesquisaAtual++;
+                    resultados.replaceChildren();
+                    detalhes.hidden = true;
+                    estado.textContent = "Digite ao menos uma letra para pesquisar uma conta.";
+                    busca.focus();
+                } else {
+                    pesquisaAtual++;
+                    resultados.replaceChildren();
+                    detalhes.hidden = true;
+                    estado.textContent = "Digite ao menos uma letra para pesquisar uma conta.";
+                }
+            });
+        })();
+ 
+        (() => {
+            const botao = document.getElementById("abrirModuloPremium");
+            const modulo = document.getElementById("moduloPremium");
+            const formulario = document.getElementById("formBuscaPremium");
+            const busca = document.getElementById("buscaPremium");
+            const estado = document.getElementById("estadoPremium");
+            const resultados = document.getElementById("resultadosPremium");
+            const detalhes = document.getElementById("detalhesPremium");
+            const mensagem = document.getElementById("mensagemAcaoPremium");
+            const dias = document.getElementById("diasPremium");
+            const permanente = document.getElementById("premiumPermanente");
+            const tipoPlano = document.getElementById("tipoPlanoPremium");
+            const historico = document.getElementById("historicoPremium");
+            let usuarioSelecionado = null;
+            let carregando = false;
+            let pesquisaAtual = 0;
+
+            function formatarData(valor) {
+                if (!valor) return "Permanente";
+                const data = new Date(valor);
+                return Number.isNaN(data.getTime()) ? "Data indisponível" : data.toLocaleString("pt-BR");
+            }
+
+            function criarTexto(tag, texto) {
+                const el = document.createElement(tag);
+                el.textContent = texto;
+                return el;
+            }
+
+            function renderizarResultados(usuarios) {
+                resultados.replaceChildren();
+                if (!usuarios.length) {
+                    estado.textContent = "Nenhuma conta encontrada.";
+                    return;
+                }
+                estado.textContent = usuarios.length === 30
+                    ? "Exibindo até 30 resultados. Refine a pesquisa para localizar outras contas."
+                    : usuarios.length + " conta(s) encontrada(s).";
+                usuarios.forEach(usuario => {
+                    const item = document.createElement("article");
+                    item.className = "painel-dev-usuario";
+                    const info = document.createElement("div");
+                    info.className = "painel-dev-usuario-informacoes";
+                    info.append(
+                        criarTexto("strong", usuario.display_name || usuario.username || "Usuário sem nome"),
+                        criarTexto("small", "@" + (usuario.username || "sem-username") + " · " +
+                            (usuario.premium_active ? "Premium ativo" : "Sem Premium"))
+                    );
+                    const selecionar = document.createElement("button");
+                    selecionar.type = "button";
+                    selecionar.className = "painel-dev-usuario-info";
+                    selecionar.textContent = "Selecionar";
+                    selecionar.setAttribute("aria-label", "Gerenciar Premium de @" + (usuario.username || "usuário"));
+                    selecionar.addEventListener("click", () => selecionarUsuario(usuario));
+                    item.append(info, selecionar);
+                    resultados.appendChild(item);
+                });
+            }
+
+            async function pesquisarUsuarios(event) {
+                if (event) event.preventDefault();
+                const idPesquisa = ++pesquisaAtual;
+                estado.textContent = "Pesquisando contas...";
+                resultados.replaceChildren();
+                detalhes.hidden = true;
+                usuarioSelecionado = null;
+                try {
+                    const { data, error } = await supabaseClient.rpc("ma_admin_premium_search", {
+                        p_query: busca.value.trim()
+                    });
+                    if (error) throw error;
+                    if (idPesquisa !== pesquisaAtual) return;
+                    renderizarResultados(Array.isArray(data) ? data : []);
+                } catch (erro) {
+                    console.error("Erro ao pesquisar usuários Premium:", erro);
+                    estado.textContent = erro.message || "Não foi possível pesquisar as contas.";
+                }
+            }
+
+            function renderizarHistorico(itens) {
+                historico.replaceChildren();
+                if (!itens.length) {
+                    historico.appendChild(criarTexto("p", "Nenhuma alteração administrativa registrada."));
+                    return;
+                }
+                itens.forEach(item => {
+                    const linha = document.createElement("article");
+                    linha.className = "painel-dev-progressao-item";
+                    const info = document.createElement("div");
+                    const acao = item.action === "grant" ? "Premium concedido" :
+                        item.action === "renew" ? "Premium renovado" : "Premium removido";
+                    info.appendChild(criarTexto("strong", acao));
+                    const ator = item.actor_username ? " por @" + item.actor_username : "";
+                    const data = criarTexto("small", formatarData(item.created_at) + ator);
+                    const validade = item.action === "revoke"
+                        ? (item.reason ? "Motivo: " + item.reason : "Acesso revogado")
+                        : (item.duration_days ? item.duration_days + " dia(s)" : "Permanente") +
+                          " · início: " + formatarData(item.new_starts_at) +
+                          " · vencimento: " + formatarData(item.new_expires_at);
+                    info.append(data, criarTexto("small", validade));
+                    linha.appendChild(info);
+                    historico.appendChild(linha);
+                });
+            }
+
+            async function selecionarUsuario(usuario) {
+                usuarioSelecionado = usuario;
+                detalhes.hidden = false;
+                mensagem.textContent = "";
+                document.getElementById("nomeUsuarioPremium").textContent = usuario.display_name || "Usuário";
+                document.getElementById("usernameUsuarioPremium").textContent = "@" + usuario.username;
+                document.getElementById("perfilUsuarioPremium").href =
+                    "perfil-publico.html?usuario=" + encodeURIComponent(usuario.username || "");
+                document.getElementById("statusPremiumSelecionado").textContent = usuario.premium_active
+                    ? "Premium ativo · vencimento: " + formatarData(usuario.expires_at)
+                    : "Esta conta não possui Premium ativo.";
+                historico.replaceChildren(criarTexto("p", "Carregando histórico..."));
+                try {
+                    const { data, error } = await supabaseClient.rpc("ma_admin_premium_history", {
+                        p_user_id: usuario.id
+                    });
+                    if (error) throw error;
+                    renderizarHistorico(Array.isArray(data) ? data : []);
+                } catch (erro) {
+                    console.error("Erro ao carregar histórico Premium:", erro);
+                    historico.replaceChildren(criarTexto("p", erro.message || "Não foi possível carregar o histórico."));
+                }
+            }
+
+            async function concederPremium() {
+                if (!usuarioSelecionado || carregando) return;
+                const diasInformados = Number(dias.value);
+                if (!permanente.checked && (!Number.isSafeInteger(diasInformados) || diasInformados < 1 || diasInformados > 36500)) {
+                    mensagem.textContent = "Informe uma validade inteira entre 1 e 36.500 dias.";
+                    return;
+                }
+                const descricao = permanente.checked ? "permanentemente" : "por " + diasInformados + " dia(s)";
+                if (!window.confirm("Conceder ou renovar o Premium de @" + usuarioSelecionado.username + " " + descricao + "?")) return;
+                carregando = true;
+                mensagem.textContent = "Registrando concessão...";
+                try {
+                    const { data, error } = await supabaseClient.rpc("ma_admin_premium_grant", {
+                        p_user_id: usuarioSelecionado.id,
+                        p_duration_days: permanente.checked ? null : diasInformados,
+                        p_permanent: permanente.checked,
+                        p_plan_type: tipoPlano.value
+                    });
+                    if (error) throw error;
+                    mensagem.textContent = data?.action === "renew"
+                        ? "Premium renovado e registrado no histórico."
+                        : "Premium concedido e registrado no histórico.";
+                    const alvoAtualizado = usuarioSelecionado;
+                    const { data: listaAtualizada, error: erroBuscaAtualizada } = await supabaseClient.rpc(
+                        "ma_admin_premium_search",
+                        { p_query: alvoAtualizado.username }
+                    );
+                    if (erroBuscaAtualizada) throw erroBuscaAtualizada;
+                    renderizarResultados(Array.isArray(listaAtualizada) ? listaAtualizada : []);
+                    const encontrado = Array.isArray(listaAtualizada)
+                        ? listaAtualizada.find(x => x.id === alvoAtualizado.id)
+                        : null;
+                    if (encontrado) await selecionarUsuario(encontrado);
+                    mensagem.textContent = data?.action === "renew"
+                        ? "Premium renovado e registrado no histórico."
+                        : "Premium concedido e registrado no histórico.";
+                } catch (erro) {
+                    console.error("Erro ao conceder Premium:", erro);
+                    mensagem.textContent = erro.message || "Não foi possível conceder o Premium.";
+                } finally {
+                    carregando = false;
+                }
+            }
+
+            async function removerPremium() {
+                if (!usuarioSelecionado || carregando) return;
+                if (!window.confirm("Remover o Premium ativo ou agendado de @" + usuarioSelecionado.username + "?")) return;
+                carregando = true;
+                mensagem.textContent = "Removendo Premium...";
+                try {
+                    const { data, error } = await supabaseClient.rpc("ma_admin_premium_revoke", {
+                        p_user_id: usuarioSelecionado.id,
+                        p_reason: document.getElementById("motivoPremium").value.trim() || null
+                    });
+                    if (error) throw error;
+                    mensagem.textContent = "Premium removido. A alteração foi registrada no histórico.";
+                    const alvoAtualizado = usuarioSelecionado;
+                    const { data: listaAtualizada, error: erroBuscaAtualizada } = await supabaseClient.rpc(
+                        "ma_admin_premium_search",
+                        { p_query: alvoAtualizado.username }
+                    );
+                    if (erroBuscaAtualizada) throw erroBuscaAtualizada;
+                    renderizarResultados(Array.isArray(listaAtualizada) ? listaAtualizada : []);
+                    const encontrado = Array.isArray(listaAtualizada)
+                        ? listaAtualizada.find(x => x.id === alvoAtualizado.id)
+                        : null;
+                    if (encontrado) await selecionarUsuario(encontrado);
+                    mensagem.textContent = "Premium removido. A alteração foi registrada no histórico.";
+                } catch (erro) {
+                    console.error("Erro ao remover Premium:", erro);
+                    mensagem.textContent = erro.message || "Não foi possível remover o Premium.";
+                } finally {
+                    carregando = false;
+                }
+            }
+
+            permanente.addEventListener("change", () => {
+                dias.disabled = permanente.checked;
+                tipoPlano.disabled = permanente.checked;
+            });
+            tipoPlano.addEventListener("change", () => {
+                if (tipoPlano.value === "mensal") dias.value = "30";
+                if (tipoPlano.value === "anual") dias.value = "365";
+            });
+            document.getElementById("concederPremium").addEventListener("click", concederPremium);
+            document.getElementById("removerPremium").addEventListener("click", removerPremium);
+            formulario.addEventListener("submit", pesquisarUsuarios);
+            botao.addEventListener("click", () => {
+                modulo.hidden = !modulo.hidden;
+                botao.textContent = modulo.hidden ? "Abrir módulo" : "Fechar módulo";
+                if (!modulo.hidden) {
+                    estado.textContent = "Pesquise uma conta para começar.";
+                    busca.focus();
+                } else {
+                    pesquisaAtual++;
+                    detalhes.hidden = true;
+                    resultados.replaceChildren();
+                    usuarioSelecionado = null;
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

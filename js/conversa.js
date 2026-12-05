@@ -9,6 +9,7 @@
     const formulario = document.getElementById("formMensagem");
     const campo = document.getElementById("campoMensagem");
     const botaoEnviar = document.getElementById("enviarMensagem");
+    const DEV_PRINCIPAL_ID = "356e82f3-2ad0-4932-bc2c-e328bc7066d2";
     let usuarioAtual = null;
     let usuarioAtualEhDev = false;
     let conversaId = null;
@@ -64,12 +65,39 @@
 
     function formatarTempoVisto(data) {
         const minutos = Math.max(0, Math.floor((Date.now() - new Date(data).getTime()) / 60000));
-        if (minutos < 60) return "Visto";
+
+        if (minutos < 30) return "Visto";
+
+        if (minutos < 60) {
+            return "Visto há " + minutos + " min";
+        }
+
         const horas = Math.floor(minutos / 60);
-        const minutosRestantes = minutos % 60;
-        return minutosRestantes === 0
-            ? "Visto há " + horas + "h"
-            : "Visto há " + horas + ":" + String(minutosRestantes).padStart(2, "0");
+
+        if (horas < 6) {
+            const minutosRestantes = minutos % 60;
+            return minutosRestantes === 0
+                ? "Visto há " + horas + "h"
+                : "Visto há " + horas + "h " + minutosRestantes + "min";
+        }
+
+        if (horas < 24) {
+            return "Visto há " + horas + "h";
+        }
+
+        const dias = Math.floor(minutos / 1440);
+
+        if (dias < 7) {
+            return "Visto há " + dias + (dias === 1 ? " dia" : " dias");
+        }
+
+        if (dias < 30) {
+            const semanas = Math.floor(dias / 7);
+            return "Visto há " + semanas + (semanas === 1 ? " semana" : " semanas");
+        }
+
+        const meses = Math.floor(dias / 30);
+        return "Visto há " + meses + (meses === 1 ? " mês" : " meses");
     }
 
     function atualizarIndicadorVisto() {
@@ -140,6 +168,113 @@
         }
 
         removerMensagemDaTela(mensagem.id);
+    }
+
+    async function renderizarAcoesConviteDesafio(challengeId, container) {
+        container.replaceChildren();
+
+        const { data, error } = await supabaseClient.rpc("get_friend_challenge_invitations");
+        if (error) {
+            container.textContent = "Não foi possível verificar este convite.";
+            console.error("Erro ao consultar convite de desafio:", error);
+            return;
+        }
+
+        const convite = (data || []).find(item => item.id === challengeId);
+        if (!convite) {
+            container.textContent = "Este convite expirou ou não está mais disponível.";
+            return;
+        }
+
+        function adicionarBotao(rotulo, acao, classe, botoes) {
+            const botao = document.createElement("button");
+            botao.type = "button";
+            botao.className = "conversa-desafio-botao " + (classe || "");
+            botao.textContent = rotulo;
+            botao.addEventListener("click", () => responderConviteDesafio(challengeId, acao, container));
+            botoes.appendChild(botao);
+        }
+
+        function adicionarBotaoAbrir() {
+            const botao = document.createElement("button");
+            botao.type = "button";
+            botao.className = "conversa-desafio-botao";
+            botao.textContent = "Abrir partida";
+            botao.addEventListener("click", () => {
+                window.location.href = "desafios.html?desafio=" + encodeURIComponent(challengeId);
+            });
+            container.appendChild(botao);
+        }
+
+        if (convite.status === "in_progress") {
+            const aviso = document.createElement("strong");
+            aviso.className = "conversa-status-desafio";
+            aviso.textContent = convite.opponent_id === usuarioAtual.id
+                ? "Você aceitou o convite. A partida começou."
+                : "Seu amigo aceitou o convite. A partida começou.";
+            container.appendChild(aviso);
+            adicionarBotaoAbrir();
+            return;
+        }
+
+        if (convite.status !== "pending") {
+            container.textContent = "Este convite não está mais disponível.";
+            return;
+        }
+
+        if (convite.opponent_id !== usuarioAtual.id) {
+            container.textContent = "Convite enviado. Aguardando resposta do amigo.";
+            return;
+        }
+
+        const botoes = document.createElement("div");
+        botoes.className = "conversa-desafio-botoes";
+        adicionarBotao("Aceitar desafio", true, "aceitar", botoes);
+        adicionarBotao("Recusar", false, "recusar", botoes);
+        container.appendChild(botoes);
+    }
+
+    async function responderConviteDesafio(challengeId, aceitar, container) {
+        container.querySelectorAll("button").forEach(botao => botao.disabled = true);
+        try {
+            const { data, error } = await supabaseClient.rpc("respond_friend_challenge", {
+                p_challenge_id: challengeId,
+                p_accept: aceitar
+            });
+            if (error) throw error;
+
+            container.replaceChildren();
+            if (data === "expired") {
+                container.textContent = "Este convite expirou e não pode mais ser aceito.";
+            } else if (data === "accepted" && aceitar) {
+                const { data: messageId, error: messageError } = await supabaseClient.rpc("send_chat_message", {
+                    p_contact_id: contatoId,
+                    p_body: "Aceitei seu convite para o desafio de matemática. A partida já começou!"
+                });
+                if (!messageError && window.maPushNotifications && messageId) {
+                    await window.maPushNotifications.enviarEvento("message", { message_id: messageId });
+                }
+                const aviso = document.createElement("strong");
+                aviso.className = "conversa-status-desafio";
+                aviso.textContent = "Desafio aceito. A partida começou.";
+                container.appendChild(aviso);
+                const abrir = document.createElement("button");
+                abrir.type = "button";
+                abrir.className = "conversa-desafio-botao";
+                abrir.textContent = "Abrir partida";
+                abrir.addEventListener("click", () => {
+                    window.location.href = "desafios.html?desafio=" + encodeURIComponent(challengeId);
+                });
+                container.appendChild(abrir);
+            } else if (data === "declined" && !aceitar) {
+                container.textContent = "Você recusou o convite.";
+            } else {
+                container.textContent = "Não foi possível concluir a resposta ao convite.";
+            }
+        } catch (erro) {
+            console.error("Erro ao responder convite de desafio:", erro);
+            container.textContent = erro.message || "Não foi possível responder ao convite.";
+        }
     }
 
     async function renderizarAcoesSolicitacaoProfessor(requestId, messageId, container) {
@@ -217,6 +352,10 @@
 
             if (error) throw error;
 
+            if (window.maPushNotifications) {
+                await window.maPushNotifications.enviarEvento("teacher_decision", { request_id: requestId });
+            }
+
             renderizarAcoesSolicitacaoProfessor(requestId, messageId, container);
 
             if (data === "em_analise") {
@@ -248,8 +387,10 @@
 
         const marcadorSolicitacao = /^\[\[TEACHER_REQUEST:([0-9a-f-]{36})\]\]\r?\n?/i.exec(mensagem.body || "");
         const ehSolicitacaoProfessor = Boolean(marcadorSolicitacao);
+        const marcadorDesafio = /^\[\[FRIEND_CHALLENGE:([0-9a-f-]{36})\]\]\r?\n?/i.exec(mensagem.body || "");
+        const ehConviteDesafio = Boolean(marcadorDesafio);
 
-        const texto = document.createElement(ehSolicitacaoProfessor ? "div" : "span");
+        const texto = document.createElement(ehSolicitacaoProfessor || ehConviteDesafio ? "div" : "span");
         texto.className = "conversa-texto";
         texto.textContent = ehSolicitacaoProfessor
             ? mensagem.body.slice(marcadorSolicitacao[0].length)
@@ -270,6 +411,19 @@
                 acoes.textContent = "Verificando solicitação...";
                 item.appendChild(acoes);
                 renderizarAcoesSolicitacaoProfessor(marcadorSolicitacao[1], mensagem.id, acoes);
+            }
+        } else if (ehConviteDesafio) {
+            item.classList.add("conversa-mensagem-desafio");
+            texto.textContent = mensagem.body.slice(marcadorDesafio[0].length);
+            item.append(texto, horario);
+            const acoes = document.createElement("div");
+            acoes.className = "conversa-acoes-desafio";
+            acoes.textContent = "Verificando convite...";
+            item.appendChild(acoes);
+            if (somenteLeitura) {
+                acoes.textContent = "Convites não podem ser aceitos durante o período de recuperação da amizade.";
+            } else {
+                renderizarAcoesConviteDesafio(marcadorDesafio[1], acoes);
             }
         } else if (somenteLeitura) {
             item.append(texto, horario);
@@ -419,15 +573,37 @@
             campo.setAttribute("aria-label", "Conversa em modo de leitura durante o prazo de recuperação");
         }
         nomeContato.textContent = perfil.display_name || "Usuário";
+        if (perfil.tipo_usuario === "dev") {
+            const verificado = document.createElement("i");
+            verificado.setAttribute("data-lucide", "badge-check");
+            verificado.className = perfil.id === DEV_PRINCIPAL_ID
+                ? "chat-dev-verificado chat-dev-verificado-principal"
+                : "chat-dev-verificado chat-dev-verificado-equipe";
+            verificado.setAttribute("role", "img");
+            verificado.setAttribute("aria-label", perfil.id === DEV_PRINCIPAL_ID
+                ? "Conta DEV principal verificada"
+                : "Conta DEV verificada");
+            verificado.title = perfil.id === DEV_PRINCIPAL_ID ? "DEV principal" : "DEV";
+            nomeContato.appendChild(verificado);
+        }
         nomeContato.href = "perfil-publico.html?usuario=" + encodeURIComponent(perfil.username);
         usernameContato.textContent = "@" + perfil.username;
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+            window.lucide.createIcons();
+        }
 
         if (perfil.avatar_path) {
             const fotoUrl = supabaseClient.storage.from("avatars").getPublicUrl(perfil.avatar_path).data.publicUrl;
             const foto = document.createElement("img");
             foto.src = fotoUrl;
             foto.alt = "";
+            foto.loading = "eager";
+            foto.decoding = "async";
+            foto.fetchPriority = "high";
             avatarContato.replaceChildren(foto);
+        }
+        if (window.atualizarIndicadorPresenca) {
+            window.atualizarIndicadorPresenca(avatarContato, contatoId);
         }
 
         carregandoHistorico = true;
@@ -496,7 +672,8 @@
         await carregarMensagens();
         await marcarConversaComoLida();
         await carregarUltimaLeituraContato();
-        intervaloRecibo = window.setInterval(atualizarIndicadorVisto, 60000);
+        // Atualiza o texto com frequência para acompanhar a mudança de minuto.
+        intervaloRecibo = window.setInterval(atualizarIndicadorVisto, 15000);
         carregandoHistorico = false;
         const recebeuDuranteCarregamento = mensagensPendentes.some(
             mensagem => mensagem.sender_id !== usuarioAtual.id
@@ -514,7 +691,7 @@
         if (!body || !conversaId || !usuarioAtual || botaoEnviar.disabled) return;
 
         botaoEnviar.disabled = true;
-        const { error } = await supabaseClient.rpc("send_chat_message", {
+        const { data: messageId, error } = await supabaseClient.rpc("send_chat_message", {
             p_contact_id: contatoId,
             p_body: body
         });
@@ -533,6 +710,10 @@
 
         campo.value = "";
         campo.focus();
+
+        if (window.maPushNotifications && messageId) {
+            window.maPushNotifications.enviarEvento("message", { message_id: messageId });
+        }
     });
 
     window.addEventListener("beforeunload", function () {

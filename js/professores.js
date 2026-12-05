@@ -61,6 +61,7 @@ function criarCardProfessor(professor) {
         imagem.src = professor.foto;
         imagem.alt = "Foto de " + professor.nome;
         imagem.loading = "lazy";
+        imagem.decoding = "async";
         avatar.appendChild(imagem);
     } else {
         const icone = document.createElement("i");
@@ -543,6 +544,9 @@ async function enviarSolicitacaoCadastroProfessor() {
 
         if (data) {
             console.info("Solicitação de professor registrada:", data);
+            if (window.maPushNotifications) {
+                await window.maPushNotifications.enviarEvento("teacher_request", { request_id: data });
+            }
         }
 
     } catch (erro) {

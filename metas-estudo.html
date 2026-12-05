@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="verificando-sessao">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Organize seus objetivos e acompanhe sua rotina de estudos no Matemática Avante.">
+    <title>Metas de estudo - Matemática Avante</title>
+
+    <link rel="stylesheet" href="css/style.css?v=20261127-avatar-fix1">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+    <style>
+        body.pagina-metas-estudo {
+            min-height: 100vh;
+            background: #f1f5fb;
+        }
+
+        .pagina-metas-estudo header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pagina-metas-estudo header h1 {
+            flex: 1;
+            margin: 0;
+            text-align: center;
+            font-size: clamp(18px, 4vw, 23px);
+        }
+
+        .metas-estudo-container {
+            width: min(100% - 32px, 900px);
+            margin: 28px auto 60px;
+        }
+
+        .metas-estudo-apresentacao {
+            position: relative;
+            overflow: hidden;
+            padding: clamp(18px, 3vw, 26px);
+            border: 1px solid #dbe6f5;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #ffffff 0%, #eaf2ff 100%);
+            box-shadow: 0 12px 32px rgba(30, 58, 138, .08);
+        }
+
+        .metas-estudo-etiqueta {
+            color: #3159a8;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+        }
+
+        .metas-estudo-apresentacao h2 {
+            max-width: 620px;
+            margin: 7px 0 8px;
+            color: #172f60;
+            font-size: clamp(22px, 4vw, 30px);
+            line-height: 1.15;
+        }
+
+        .metas-estudo-apresentacao > p {
+            max-width: 650px;
+            margin: 0;
+            color: #52627a;
+            font-size: 14px;
+            line-height: 1.55;
+        }
+
+        .meta-diaria {
+            margin-top: 22px;
+            padding: 22px;
+            border: 1px solid #d8e4f4;
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 8px 24px rgba(30, 58, 138, .06);
+        }
+
+        .meta-diaria-cabecalho {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .meta-diaria h3 {
+            margin: 0;
+            color: #1e3a8a;
+            font-size: 19px;
+        }
+
+        .meta-diaria-descricao {
+            margin: 6px 0 18px;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .meta-diaria-contagem {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            margin: 8px 0 12px;
+            color: #172f60;
+        }
+
+        .meta-diaria-contagem strong {
+            font-size: 34px;
+            line-height: 1;
+        }
+
+        .meta-diaria-contagem span {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .meta-diaria-trilho {
+            overflow: hidden;
+            width: 100%;
+            height: 12px;
+            border-radius: 999px;
+            background: #e8eef8;
+        }
+
+        .meta-diaria-progresso {
+            width: 0;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #2563eb, #60a5fa);
+            transition: width .25s ease;
+        }
+
+        .meta-diaria-configuracao {
+            display: flex;
+            align-items: end;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .meta-diaria-campo {
+            display: grid;
+            flex: 1;
+            gap: 7px;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .meta-diaria-campo select {
+            width: 100%;
+            min-height: 44px;
+            padding: 0 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #fff;
+            color: #172f60;
+            font: inherit;
+        }
+
+        .meta-diaria-salvar {
+            min-height: 44px;
+            padding: 0 18px;
+            border: 0;
+            border-radius: 10px;
+            background: #1d4ed8;
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .meta-diaria-salvar:disabled {
+            cursor: wait;
+            opacity: .65;
+        }
+
+        .meta-diaria-mensagem {
+            min-height: 18px;
+            margin: 12px 0 0;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .meta-diaria-mensagem.erro {
+            color: #b91c1c;
+        }
+
+        .meta-diaria-mensagem.sucesso {
+            color: #15803d;
+        }
+
+        .modo-escuro .meta-diaria {
+            border: 2px solid #e0ad24;
+            background: #1769e0;
+            box-shadow: 0 10px 26px rgba(10, 42, 105, .2);
+        }
+
+        .modo-escuro .meta-diaria h3,
+        .modo-escuro .meta-diaria-contagem {
+            color: #fff;
+        }
+
+        .modo-escuro .meta-diaria-descricao,
+        .modo-escuro .meta-diaria-contagem span,
+        .modo-escuro .meta-diaria-campo,
+        .modo-escuro .meta-diaria-mensagem {
+            color: #eef3ff;
+        }
+
+        .modo-escuro .meta-diaria-trilho {
+            background: rgba(10, 42, 105, .55);
+        }
+
+        .modo-escuro .meta-diaria-campo select {
+            border-color: #e0ad24;
+            background: #12366f;
+            color: #fff;
+        }
+
+        .modo-escuro .meta-diaria-salvar {
+            background: #e0ad24;
+            color: #172554;
+        }
+
+        .planejamento-semanal {
+            box-sizing: border-box;
+            min-width: 0;
+            margin-top: 22px;
+            padding: clamp(16px, 3vw, 22px);
+            border: 1px solid #d8e4f4;
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 8px 24px rgba(30, 58, 138, .06);
+        }
+
+        .planejamento-semanal-cabecalho {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .planejamento-semanal h3 {
+            min-width: 0;
+            margin: 0;
+            color: #1e3a8a;
+            font-size: clamp(17px, 3vw, 19px);
+            overflow-wrap: anywhere;
+        }
+
+        .planejamento-semanal-descricao {
+            margin: 8px 0 18px;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.55;
+            overflow-wrap: anywhere;
+        }
+
+        .planejamento-semanal-resumo {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            min-width: 0;
+            margin: 0 0 16px;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.45;
+            overflow-wrap: anywhere;
+        }
+
+        .planejamento-semanal-grade {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .planejamento-dia {
+            box-sizing: border-box;
+            min-width: 0;
+            padding: 13px;
+            border: 1px solid #dbe5f2;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #fbfdff, #f2f6fd);
+            box-shadow: 0 3px 10px rgba(30, 58, 138, .04);
+        }
+
+        .planejamento-dia-topo {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 7px;
+            min-width: 0;
+            margin-bottom: 11px;
+        }
+
+        .planejamento-dia-nome {
+            flex: 1 1 100%;
+            min-width: 0;
+            color: #1e3a8a;
+            font-size: 13px;
+            font-weight: 800;
+            line-height: 1.3;
+            overflow-wrap: anywhere;
+        }
+
+        .planejamento-dia-selecao {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.3;
+            cursor: pointer;
+        }
+
+        .planejamento-dia-selecao input {
+            appearance: none;
+            -webkit-appearance: none;
+            box-sizing: border-box;
+            display: inline-grid;
+            flex: 0 0 19px;
+            width: 19px;
+            height: 19px;
+            margin: 0;
+            place-content: center;
+            border: 2px solid #94a3b8;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+        }
+
+        .planejamento-dia-selecao input::before {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #fff;
+            content: "";
+            transform: scale(0);
+            transition: transform .18s ease;
+        }
+
+        .planejamento-dia-selecao input:checked {
+            border-color: #1d4ed8;
+            background: #1d4ed8;
+        }
+
+        .planejamento-dia-selecao input:checked::before {
+            transform: scale(1);
+        }
+
+        .planejamento-dia-selecao input:focus-visible {
+            outline: 3px solid rgba(37, 99, 235, .25);
+            outline-offset: 2px;
+        }
+
+        .planejamento-dia select {
+            box-sizing: border-box;
+            width: 100%;
+            min-width: 0;
+            min-height: 40px;
+            padding: 0 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #fff;
+            color: #172f60;
+            font: inherit;
+            font-size: 12px;
+        }
+
+        .planejamento-dia select:disabled {
+            opacity: .5;
+        }
+
+        .planejamento-dia-progresso-texto {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 4px 8px;
+            min-width: 0;
+            margin: 11px 0 7px;
+            color: #64748b;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        .planejamento-dia-progresso-texto span {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .planejamento-dia-trilho {
+            overflow: hidden;
+            height: 7px;
+            border-radius: 999px;
+            background: #e2e8f0;
+        }
+
+        .planejamento-dia-barra {
+            width: 0;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #2563eb, #60a5fa);
+            transition: width .25s ease;
+        }
+
+        .planejamento-semanal-acoes {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .planejamento-semanal-salvar {
+            box-sizing: border-box;
+            min-height: 44px;
+            max-width: 100%;
+            padding: 0 18px;
+            border: 0;
+            border-radius: 10px;
+            background: #1d4ed8;
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .planejamento-semanal-salvar:disabled {
+            cursor: wait;
+            opacity: .65;
+        }
+
+        .planejamento-semanal-mensagem {
+            min-height: 18px;
+            margin: 12px 0 0;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .planejamento-semanal-mensagem.erro { color: #b91c1c; }
+        .planejamento-semanal-mensagem.sucesso { color: #15803d; }
+
+        .modo-escuro .planejamento-semanal {
+            border: 2px solid #e0ad24;
+            background: #1769e0;
+            box-shadow: 0 10px 26px rgba(10,42,105,.2);
+        }
+
+        .modo-escuro .planejamento-semanal h3,
+        .modo-escuro .planejamento-semanal-descricao,
+        .modo-escuro .planejamento-semanal-resumo,
+        .modo-escuro .planejamento-semanal-mensagem { color: #fff; }
+
+        .modo-escuro .planejamento-dia {
+            border-color: rgba(224,173,36,.75);
+            background: #12366f;
+            box-shadow: none;
+        }
+
+        .modo-escuro .planejamento-dia-nome,
+        .modo-escuro .planejamento-dia-selecao,
+        .modo-escuro .planejamento-dia-progresso-texto { color: #fff; }
+
+        .modo-escuro .planejamento-dia select {
+            border-color: #e0ad24;
+            background: #1e4788;
+            color: #fff;
+        }
+
+        .modo-escuro .planejamento-dia-selecao input {
+            border-color: #dbeafe;
+            background: #12366f;
+        }
+
+        .modo-escuro .planejamento-dia-selecao input:checked {
+            border-color: #e0ad24;
+            background: #e0ad24;
+        }
+
+        .modo-escuro .planejamento-dia-selecao input::before {
+            background: #12366f;
+        }
+
+        .modo-escuro .planejamento-dia-trilho { background: rgba(255,255,255,.2); }
+        .modo-escuro .planejamento-semanal-salvar { background: #e0ad24; color: #172554; }
+
+        @media (min-width: 760px) {
+            .planejamento-semanal-grade {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 380px) {
+            .planejamento-semanal-grade {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .planejamento-dia-topo {
+                flex-wrap: nowrap;
+                align-items: center;
+            }
+
+            .planejamento-dia-nome {
+                flex: 1 1 auto;
+            }
+        }
+
+
+
+        .resumo-desempenho {
+            box-sizing: border-box;
+            min-width: 0;
+            margin-top: 22px;
+            padding: clamp(16px, 3vw, 22px);
+            border: 1px solid #d8e4f4;
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 8px 24px rgba(30, 58, 138, .06);
+        }
+
+        .resumo-desempenho-cabecalho {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .resumo-desempenho h3 {
+            margin: 0;
+            color: #1e3a8a;
+            font-size: clamp(17px, 3vw, 19px);
+        }
+
+        .resumo-desempenho-descricao {
+            margin: 0 0 16px;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .resumo-desempenho-grade {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .resumo-desempenho-card {
+            box-sizing: border-box;
+            min-width: 0;
+            padding: 13px;
+            border: 1px solid #dbe5f2;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #fbfdff, #f2f6fd);
+        }
+
+        .resumo-desempenho-rotulo {
+            display: block;
+            margin-bottom: 7px;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+        }
+
+        .resumo-desempenho-valor {
+            display: block;
+            color: #1e3a8a;
+            font-size: clamp(21px, 4vw, 27px);
+            font-weight: 800;
+            line-height: 1.1;
+            overflow-wrap: anywhere;
+        }
+
+        .resumo-desempenho-detalhe {
+            display: block;
+            margin-top: 5px;
+            color: #64748b;
+            font-size: 10px;
+            line-height: 1.35;
+        }
+
+        .resumo-desempenho-status {
+            min-height: 18px;
+            margin: 12px 0 0;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .resumo-desempenho-status.erro { color: #b91c1c; }
+
+        .modo-escuro .resumo-desempenho {
+            border: 2px solid #e0ad24;
+            background: #1769e0;
+            box-shadow: 0 10px 26px rgba(10,42,105,.2);
+        }
+
+        .modo-escuro .resumo-desempenho h3,
+        .modo-escuro .resumo-desempenho-descricao,
+        .modo-escuro .resumo-desempenho-status { color: #fff; }
+
+        .modo-escuro .resumo-desempenho-card {
+            border-color: rgba(224,173,36,.75);
+            background: #12366f;
+        }
+
+        .modo-escuro .resumo-desempenho-rotulo,
+        .modo-escuro .resumo-desempenho-detalhe { color: #dbeafe; }
+
+        .modo-escuro .resumo-desempenho-valor { color: #fff; }
+
+        @media (min-width: 620px) {
+            .resumo-desempenho-grade {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 12px;
+            }
+        }
+
+
+        .metas-personalizadas{margin-top:22px;padding:clamp(16px,3vw,22px);border:1px solid #d8e4f4;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(30,58,138,.06);box-sizing:border-box;min-width:0}
+        .metas-personalizadas-cabecalho{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+        .metas-personalizadas h3{margin:0;color:#1e3a8a;font-size:clamp(17px,3vw,19px)}
+        .metas-personalizadas-descricao{margin:0 0 18px;color:#64748b;font-size:13px;line-height:1.55}
+        .metas-personalizadas-formulario{display:grid;grid-template-columns:1.4fr 1fr .8fr;gap:11px;align-items:end;padding:14px;border:1px solid #dbe5f2;border-radius:14px;background:#f8fbff}
+        .metas-personalizadas-campo{display:grid;min-width:0;gap:7px;color:#334155;font-size:12px;font-weight:700}
+        .metas-personalizadas-campo input,.metas-personalizadas-campo select{box-sizing:border-box;width:100%;min-width:0;min-height:42px;padding:0 10px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#172f60;font:inherit;font-size:13px}
+        .metas-personalizadas-acoes-form{display:flex;grid-column:1/-1;gap:8px;flex-wrap:wrap}
+        .metas-personalizadas-botao{min-height:40px;padding:0 15px;border:0;border-radius:9px;background:#1d4ed8;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+        .metas-personalizadas-botao.secundario{border:1px solid #cbd5e1;background:#fff;color:#334155}
+        .metas-personalizadas-botao:disabled{opacity:.6;cursor:wait}
+        .metas-personalizadas-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+        .meta-personalizada-card{box-sizing:border-box;min-width:0;padding:14px;border:1px solid #dbe5f2;border-radius:14px;background:linear-gradient(145deg,#fbfdff,#f2f6fd)}
+        .meta-personalizada-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:9px}
+        .meta-personalizada-titulo{min-width:0;margin:0;color:#1e3a8a;font-size:14px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+        .meta-personalizada-selo{flex:0 0 auto;padding:4px 7px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-size:10px;font-weight:800}
+        .meta-personalizada-selo.concluida{background:#dcfce7;color:#166534}
+        .meta-personalizada-tipo{margin:0 0 10px;color:#64748b;font-size:11px}
+        .meta-personalizada-contagem{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:5px 10px;margin-bottom:8px;color:#172f60;font-size:12px}
+        .meta-personalizada-contagem strong{font-size:17px}
+        .meta-personalizada-trilho{height:8px;overflow:hidden;border-radius:999px;background:#e2e8f0}
+        .meta-personalizada-barra{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#2563eb,#60a5fa);transition:width .25s ease}
+        .meta-personalizada-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+        .meta-personalizada-acoes button{min-height:32px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155;font-size:11px;font-weight:700;cursor:pointer}
+        .meta-personalizada-acoes button.excluir{color:#b91c1c}
+        .metas-personalizadas-status,.metas-personalizadas-vazio{margin:12px 0 0;color:#64748b;font-size:12px;line-height:1.5}
+        .metas-personalizadas-status.erro{color:#b91c1c}.metas-personalizadas-status.sucesso{color:#15803d}
+        .modo-escuro .metas-personalizadas{border:2px solid #e0ad24;background:#1769e0}
+        .modo-escuro .metas-personalizadas h3,.modo-escuro .metas-personalizadas-descricao,.modo-escuro .metas-personalizadas-status,.modo-escuro .metas-personalizadas-vazio{color:#fff}
+        .modo-escuro .metas-personalizadas-formulario,.modo-escuro .meta-personalizada-card{border-color:rgba(224,173,36,.75);background:#12366f}
+        .modo-escuro .metas-personalizadas-campo,.modo-escuro .meta-personalizada-titulo,.modo-escuro .meta-personalizada-contagem{color:#fff}
+        .modo-escuro .metas-personalizadas-campo input,.modo-escuro .metas-personalizadas-campo select{border-color:#e0ad24;background:#1e4788;color:#fff}
+        .modo-escuro .metas-personalizadas-botao{background:#e0ad24;color:#172554}
+        .modo-escuro .metas-personalizadas-botao.secundario,.modo-escuro .meta-personalizada-acoes button{border-color:#e0ad24;background:#1e4788;color:#fff}
+        .modo-escuro .meta-personalizada-tipo{color:#dbeafe}.modo-escuro .meta-personalizada-selo{background:#dbeafe;color:#1e3a8a}
+        .modo-escuro .meta-personalizada-selo.concluida{background:#bbf7d0;color:#14532d}
+        .modo-escuro .meta-personalizada-trilho{background:rgba(255,255,255,.2)}
+        @media(max-width:620px){.metas-personalizadas-formulario{grid-template-columns:1fr 1fr}.metas-personalizadas-campo:first-child{grid-column:1/-1}.metas-personalizadas-lista{grid-template-columns:1fr}}
+
+        .calendario-estudos {
+            box-sizing: border-box;
+            min-width: 0;
+            margin-top: 22px;
+            padding: clamp(16px, 3vw, 22px);
+            border: 1px solid #d8e4f4;
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 8px 24px rgba(30, 58, 138, .06);
+        }
+
+        .calendario-estudos-cabecalho {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .calendario-estudos-cabecalho h3 {
+            margin: 0;
+            color: #1e3a8a;
+            font-size: clamp(17px, 3vw, 19px);
+        }
+
+        .calendario-estudos-descricao {
+            margin: 0 0 18px;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .calendario-estudos-navegacao {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .calendario-estudos-navegacao strong {
+            color: #172f60;
+            font-size: 16px;
+            text-transform: capitalize;
+            text-align: center;
+        }
+
+        .calendario-estudos-navegacao button {
+            display: grid;
+            flex: 0 0 38px;
+            width: 38px;
+            height: 38px;
+            place-items: center;
+            border: 1px solid #dbe5f2;
+            border-radius: 11px;
+            background: #f8fbff;
+            color: #1d4ed8;
+            cursor: pointer;
+        }
+
+        .calendario-estudos-navegacao button:disabled {
+            opacity: .35;
+            cursor: not-allowed;
+        }
+
+        .calendario-estudos-grade {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .calendario-estudos-dia-semana {
+            padding: 7px 0;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 800;
+            text-align: center;
+        }
+
+        .calendario-estudos-dia {
+            display: grid;
+            position: relative;
+            min-width: 0;
+            min-height: 43px;
+            place-items: center;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            background: #f5f8fd;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .calendario-estudos-dia.vazio {
+            background: transparent;
+        }
+
+        .calendario-estudos-dia.estudado {
+            border-color: #2563eb;
+            background: linear-gradient(145deg, #2563eb, #60a5fa);
+            color: #fff;
+            box-shadow: 0 3px 8px rgba(37, 99, 235, .18);
+        }
+
+        .calendario-estudos-dia.estudado::after {
+            position: absolute;
+            right: 5px;
+            bottom: 5px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #facc15;
+            content: "";
+        }
+
+        .calendario-estudos-dia.hoje {
+            outline: 2px solid #e0ad24;
+            outline-offset: 1px;
+        }
+
+        .calendario-estudos-dia.futuro {
+            color: #a3afc0;
+            background: #f8fafc;
+        }
+
+        .calendario-estudos-legenda {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 16px;
+            margin-top: 16px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .calendario-estudos-legenda-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .calendario-estudos-legenda-cor {
+            width: 11px;
+            height: 11px;
+            border-radius: 4px;
+            background: linear-gradient(145deg, #2563eb, #60a5fa);
+        }
+
+        .calendario-estudos-legenda-hoje {
+            width: 11px;
+            height: 11px;
+            border: 2px solid #e0ad24;
+            border-radius: 4px;
+        }
+
+        .calendario-estudos-resumo {
+            margin: 16px 0 0;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #eff6ff;
+            color: #1e3a8a;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.45;
+        }
+
+        .calendario-estudos-status {
+            min-height: 18px;
+            margin: 10px 0 0;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .calendario-estudos-status.erro { color: #b91c1c; }
+
+        .modo-escuro .calendario-estudos {
+            border: 2px solid #e0ad24;
+            background: #1769e0;
+            box-shadow: 0 10px 26px rgba(10,42,105,.2);
+        }
+
+        .modo-escuro .calendario-estudos-cabecalho h3,
+        .modo-escuro .calendario-estudos-descricao,
+        .modo-escuro .calendario-estudos-legenda,
+        .modo-escuro .calendario-estudos-status {
+            color: #fff;
+        }
+
+        .modo-escuro .calendario-estudos-navegacao strong { color: #fff; }
+
+        .modo-escuro .calendario-estudos-navegacao button {
+            border-color: #e0ad24;
+            background: #12366f;
+            color: #ffdf78;
+        }
+
+        .modo-escuro .calendario-estudos-dia-semana { color: #dbeafe; }
+
+        .modo-escuro .calendario-estudos-dia {
+            background: #12366f;
+            color: #fff;
+        }
+
+        .modo-escuro .calendario-estudos-dia.estudado {
+            border-color: #ffdf78;
+            background: linear-gradient(145deg, #0d47a1, #2563eb);
+            color: #fff;
+        }
+
+        .modo-escuro .calendario-estudos-dia.futuro {
+            background: rgba(18,54,111,.45);
+            color: #b8c9e8;
+        }
+
+        .modo-escuro .calendario-estudos-resumo {
+            background: #12366f;
+            color: #fff;
+            border: 1px solid rgba(224,173,36,.65);
+        }
+
+        @media (max-width: 380px) {
+            .calendario-estudos-grade { gap: 4px; }
+            .calendario-estudos-dia { min-height: 38px; border-radius: 9px; }
+            .calendario-estudos-dia-semana { font-size: 10px; }
+        }
+
+        .metas-estudo-estado {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-top: 22px;
+            padding: 20px;
+            border: 1px solid #d8e4f4;
+            border-radius: 16px;
+            background: #fff;
+        }
+
+        .metas-estudo-estado-icone {
+            display: grid;
+            flex: 0 0 40px;
+            width: 40px;
+            height: 40px;
+            place-items: center;
+            border-radius: 12px;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .metas-estudo-estado h3 {
+            margin: 1px 0 6px;
+            color: #1e3a8a;
+            font-size: 16px;
+        }
+
+        .metas-estudo-estado p {
+            margin: 0;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* Paleta do modo escuro alinhada à página Rankings. */
+        body.pagina-metas-estudo.modo-escuro {
+            background: #12366f;
+        }
+
+        .modo-escuro .metas-estudo-apresentacao {
+            border: 2px solid #e0ad24;
+            background: #4169e1;
+            box-shadow: 0 10px 26px rgba(10, 42, 105, .2);
+        }
+
+        .modo-escuro .metas-estudo-etiqueta {
+            color: #ffdf78;
+        }
+
+        .modo-escuro .metas-estudo-apresentacao h2 {
+            color: #fff;
+        }
+
+        .modo-escuro .metas-estudo-apresentacao > p {
+            color: #eef3ff;
+        }
+
+        .modo-escuro .metas-estudo-estado {
+            border: 2px solid #e0ad24;
+            background: #1769e0;
+            box-shadow: 0 10px 26px rgba(10, 42, 105, .2);
+        }
+
+        .modo-escuro .metas-estudo-estado-icone {
+            background: #e0ad24;
+            color: #172554;
+        }
+
+        .modo-escuro .metas-estudo-estado h3,
+        .modo-escuro .metas-estudo-estado p {
+            color: #fff;
+        }
+
+        @media (max-width: 520px) {
+            .metas-estudo-container {
+                width: min(100% - 24px, 900px);
+                margin-top: 18px;
+            }
+
+            .metas-estudo-apresentacao {
+                padding: 18px;
+                border-radius: 17px;
+            }
+
+            .metas-estudo-estado {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body class="pagina-metas-estudo">
+
+    <header>
+        <button id="voltarPagina" type="button" class="icon-button" aria-label="Voltar">
+            <i data-lucide="arrow-left"></i>
+        </button>
+
+        <h1>Metas de estudo</h1>
+
+        <button id="botaoMenu" type="button" class="icon-button" aria-label="Abrir menu">
+            <i data-lucide="menu"></i>
+        </button>
+    </header>
+
+    <main class="metas-estudo-container">
+        <section class="metas-estudo-apresentacao">
+            <span class="metas-estudo-etiqueta">SUA ROTINA, SEU PROGRESSO</span>
+
+            <h2>Transforme seus objetivos em conquistas.</h2>
+
+            <p>
+                Este será seu espaço para organizar metas de estudo,
+                acompanhar sua dedicação e visualizar sua evolução no
+                Matemática Avante.
+            </p>
+        </section>
+
+        <section class="meta-diaria" aria-labelledby="tituloMetaDiaria">
+            <div class="meta-diaria-cabecalho">
+                <h3 id="tituloMetaDiaria">Sua meta diária</h3>
+                <i data-lucide="target" aria-hidden="true"></i>
+            </div>
+
+            <p class="meta-diaria-descricao">
+                Defina quantas questões deseja responder por dia. Seu progresso é atualizado
+                automaticamente conforme suas respostas são registradas.
+            </p>
+
+            <div class="meta-diaria-contagem" aria-live="polite">
+                <strong id="metaDiariaRealizado">--</strong>
+                <span id="metaDiariaTotal">de -- questões hoje</span>
+            </div>
+
+            <div
+                class="meta-diaria-trilho"
+                role="progressbar"
+                aria-label="Progresso da meta diária"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+                id="metaDiariaTrilho"
+            >
+                <div class="meta-diaria-progresso" id="metaDiariaProgresso"></div>
+            </div>
+
+            <div class="meta-diaria-configuracao">
+                <label class="meta-diaria-campo" for="metaDiariaEscolha">
+                    Minha meta por dia
+                    <select id="metaDiariaEscolha">
+                        <option value="5">5 questões</option>
+                        <option value="10">10 questões</option>
+                        <option value="15">15 questões</option>
+                        <option value="20">20 questões</option>
+                    </select>
+                </label>
+
+                <button class="meta-diaria-salvar" id="salvarMetaDiaria" type="button">
+                    Salvar meta
+                </button>
+            </div>
+
+            <p class="meta-diaria-mensagem" id="mensagemMetaDiaria" role="status">
+                Carregando sua meta...
+            </p>
+        </section>
+
+        <section class="planejamento-semanal" aria-labelledby="tituloPlanejamentoSemanal">
+            <div class="planejamento-semanal-cabecalho">
+                <h3 id="tituloPlanejamentoSemanal">Planejamento semanal</h3>
+                <i data-lucide="calendar-days" aria-hidden="true"></i>
+            </div>
+            <p class="planejamento-semanal-descricao">
+                Escolha os dias em que pretende estudar e defina quantas questões deseja responder.
+                O progresso de cada dia é atualizado automaticamente.
+            </p>
+            <div class="planejamento-semanal-resumo" id="resumoPlanejamentoSemanal" aria-live="polite">
+                Carregando seu planejamento...
+            </div>
+            <div class="planejamento-semanal-grade" id="gradePlanejamentoSemanal"></div>
+            <div class="planejamento-semanal-acoes">
+                <button class="planejamento-semanal-salvar" id="salvarPlanejamentoSemanal" type="button">
+                    Salvar planejamento
+                </button>
+            </div>
+            <p class="planejamento-semanal-mensagem" id="mensagemPlanejamentoSemanal" role="status">
+                Carregando planejamento...
+            </p>
+        </section>
+
+
+
+        <section class="metas-personalizadas" aria-labelledby="tituloMetasPersonalizadas">
+            <div class="metas-personalizadas-cabecalho"><h3 id="tituloMetasPersonalizadas">Metas personalizadas</h3><i data-lucide="flag" aria-hidden="true"></i></div>
+            <p class="metas-personalizadas-descricao">Crie objetivos próprios e acompanhe automaticamente o que conquistar a partir de agora. Cada meta começa a contar no momento em que é criada.</p>
+            <form class="metas-personalizadas-formulario" id="formMetaPersonalizada">
+                <label class="metas-personalizadas-campo" for="metaPersonalizadaTitulo">Nome da meta
+                    <input id="metaPersonalizadaTitulo" type="text" maxlength="60" minlength="2" placeholder="Ex.: Completar meu próximo desafio" required>
+                </label>
+                <label class="metas-personalizadas-campo" for="metaPersonalizadaTipo">Quero acompanhar
+                    <select id="metaPersonalizadaTipo"><option value="questions">Respostas registradas</option><option value="study_days">Dias de estudo</option><option value="xp">XP conquistado</option></select>
+                </label>
+                <label class="metas-personalizadas-campo" for="metaPersonalizadaAlvo">Objetivo
+                    <input id="metaPersonalizadaAlvo" type="number" min="1" max="100000" step="1" placeholder="Ex.: 100" required>
+                </label>
+                <div class="metas-personalizadas-acoes-form"><button class="metas-personalizadas-botao" id="salvarMetaPersonalizada" type="submit">Criar meta</button><button class="metas-personalizadas-botao secundario" id="cancelarEdicaoMeta" type="button" hidden>Cancelar edição</button></div>
+            </form>
+            <div class="metas-personalizadas-lista" id="listaMetasPersonalizadas" aria-live="polite"></div>
+            <p class="metas-personalizadas-status" id="statusMetasPersonalizadas" role="status">Carregando suas metas...</p>
+        </section>
+
+        <section class="resumo-desempenho" aria-labelledby="tituloResumoDesempenho">
+            <div class="resumo-desempenho-cabecalho">
+                <h3 id="tituloResumoDesempenho">Meu desempenho e dedicação</h3>
+                <i data-lucide="chart-no-axes-combined" aria-hidden="true"></i>
+            </div>
+            <p class="resumo-desempenho-descricao">
+                Veja seus resultados e acompanhe a constância da sua rotina de estudos.
+            </p>
+            <div class="resumo-desempenho-grade" aria-live="polite">
+                <div class="resumo-desempenho-card">
+                    <span class="resumo-desempenho-rotulo">Questões respondidas</span>
+                    <strong class="resumo-desempenho-valor" id="resumoQuestoes">--</strong>
+                    <span class="resumo-desempenho-detalhe">Respostas registradas</span>
+                </div>
+                <div class="resumo-desempenho-card">
+                    <span class="resumo-desempenho-rotulo">Acertos</span>
+                    <strong class="resumo-desempenho-valor" id="resumoAcertos">--</strong>
+                    <span class="resumo-desempenho-detalhe">Respostas corretas</span>
+                </div>
+                <div class="resumo-desempenho-card">
+                    <span class="resumo-desempenho-rotulo">Erros</span>
+                    <strong class="resumo-desempenho-valor" id="resumoErros">--</strong>
+                    <span class="resumo-desempenho-detalhe">Respostas incorretas</span>
+                </div>
+                <div class="resumo-desempenho-card">
+                    <span class="resumo-desempenho-rotulo">Taxa de acerto</span>
+                    <strong class="resumo-desempenho-valor" id="resumoTaxaAcerto">--</strong>
+                    <span class="resumo-desempenho-detalhe">Sobre todas as respostas</span>
+                </div>
+                <div class="resumo-desempenho-card">
+                    <span class="resumo-desempenho-rotulo">Dias estudados</span>
+                    <strong class="resumo-desempenho-valor" id="resumoDiasEstudados">--</strong>
+                    <span class="resumo-desempenho-detalhe">Dias confirmados no histórico</span>
+                </div>
+                <div class="resumo-desempenho-card">
+                    <span class="resumo-desempenho-rotulo">Metas diárias concluídas</span>
+                    <strong class="resumo-desempenho-valor" id="resumoMetasConcluidas">--</strong>
+                    <span class="resumo-desempenho-detalhe">Dias em que atingiu a meta configurada</span>
+                </div>
+                <div class="resumo-desempenho-card">
+                    <span class="resumo-desempenho-rotulo">Maior sequência</span>
+                    <strong class="resumo-desempenho-valor" id="resumoMaiorSequencia">--</strong>
+                    <span class="resumo-desempenho-detalhe">Dias consecutivos estudando</span>
+                </div>
+            </div>
+            <p class="resumo-desempenho-status" id="resumoDesempenhoStatus" role="status">
+                Carregando seu desempenho...
+            </p>
+        </section>
+
+        <section class="calendario-estudos" aria-labelledby="tituloCalendarioEstudos">
+            <div class="calendario-estudos-cabecalho">
+                <h3 id="tituloCalendarioEstudos">Calendário de estudos</h3>
+                <i data-lucide="calendar-check" aria-hidden="true"></i>
+            </div>
+            <p class="calendario-estudos-descricao">
+                Acompanhe os dias em que você realizou atividades e manteve sua rotina de estudos.
+            </p>
+
+            <div class="calendario-estudos-navegacao">
+                <button type="button" id="calendarioMesAnterior" aria-label="Mês anterior">
+                    <i data-lucide="chevron-left"></i>
+                </button>
+                <strong id="calendarioMesAtual" aria-live="polite">Carregando...</strong>
+                <button type="button" id="calendarioProximoMes" aria-label="Próximo mês">
+                    <i data-lucide="chevron-right"></i>
+                </button>
+            </div>
+
+            <div class="calendario-estudos-grade" id="calendarioEstudosGrade"
+                 role="grid" aria-label="Calendário mensal de dias estudados"></div>
+
+            <div class="calendario-estudos-legenda">
+                <span class="calendario-estudos-legenda-item">
+                    <span class="calendario-estudos-legenda-cor" aria-hidden="true"></span>
+                    Dia estudado
+                </span>
+                <span class="calendario-estudos-legenda-item">
+                    <span class="calendario-estudos-legenda-hoje" aria-hidden="true"></span>
+                    Hoje
+                </span>
+            </div>
+
+            <p class="calendario-estudos-resumo" id="calendarioEstudosResumo" aria-live="polite">
+                Carregando seus dias de estudo...
+            </p>
+            <p class="calendario-estudos-status" id="calendarioEstudosStatus" role="status"></p>
+        </section>
+    </main>
+
+    <div id="fundoMenu"></div>
+
+    <div id="menuLateral">
+        <h2>Menu</h2>
+    </div>
+
+    <script src="js/script.js?v=20261128-metas-estudo1"></script>
+    <script>
+        (function() {
+            const campoMeta = document.getElementById("metaDiariaEscolha");
+            const botaoSalvar = document.getElementById("salvarMetaDiaria");
+            const realizadoEl = document.getElementById("metaDiariaRealizado");
+            const totalEl = document.getElementById("metaDiariaTotal");
+            const barraEl = document.getElementById("metaDiariaProgresso");
+            const trilhoEl = document.getElementById("metaDiariaTrilho");
+            const mensagemEl = document.getElementById("mensagemMetaDiaria");
+
+            function mostrarMensagem(texto, tipo) {
+                mensagemEl.textContent = texto;
+                mensagemEl.classList.remove("erro", "sucesso");
+                if (tipo) mensagemEl.classList.add(tipo);
+            }
+
+            function obterIntervaloDoDia() {
+                const agora = new Date();
+                const inicio = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+                const fim = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1);
+                return {
+                    inicio: inicio.toISOString(),
+                    fim: fim.toISOString()
+                };
+            }
+
+            function atualizarProgresso(quantidade, meta) {
+                const percentual = meta > 0
+                    ? Math.min(100, Math.round((quantidade / meta) * 100))
+                    : 0;
+
+                realizadoEl.textContent = String(quantidade);
+                totalEl.textContent = "de " + meta + " questões hoje";
+                barraEl.style.width = percentual + "%";
+                trilhoEl.setAttribute("aria-valuenow", String(percentual));
+                trilhoEl.setAttribute("aria-valuetext", percentual + "% da meta diária");
+
+                if (quantidade >= meta) {
+                    mostrarMensagem("Meta diária concluída. Bom trabalho!", "sucesso");
+                } else {
+                    mostrarMensagem("Faltam " + (meta - quantidade) + " questões para concluir sua meta.");
+                }
+            }
+
+            async function carregarMetaDiaria() {
+                if (typeof supabaseClient === "undefined" || !supabaseClient) {
+                    throw new Error("A conexão com o banco não está disponível.");
+                }
+
+                const { data: { user }, error: erroUsuario } = await supabaseClient.auth.getUser();
+                if (erroUsuario || !user) {
+                    throw new Error("Sua sessão não foi encontrada. Entre novamente.");
+                }
+
+                const { data: metaSalva, error: erroMeta } = await supabaseClient
+                    .from("user_daily_goals")
+                    .select("daily_target")
+                    .eq("user_id", user.id)
+                    .maybeSingle();
+
+                if (erroMeta) throw erroMeta;
+
+                let meta = metaSalva ? Number(metaSalva.daily_target) : 10;
+
+                if (!metaSalva) {
+                    const { error: erroCriacao } = await supabaseClient
+                        .from("user_daily_goals")
+                        .insert({ user_id: user.id, daily_target: meta });
+
+                    if (erroCriacao) throw erroCriacao;
+                }
+
+                campoMeta.value = String(meta);
+
+                const intervalo = obterIntervaloDoDia();
+                const { data: tentativas, error: erroTentativas } = await supabaseClient
+                    .from("user_question_attempts")
+                    .select("activity_type, question_id")
+                    .eq("user_id", user.id)
+                    .gte("created_at", intervalo.inicio)
+                    .lt("created_at", intervalo.fim);
+
+                if (erroTentativas) throw erroTentativas;
+
+                // Uma questão conta uma única vez no dia, mesmo que seja respondida novamente.
+                const questoesUnicas = new Set(
+                    (tentativas || []).map(function(tentativa) {
+                        return tentativa.activity_type + "::" + tentativa.question_id;
+                    })
+                );
+
+                atualizarProgresso(questoesUnicas.size, meta);
+                await carregarPlanejamentoSemanal(user.id);
+            }
+
+            const diasPlanejamento = [
+                { chave:"1", nome:"Segunda-feira" }, { chave:"2", nome:"Terça-feira" },
+                { chave:"3", nome:"Quarta-feira" }, { chave:"4", nome:"Quinta-feira" },
+                { chave:"5", nome:"Sexta-feira" }, { chave:"6", nome:"Sábado" },
+                { chave:"0", nome:"Domingo" }
+            ];
+            const gradeSemanal = document.getElementById("gradePlanejamentoSemanal");
+            const resumoSemanal = document.getElementById("resumoPlanejamentoSemanal");
+            const mensagemSemanal = document.getElementById("mensagemPlanejamentoSemanal");
+            const botaoSalvarSemanal = document.getElementById("salvarPlanejamentoSemanal");
+
+            function mostrarMensagemSemanal(texto, tipo) {
+                mensagemSemanal.textContent = texto;
+                mensagemSemanal.classList.remove("erro", "sucesso");
+                if (tipo) mensagemSemanal.classList.add(tipo);
+            }
+
+            function obterIntervaloDaSemana() {
+                const agora = new Date();
+                const inicio = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+                inicio.setDate(inicio.getDate() - ((inicio.getDay() + 6) % 7));
+                const fim = new Date(inicio);
+                fim.setDate(fim.getDate() + 7);
+                return { inicio, fim };
+            }
+
+            function dataLocal(data) {
+                return data.getFullYear() + "-" + String(data.getMonth()+1).padStart(2,"0") +
+                    "-" + String(data.getDate()).padStart(2,"0");
+            }
+
+            function montarGradeSemanal(plano, contagens) {
+                gradeSemanal.innerHTML = diasPlanejamento.map(function(dia) {
+                    const meta = Number(plano[dia.chave] || 0);
+                    const ativo = meta > 0;
+                    const realizado = Number(contagens[dia.chave] || 0);
+                    const percentual = ativo ? Math.min(100, Math.round(realizado / meta * 100)) : 0;
+                    return '<article class="planejamento-dia" data-dia="' + dia.chave + '">' +
+                        '<div class="planejamento-dia-topo"><span class="planejamento-dia-nome">' + dia.nome + '</span>' +
+                        '<label class="planejamento-dia-selecao"><input type="checkbox" class="planejamento-dia-ativo" ' +
+                        (ativo ? "checked" : "") + ' aria-label="Estudar ' + dia.nome + '">Estudar</label></div>' +
+                        '<select class="planejamento-dia-meta" aria-label="Meta de questões para ' + dia.nome + '"' +
+                        (ativo ? "" : " disabled") + '>' +
+                        '<option value="5" ' + (meta===5?"selected":"") + '>5 questões</option>' +
+                        '<option value="10" ' + (meta===10?"selected":"") + '>10 questões</option>' +
+                        '<option value="15" ' + (meta===15?"selected":"") + '>15 questões</option>' +
+                        '<option value="20" ' + (meta===20?"selected":"") + '>20 questões</option></select>' +
+                        '<div class="planejamento-dia-progresso-texto"><span>' +
+                        (ativo ? realizado + " de " + meta + " questões" : "Dia livre") +
+                        '</span><span>' + (ativo ? percentual + "%" : "") + '</span></div>' +
+                        '<div class="planejamento-dia-trilho" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
+                        percentual + '"><div class="planejamento-dia-barra" style="width:' + percentual + '%"></div></div></article>';
+                }).join("");
+
+                gradeSemanal.querySelectorAll(".planejamento-dia").forEach(function(card) {
+                    const checkbox = card.querySelector(".planejamento-dia-ativo");
+                    const select = card.querySelector(".planejamento-dia-meta");
+                    checkbox.addEventListener("change", function() { select.disabled = !checkbox.checked; });
+                });
+            }
+
+            async function carregarPlanejamentoSemanal(usuarioId) {
+                const { data: registro, error: erroRegistro } = await supabaseClient
+                    .from("user_daily_goals").select("weekly_plan").eq("user_id", usuarioId).maybeSingle();
+                if (erroRegistro) throw erroRegistro;
+
+                const plano = registro && registro.weekly_plan ? registro.weekly_plan :
+                    { "0":0, "1":0, "2":0, "3":0, "4":0, "5":0, "6":0 };
+                const intervalo = obterIntervaloDaSemana();
+                const { data: tentativas, error: erroTentativas } = await supabaseClient
+                    .from("user_question_attempts").select("activity_type, question_id, created_at")
+                    .eq("user_id", usuarioId).gte("created_at", intervalo.inicio.toISOString())
+                    .lt("created_at", intervalo.fim.toISOString());
+                if (erroTentativas) throw erroTentativas;
+
+                const conjuntos = {};
+                diasPlanejamento.forEach(function(dia) { conjuntos[dia.chave] = new Set(); });
+                (tentativas || []).forEach(function(tentativa) {
+                    const data = new Date(tentativa.created_at);
+                    conjuntos[String(data.getDay())].add(dataLocal(data) + "::" +
+                        tentativa.activity_type + "::" + tentativa.question_id);
+                });
+                const contagens = {};
+                diasPlanejamento.forEach(function(dia) { contagens[dia.chave] = conjuntos[dia.chave].size; });
+                montarGradeSemanal(plano, contagens);
+
+                const ativos = diasPlanejamento.filter(function(dia) { return Number(plano[dia.chave] || 0) > 0; });
+                const totalMeta = ativos.reduce(function(soma,dia) { return soma + Number(plano[dia.chave]); },0);
+                const totalFeito = ativos.reduce(function(soma,dia) { return soma + contagens[dia.chave]; },0);
+                const concluidos = ativos.filter(function(dia) {
+                    return contagens[dia.chave] >= Number(plano[dia.chave]);
+                }).length;
+                resumoSemanal.textContent = ativos.length
+                    ? concluidos + " de " + ativos.length + " dias concluídos · " + totalFeito + " de " + totalMeta + " questões"
+                    : "Nenhum dia de estudo foi definido ainda.";
+                mostrarMensagemSemanal(ativos.length
+                    ? "Seu planejamento está atualizado."
+                    : "Marque os dias em que pretende estudar e escolha uma meta para cada um.");
+            }
+
+            botaoSalvarSemanal.addEventListener("click", async function() {
+                botaoSalvarSemanal.disabled = true;
+                mostrarMensagemSemanal("Salvando seu planejamento...");
+                try {
+                    const { data: { user }, error: erroUsuario } = await supabaseClient.auth.getUser();
+                    if (erroUsuario || !user) throw new Error("Sua sessão não foi encontrada. Entre novamente.");
+                    const plano = {};
+                    diasPlanejamento.forEach(function(dia) {
+                        const card = gradeSemanal.querySelector('.planejamento-dia[data-dia="' + dia.chave + '"]');
+                        const ativo = card.querySelector(".planejamento-dia-ativo").checked;
+                        const meta = Number(card.querySelector(".planejamento-dia-meta").value);
+                        plano[dia.chave] = ativo && [5,10,15,20].includes(meta) ? meta : 0;
+                    });
+                    const { error } = await supabaseClient.from("user_daily_goals")
+                        .update({ weekly_plan:plano, updated_at:new Date().toISOString() })
+                        .eq("user_id", user.id);
+                    if (error) throw error;
+                    await carregarPlanejamentoSemanal(user.id);
+                    mostrarMensagemSemanal("Planejamento semanal salvo com sucesso!", "sucesso");
+                } catch (erro) {
+                    console.error("Erro ao salvar planejamento semanal:", erro);
+                    mostrarMensagemSemanal(erro.message || "Não foi possível salvar seu planejamento.", "erro");
+                } finally {
+                    botaoSalvarSemanal.disabled = false;
+                }
+            });
+
+            botaoSalvar.addEventListener("click", async function() {
+                const meta = Number(campoMeta.value);
+                if (![5, 10, 15, 20].includes(meta)) {
+                    mostrarMensagem("Escolha uma das metas disponíveis.", "erro");
+                    return;
+                }
+
+                botaoSalvar.disabled = true;
+                mostrarMensagem("Salvando sua meta...");
+
+                try {
+                    const { data: { user }, error: erroUsuario } = await supabaseClient.auth.getUser();
+                    if (erroUsuario || !user) {
+                        throw new Error("Sua sessão não foi encontrada. Entre novamente.");
+                    }
+
+                    const { error } = await supabaseClient
+                        .from("user_daily_goals")
+                        .upsert({
+                            user_id: user.id,
+                            daily_target: meta,
+                            updated_at: new Date().toISOString()
+                        }, { onConflict: "user_id" });
+
+                    if (error) throw error;
+                    await carregarMetaDiaria();
+                    mostrarMensagem("Meta diária salva com sucesso!", "sucesso");
+                } catch (erro) {
+                    console.error("Erro ao salvar meta diária:", erro);
+                    mostrarMensagem(erro.message || "Não foi possível salvar sua meta.", "erro");
+                } finally {
+                    botaoSalvar.disabled = false;
+                }
+            });
+
+            carregarMetaDiaria().catch(function(erro) {
+                console.error("Erro ao carregar meta diária:", erro);
+                mostrarMensagem(erro.message || "Não foi possível carregar sua meta.", "erro");
+            });
+        })();
+    </script>
+
+
+
+
+    <script>
+    (function(){
+        const form=document.getElementById("formMetaPersonalizada"), title=document.getElementById("metaPersonalizadaTitulo"),
+            type=document.getElementById("metaPersonalizadaTipo"), target=document.getElementById("metaPersonalizadaAlvo"),
+            save=document.getElementById("salvarMetaPersonalizada"), cancel=document.getElementById("cancelarEdicaoMeta"),
+            list=document.getElementById("listaMetasPersonalizadas"), status=document.getElementById("statusMetasPersonalizadas");
+        if(!form||typeof supabaseClient==="undefined"||!supabaseClient)return;
+        const types={questions:{name:"Respostas registradas",unit:"respostas"},study_days:{name:"Dias de estudo",unit:"dias"},xp:{name:"XP conquistado",unit:"XP"}};
+        let userId=null, goals=[], values={questions:0,study_days:0,xp:0}, editing=null;
+        function msg(t,c){status.textContent=t||"";status.classList.remove("erro","sucesso");if(c)status.classList.add(c)}
+        function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+        function fmt(v){return Number(v||0).toLocaleString("pt-BR")}
+        async function currentValue(kind){
+            if(kind==="questions"){const r=await supabaseClient.from("user_question_attempts").select("id",{count:"exact",head:true}).eq("user_id",userId);if(r.error)throw r.error;return Number(r.count||0)}
+            if(kind==="study_days"){const r=await supabaseClient.from("user_study_days").select("id",{count:"exact",head:true}).eq("user_id",userId).eq("is_verified",true);if(r.error)throw r.error;return Number(r.count||0)}
+            const r=await supabaseClient.from("user_progress").select("total_xp").eq("user_id",userId).maybeSingle();if(r.error)throw r.error;return Number(r.data&&r.data.total_xp||0)
+        }
+        async function refreshValues(){const r=await Promise.all([currentValue("questions"),currentValue("study_days"),currentValue("xp")]);values={questions:r[0],study_days:r[1],xp:r[2]}}
+        function cardFor(g){
+            const kind=types[g.goal_type], done=Math.max(0,Number(values[g.goal_type]||0)-Number(g.baseline_value||0)), targetValue=Number(g.target_value),
+                pct=targetValue?Math.min(100,Math.round(done/targetValue*100)):0, complete=done>=targetValue, card=el("article","meta-personalizada-card"), top=el("div","meta-personalizada-topo");
+            top.append(el("h4","meta-personalizada-titulo",g.title),el("span","meta-personalizada-selo"+(complete?" concluida":""),complete?"Concluída":"Em andamento"));
+            card.append(top,el("p","meta-personalizada-tipo",kind.name));
+            const count=el("div","meta-personalizada-contagem");count.append(el("strong","",fmt(Math.min(done,targetValue))+" / "+fmt(targetValue)+" "+kind.unit),el("span","",pct+"%"));card.append(count);
+            const track=el("div","meta-personalizada-trilho");track.setAttribute("role","progressbar");track.setAttribute("aria-label","Progresso: "+g.title);track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax","100");track.setAttribute("aria-valuenow",String(pct));
+            const bar=el("div","meta-personalizada-barra");bar.style.width=pct+"%";track.append(bar);card.append(track);
+            const actions=el("div","meta-personalizada-acoes");[["edit","Editar",""],["delete","Excluir","excluir"]].forEach(a=>{const b=el("button",a[2],a[1]);b.type="button";b.dataset.action=a[0];b.dataset.id=g.id;actions.append(b)});card.append(actions);return card
+        }
+        function render(){list.replaceChildren();if(!goals.length){list.append(el("p","metas-personalizadas-vazio","Você ainda não criou metas personalizadas. Defina seu primeiro objetivo acima."));return}goals.forEach(g=>list.append(cardFor(g)))}
+        async function load(){
+            try{msg("Carregando suas metas...");const auth=await supabaseClient.auth.getUser();if(auth.error||!auth.data.user)throw new Error("Sua sessão não foi encontrada. Entre novamente.");userId=auth.data.user.id;
+                const r=await supabaseClient.from("user_custom_goals").select("id,title,goal_type,target_value,baseline_value,created_at").eq("user_id",userId).order("created_at",{ascending:false});if(r.error)throw r.error;goals=r.data||[];await refreshValues();render();
+                msg(goals.length?"O progresso é atualizado com os dados registrados na sua conta.":"Suas metas ficam salvas na sua conta e podem ser editadas quando quiser.")
+            }catch(e){console.error("Erro ao carregar metas personalizadas:",e);msg(e.message||"Não foi possível carregar suas metas.","erro")}
+        }
+        function resetForm(){editing=null;form.reset();type.disabled=false;save.textContent="Criar meta";cancel.hidden=true}
+        form.addEventListener("submit",async e=>{
+            e.preventDefault();const name=title.value.trim(),kind=type.value,goal=Number(target.value);
+            if(name.length<2||name.length>60||!Number.isInteger(goal)||goal<1||goal>100000||!types[kind]){msg("Confira o nome e informe um objetivo entre 1 e 100.000.","erro");return}
+            save.disabled=true;
+            try{if(editing){const r=await supabaseClient.from("user_custom_goals").update({title:name,target_value:goal}).eq("id",editing).eq("user_id",userId);if(r.error)throw r.error;resetForm();await load();msg("Meta atualizada. O ponto de partida original foi preservado.","sucesso")}
+                else{const baseline=await currentValue(kind),r=await supabaseClient.from("user_custom_goals").insert({user_id:userId,title:name,goal_type:kind,target_value:goal,baseline_value:baseline});if(r.error)throw r.error;resetForm();await load();msg("Meta criada. O progresso começa a contar a partir de agora.","sucesso")}
+            }catch(err){console.error("Erro ao salvar meta:",err);msg(err.message||"Não foi possível salvar a meta.","erro")}finally{save.disabled=false}
+        });
+        cancel.addEventListener("click",()=>{resetForm();msg("Edição cancelada.")});
+        list.addEventListener("click",async e=>{
+            const b=e.target.closest("button[data-action]");if(!b)return;const g=goals.find(x=>x.id===b.dataset.id);if(!g)return;
+            if(b.dataset.action==="edit"){editing=g.id;title.value=g.title;type.value=g.goal_type;type.disabled=true;target.value=String(g.target_value);save.textContent="Salvar alterações";cancel.hidden=false;title.focus();form.scrollIntoView({behavior:"smooth",block:"center"});msg("Altere o nome ou o objetivo. O tipo e o ponto de partida serão mantidos.");return}
+            if(b.dataset.action==="delete"){if(!window.confirm('Excluir a meta "'+g.title+'"? Essa ação não pode ser desfeita.'))return;b.disabled=true;
+                try{const r=await supabaseClient.from("user_custom_goals").delete().eq("id",g.id).eq("user_id",userId);if(r.error)throw r.error;if(editing===g.id)resetForm();await load();msg("Meta excluída.","sucesso")}
+                catch(err){console.error("Erro ao excluir meta:",err);msg(err.message||"Não foi possível excluir a meta.","erro")}
+            }
+        });
+        load();
+    })();
+    </script>
+
+    <script>
+        (function() {
+            const status = document.getElementById("resumoDesempenhoStatus");
+            const elementos = {
+                questoes: document.getElementById("resumoQuestoes"),
+                acertos: document.getElementById("resumoAcertos"),
+                erros: document.getElementById("resumoErros"),
+                taxa: document.getElementById("resumoTaxaAcerto"),
+                dias: document.getElementById("resumoDiasEstudados"),
+                metas: document.getElementById("resumoMetasConcluidas"),
+                sequencia: document.getElementById("resumoMaiorSequencia")
+            };
+
+            if (!status || typeof supabaseClient === "undefined" || !supabaseClient) return;
+
+            function mostrarErro(mensagem) {
+                status.textContent = mensagem;
+                status.classList.add("erro");
+            }
+
+            function dataLocal(data) {
+                return data.getFullYear() + "-" +
+                    String(data.getMonth() + 1).padStart(2, "0") + "-" +
+                    String(data.getDate()).padStart(2, "0");
+            }
+
+            function converterDataLocal(chave) {
+                const partes = chave.split("-").map(Number);
+                return new Date(partes[0], partes[1] - 1, partes[2]);
+            }
+
+            function calcularMaiorSequencia(dias) {
+                if (!dias.length) return 0;
+                const ordenados = Array.from(new Set(dias)).sort();
+                let maior = 1;
+                let atual = 1;
+
+                for (let i = 1; i < ordenados.length; i++) {
+                    const anterior = converterDataLocal(ordenados[i - 1]);
+                    const proximo = converterDataLocal(ordenados[i]);
+                    const diferenca = Math.round((Date.UTC(
+                        proximo.getFullYear(), proximo.getMonth(), proximo.getDate()
+                    ) - Date.UTC(
+                        anterior.getFullYear(), anterior.getMonth(), anterior.getDate()
+                    )) / 86400000);
+
+                    if (diferenca === 1) {
+                        atual++;
+                        maior = Math.max(maior, atual);
+                    } else if (diferenca > 1) {
+                        atual = 1;
+                    }
+                }
+
+                return maior;
+            }
+
+            async function buscarTodasAsPaginas(tabela, colunas, usuarioId, ordenarPor) {
+                const registros = [];
+                const tamanhoPagina = 1000;
+                let inicio = 0;
+
+                while (true) {
+                    let consulta = supabaseClient.from(tabela)
+                        .select(colunas)
+                        .eq("user_id", usuarioId);
+
+                    if (ordenarPor) {
+                        consulta = consulta.order(ordenarPor, { ascending: true });
+                    }
+
+                    const { data, error } = await consulta.range(inicio, inicio + tamanhoPagina - 1);
+                    if (error) throw error;
+
+                    const pagina = data || [];
+                    registros.push.apply(registros, pagina);
+                    if (pagina.length < tamanhoPagina) break;
+                    inicio += tamanhoPagina;
+                }
+
+                return registros;
+            }
+
+            async function carregarResumo() {
+                try {
+                    const { data: { user }, error: erroUsuario } = await supabaseClient.auth.getUser();
+                    if (erroUsuario || !user) {
+                        throw new Error("Sua sessão não foi encontrada. Entre novamente.");
+                    }
+
+                    const [tentativas, dias, respostaMeta] = await Promise.all([
+                        buscarTodasAsPaginas(
+                            "user_question_attempts",
+                            "activity_type, question_id, is_correct, created_at",
+                            user.id,
+                            "created_at"
+                        ),
+                        buscarTodasAsPaginas(
+                            "user_study_days",
+                            "study_date, is_verified",
+                            user.id,
+                            "study_date"
+                        ),
+                        supabaseClient.from("user_daily_goals")
+                            .select("daily_target, weekly_plan")
+                            .eq("user_id", user.id)
+                            .maybeSingle()
+                    ]);
+
+                    if (respostaMeta.error) throw respostaMeta.error;
+
+                    const total = tentativas.length;
+                    const acertos = tentativas.filter(function(item) { return item.is_correct === true; }).length;
+                    const erros = tentativas.filter(function(item) { return item.is_correct === false; }).length;
+                    const taxa = total ? Math.round((acertos / total) * 100) : 0;
+
+                    const diasVerificados = Array.from(new Set(
+                        dias.filter(function(item) { return item.is_verified === true; })
+                            .map(function(item) { return item.study_date; })
+                    )).sort();
+
+                    const questoesPorDia = new Map();
+                    tentativas.forEach(function(item) {
+                        const data = dataLocal(new Date(item.created_at));
+                        if (!questoesPorDia.has(data)) questoesPorDia.set(data, new Set());
+                        questoesPorDia.get(data).add(item.activity_type + "::" + item.question_id);
+                    });
+
+                    const metaDiaria = respostaMeta.data && Number(respostaMeta.data.daily_target)
+                        ? Number(respostaMeta.data.daily_target)
+                        : 10;
+                    const plano = respostaMeta.data && respostaMeta.data.weekly_plan
+                        ? respostaMeta.data.weekly_plan
+                        : {};
+                    const temPlanoSemanal = Object.keys(plano).some(function(chave) {
+                        return Number(plano[chave]) > 0;
+                    });
+
+                    let metasConcluidas = 0;
+                    diasVerificados.forEach(function(chaveData) {
+                        const data = converterDataLocal(chaveData);
+                        const metaDoDia = temPlanoSemanal
+                            ? Number(plano[String(data.getDay())] || 0)
+                            : metaDiaria;
+
+                        if (metaDoDia > 0 &&
+                            (questoesPorDia.get(chaveData)?.size || 0) >= metaDoDia) {
+                            metasConcluidas++;
+                        }
+                    });
+
+                    elementos.questoes.textContent = total.toLocaleString("pt-BR");
+                    elementos.acertos.textContent = acertos.toLocaleString("pt-BR");
+                    elementos.erros.textContent = erros.toLocaleString("pt-BR");
+                    elementos.taxa.textContent = taxa + "%";
+                    elementos.dias.textContent = diasVerificados.length.toLocaleString("pt-BR");
+                    elementos.metas.textContent = metasConcluidas.toLocaleString("pt-BR");
+                    elementos.sequencia.textContent = calcularMaiorSequencia(diasVerificados).toLocaleString("pt-BR");
+
+                    status.textContent = "Dados atualizados. Cada resposta registrada conta como uma tentativa, inclusive novas tentativas da mesma questão.";
+                    status.classList.remove("erro");
+                } catch (erro) {
+                    console.error("Erro ao carregar resumo de desempenho:", erro);
+                    mostrarErro(erro.message || "Não foi possível carregar seu resumo de desempenho.");
+                    Object.values(elementos).forEach(function(elemento) {
+                        elemento.textContent = "--";
+                    });
+                }
+            }
+
+            carregarResumo();
+        })();
+    </script>
+
+    <script>
+        (function() {
+            const grade = document.getElementById("calendarioEstudosGrade");
+            const tituloMes = document.getElementById("calendarioMesAtual");
+            const resumo = document.getElementById("calendarioEstudosResumo");
+            const status = document.getElementById("calendarioEstudosStatus");
+            const anterior = document.getElementById("calendarioMesAnterior");
+            const proximo = document.getElementById("calendarioProximoMes");
+
+            if (!grade || typeof supabaseClient === "undefined" || !supabaseClient) return;
+
+            const agora = new Date();
+            const mesInicial = new Date(2026, 7, 1); // Primeiro mês do projeto no GitHub: agosto de 2026.
+            const mesAtual = new Date(agora.getFullYear(), agora.getMonth(), 1);
+            let mesExibido = new Date(mesAtual < mesInicial ? mesInicial : mesAtual);
+            let diasEstudadosCache = new Set();
+            let carregamentoConcluido = false;
+
+            function dataLocal(data) {
+                return data.getFullYear() + "-" +
+                    String(data.getMonth() + 1).padStart(2, "0") + "-" +
+                    String(data.getDate()).padStart(2, "0");
+            }
+
+            function mostrarStatus(texto, erro) {
+                status.textContent = texto || "";
+                status.classList.toggle("erro", Boolean(erro));
+            }
+
+            function atualizarNavegacao() {
+                anterior.disabled = mesExibido.getFullYear() === mesInicial.getFullYear() &&
+                    mesExibido.getMonth() === mesInicial.getMonth();
+                proximo.disabled = mesExibido.getFullYear() === mesAtual.getFullYear() &&
+                    mesExibido.getMonth() === mesAtual.getMonth();
+            }
+
+            function desenharCalendario() {
+                const ano = mesExibido.getFullYear();
+                const mes = mesExibido.getMonth();
+                const primeiroDia = new Date(ano, mes, 1);
+                const deslocamento = (primeiroDia.getDay() + 6) % 7;
+                const quantidadeDias = new Date(ano, mes + 1, 0).getDate();
+                const hoje = dataLocal(new Date());
+                const nomesDias = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+
+                tituloMes.textContent = new Intl.DateTimeFormat("pt-BR", {
+                    month: "long",
+                    year: "numeric"
+                }).format(primeiroDia);
+
+                let html = nomesDias.map(function(nome) {
+                    return '<span class="calendario-estudos-dia-semana" role="columnheader">' +
+                        nome + '</span>';
+                }).join("");
+
+                for (let vazio = 0; vazio < deslocamento; vazio++) {
+                    html += '<span class="calendario-estudos-dia vazio" role="gridcell" aria-hidden="true"></span>';
+                }
+
+                let totalDiasEstudadosNoMes = 0;
+
+                for (let dia = 1; dia <= quantidadeDias; dia++) {
+                    const data = ano + "-" + String(mes + 1).padStart(2, "0") + "-" +
+                        String(dia).padStart(2, "0");
+                    const estudado = diasEstudadosCache.has(data);
+                    const ehHoje = data === hoje;
+                    const ehFuturo = data > hoje;
+                    const classes = ["calendario-estudos-dia"];
+
+                    if (estudado) {
+                        classes.push("estudado");
+                        totalDiasEstudadosNoMes++;
+                    }
+                    if (ehHoje) classes.push("hoje");
+                    if (ehFuturo) classes.push("futuro");
+
+                    const dataLegivel = new Intl.DateTimeFormat("pt-BR", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric"
+                    }).format(new Date(ano, mes, dia));
+
+                    const descricao = dataLegivel + (estudado
+                        ? ", dia de estudo registrado"
+                        : ehFuturo ? ", data futura" : ", sem atividade registrada");
+
+                    html += '<span class="' + classes.join(" ") + '" role="gridcell" aria-label="' +
+                        descricao + '">' + dia + '</span>';
+                }
+
+                grade.innerHTML = html;
+                resumo.textContent = totalDiasEstudadosNoMes + (
+                    totalDiasEstudadosNoMes === 1
+                        ? " dia de estudo registrado neste mês."
+                        : " dias de estudo registrados neste mês."
+                );
+                atualizarNavegacao();
+            }
+
+            async function carregarHistoricoUmaVez() {
+                mostrarStatus("Carregando histórico de estudos...");
+
+                try {
+                    const { data: { user }, error: erroUsuario } = await supabaseClient.auth.getUser();
+                    if (erroUsuario || !user) {
+                        throw new Error("Sua sessão não foi encontrada. Entre novamente.");
+                    }
+
+                    const registros = [];
+                    const tamanhoPagina = 1000;
+                    let inicioPagina = 0;
+
+                    while (true) {
+                        const { data, error } = await supabaseClient
+                            .from("user_study_days")
+                            .select("study_date")
+                            .eq("user_id", user.id)
+                            .eq("is_verified", true)
+                            .order("study_date", { ascending: true })
+                            .range(inicioPagina, inicioPagina + tamanhoPagina - 1);
+
+                        if (error) throw error;
+
+                        const pagina = data || [];
+                        registros.push.apply(registros, pagina);
+
+                        if (pagina.length < tamanhoPagina) break;
+                        inicioPagina += tamanhoPagina;
+                    }
+
+                    diasEstudadosCache = new Set(registros.map(function(registro) {
+                        return registro.study_date;
+                    }));
+
+                    carregamentoConcluido = true;
+                    desenharCalendario();
+                    mostrarStatus("");
+                } catch (erro) {
+                    console.error("Erro ao carregar histórico do calendário:", erro);
+                    carregamentoConcluido = false;
+                    grade.replaceChildren();
+                    tituloMes.textContent = "Calendário indisponível";
+                    resumo.textContent = "Não foi possível carregar os dias de estudo.";
+                    mostrarStatus(erro.message || "Tente novamente mais tarde.", true);
+                    atualizarNavegacao();
+                }
+            }
+
+            function trocarMes(diferenca) {
+                if (!carregamentoConcluido) return;
+
+                const novoMes = new Date(
+                    mesExibido.getFullYear(),
+                    mesExibido.getMonth() + diferenca,
+                    1
+                );
+
+                if (novoMes > mesAtual || novoMes < mesInicial) return;
+
+                mesExibido = novoMes;
+                desenharCalendario();
+            }
+
+            anterior.addEventListener("click", function() {
+                trocarMes(-1);
+            });
+
+            proximo.addEventListener("click", function() {
+                trocarMes(1);
+            });
+
+            carregarHistoricoUmaVez();
+        })();
+    </script>
+
+    <script>
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    </script>
+
+</body>
+</html>

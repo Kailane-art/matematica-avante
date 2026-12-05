@@ -4,10 +4,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        if (new URLSearchParams(window.location.search).get("modoPainelDev") === "1") {
+            document.documentElement.classList.add("modo-painel-dev-embed");
+        }
+    </script>
+    <style>
+        html.modo-painel-dev-embed.verificando-sessao::before {
+            display: none !important;
+            content: none !important;
+        }
+    </style>
     <title>Perfil público - Matemática Avante</title>
-    <link rel="stylesheet" href="css/style.css?v=20261122-admin1">
+    <link rel="stylesheet" href="css/style.css?v=20261128-divino1">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 
 <body class="pagina-perfil-publico">
@@ -19,9 +32,7 @@
 
     <h1>Perfil público</h1>
 
-    <button id="modoEscuro" type="button" aria-label="Alternar tema">
-        <i data-lucide="moon"></i>
-    </button>
+    
 </header>
 
 <main class="perfil-container">
@@ -36,7 +47,7 @@
         </button>
 
         <div class="avatar-area">
-            <img id="fotoPerfilPublico" src="" alt="Foto do perfil" hidden>
+            <img id="fotoPerfilPublico" src="" alt="Foto do perfil" loading="eager" decoding="async" fetchpriority="high" hidden>
         </div>
 
         <h3 id="nomePerfilPublico">Carregando perfil...</h3>
@@ -45,9 +56,13 @@
 
         <p id="tipoPerfilPublico"></p>
 
-        <p id="nivelPerfilPublico" class="nivel-perfil-publico" hidden></p>
+        <div class="nivel-trofeus-perfil-publico">
+            <p id="nivelPerfilPublico" class="nivel-perfil-publico" hidden></p>
+            <p id="trofeusPerfilPublico" class="trofeus-perfil-publico" hidden></p>
+        </div>
 
         <p id="seloPerfilPublico" class="selo-perfil-publico" hidden></p>
+        <p id="tituloDestaquePerfilPublico" class="item-titulo-conquistado" hidden></p>
 
         <p id="bioPerfilPublico"></p>
 
@@ -58,28 +73,62 @@
         </p>
 
         <div id="acoesPerfilPublico" class="acoes-perfil-publico" hidden>
-            <button id="botaoContratarProfessor" type="button" hidden>
-                <i data-lucide="briefcase-business"></i>
-                Contratar professor
-            </button>
-            <button id="botaoAdicionarAmizade" type="button">
-                <i data-lucide="user-round-plus"></i>
-                Adicionar amizade
-            </button>
-            <button id="botaoEncerrarAmizade" class="botao-encerrar-amizade" type="button" hidden>
-                <i data-lucide="user-round-minus"></i>
-                Encerrar amizade
-            </button>
-            <button id="botaoConversarPerfil" class="botao-conversar-perfil" type="button" hidden>
-                <i data-lucide="send"></i>
-                Conversar
-            </button>
+            <div class="grupo-botoes-amizade-perfil">
+                <button id="botaoAdicionarAmizade" type="button">
+                    <i data-lucide="user-round-plus"></i>
+                    Adicionar amizade
+                </button>
+                <button id="botaoEncerrarAmizade" class="botao-encerrar-amizade" type="button" hidden>
+                    <i data-lucide="user-round-minus"></i>
+                    Remover amigo
+                </button>
+                <button id="botaoConversarPerfil" class="botao-conversar-perfil" type="button" hidden>
+                    <i data-lucide="send"></i>
+                    Conversar
+                </button>
+            </div>
             <p id="mensagemAmizadePerfil" role="status" aria-live="polite"></p>
         </div>
+
+        <section id="planosProfessorPublicos" class="planos-professor-publicos" aria-labelledby="tituloPlanosProfessorPublicos" hidden>
+            <div class="planos-professor-publicos-cabecalho">
+                <h2 id="tituloPlanosProfessorPublicos">Planos e preços</h2>
+                <p>Conheça os serviços oferecidos por este professor.</p>
+            </div>
+            <p id="estadoPlanosProfessorPublicos" class="estado-planos-professor-publicos" role="status" aria-live="polite">Carregando planos...</p>
+            <div id="listaPlanosProfessorPublicos" class="lista-planos-professor-publicos"></div>
+        </section>
 
         <p id="statusPerfilPublico" role="status" aria-live="polite"></p>
 
     </section>
+
+    <div id="modalContratacaoProfessor" class="modal-contratacao-professor" hidden>
+        <section class="conteudo-modal-contratacao-professor" role="dialog" aria-modal="true" aria-labelledby="tituloModalContratacaoProfessor">
+            <div class="cabecalho-modal-contratacao-professor">
+                <h2 id="tituloModalContratacaoProfessor">Revisar contratação</h2>
+                <button id="fecharModalContratacaoProfessor" type="button" aria-label="Fechar">×</button>
+            </div>
+            <div id="resumoPlanoContratacao" class="resumo-plano-contratacao"></div>
+            <section class="termos-contratacao-bloco">
+                <h3>Condições gerais da Matemática Avante</h3>
+                <p>Ao confirmar, você registra sua intenção de contratar o plano apresentado. O valor, a descrição e as características do plano serão preservados neste registro. Este aceite não realiza cobrança nem ativa aulas ou vínculo financeiro. A contratação permanecerá aguardando pagamento e somente poderá ser ativada após confirmação válida do pagamento pela plataforma. A data, os horários e os detalhes práticos das aulas deverão ser combinados com o professor. Condições adicionais informadas pelo professor também serão registradas no momento do aceite.</p>
+            </section>
+            <section id="blocoCondicoesProfessorContratacao" class="termos-contratacao-bloco" hidden>
+                <h3>Condições adicionais do professor</h3>
+                <p id="textoCondicoesProfessorContratacao"></p>
+            </section>
+            <label class="aceite-condicoes-contratacao">
+                <input id="aceiteCondicoesContratacao" type="checkbox">
+                <span>Li e aceito as condições gerais da plataforma e as condições adicionais apresentadas pelo professor.</span>
+            </label>
+            <p id="mensagemContratacaoProfessor" class="mensagem-contratacao-professor" role="status" aria-live="polite"></p>
+            <div class="acoes-modal-contratacao-professor">
+                <button id="confirmarContratacaoProfessor" type="button">Aceitar e continuar</button>
+                <button id="cancelarContratacaoProfessor" type="button">Voltar</button>
+            </div>
+        </section>
+    </div>
 
     <div id="painelAdministrativoPerfil" class="painel-admin-perfil" hidden>
         <section class="conteudo-painel-admin-perfil" role="dialog" aria-modal="true" aria-labelledby="tituloPainelAdminPerfil">
@@ -89,12 +138,56 @@
             </div>
             <p id="estadoAdminPerfil" class="estado-admin-perfil" role="status"></p>
             <div id="acoesAdminPerfil" class="acoes-admin-perfil">
+                <button id="botaoTornarDev" type="button" hidden>Tornar DEV</button>
+                <button id="botaoTornarAluno" type="button" hidden>Tornar aluno</button>
                 <button id="botaoSuspenderConta" type="button">Suspender conta</button>
                 <button id="botaoBanirConta" type="button">Banir conta</button>
                 <button id="botaoRebaixarProfessor" type="button" hidden>Mudar professor para aluno</button>
                 <button id="botaoReativarConta" type="button" hidden>Reativar conta</button>
                 <button id="botaoRetirarSuspensao" type="button" hidden>Retirar suspensão</button>
+                <button id="botaoExcluirConta" type="button">Excluir conta definitivamente</button>
             </div>
+            <div id="confirmacaoPromocaoDev" class="form-suspensao-admin" hidden>
+                <p><strong>Atenção:</strong> tornar esta conta DEV concederá privilégios administrativos na plataforma.</p>
+                <p>Deseja realmente promover <strong id="nomeAlvoPromocaoDev"></strong>?</p>
+                <div class="botoes-suspensao-admin">
+                    <button id="confirmarEtapaPromocaoDev" type="button">Confirmar</button>
+                    <button id="cancelarEtapaPromocaoDev" type="button">Cancelar</button>
+                </div>
+            </div>
+            <div id="confirmacaoRebaixamentoDev" class="form-suspensao-admin" hidden>
+                <p><strong>Atenção:</strong> esta ação removerá os privilégios DEV desta conta e a transformará em aluno.</p>
+                <p>Deseja realmente alterar <strong id="nomeAlvoRebaixamentoDev"></strong> para aluno?</p>
+                <div class="botoes-suspensao-admin">
+                    <button id="confirmarEtapaRebaixamentoDev" type="button">Confirmar</button>
+                    <button id="cancelarEtapaRebaixamentoDev" type="button">Cancelar</button>
+                </div>
+            </div>
+            <form id="formRebaixamentoDev" class="form-suspensao-admin" hidden>
+                <label for="comandoRebaixamentoDev">Digite exatamente <strong id="comandoEsperadoRebaixamentoDev"></strong> para finalizar</label>
+                <input id="comandoRebaixamentoDev" name="comando_rebaixamento" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="/TIA_ALUNO @username" required>
+                <div class="botoes-suspensao-admin">
+                    <button id="confirmarRebaixamentoDev" type="submit">Tornar aluno</button>
+                    <button id="cancelarRebaixamentoDev" type="button">Cancelar</button>
+                </div>
+            </form>
+            <form id="formPromocaoDev" class="form-suspensao-admin" hidden>
+                <label for="comandoPromocaoDev">Digite exatamente <strong id="comandoEsperadoPromocaoDev"></strong> para finalizar</label>
+                <input id="comandoPromocaoDev" name="comando_promocao" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="/TIA_DEV @username" required>
+                <div class="botoes-suspensao-admin">
+                    <button id="confirmarPromocaoDev" type="submit">Tornar DEV</button>
+                    <button id="cancelarPromocaoDev" type="button">Cancelar</button>
+                </div>
+            </form>
+            <form id="formExclusaoDefinitivaAdmin" class="form-suspensao-admin form-exclusao-definitiva-admin" hidden>
+                <p>Esta ação excluirá permanentemente a conta e os dados associados. Não será possível recuperar o usuário.</p>
+                <label for="confirmarUsernameExclusaoAdmin">Digite @<span id="usernameConfirmacaoExclusaoAdmin"></span> para confirmar</label>
+                <input id="confirmarUsernameExclusaoAdmin" name="confirmar_username" type="text" autocomplete="off" spellcheck="false" placeholder="@nome de usuário" required>
+                <div class="botoes-suspensao-admin">
+                    <button id="confirmarExclusaoAdmin" type="submit">Excluir definitivamente</button>
+                    <button id="cancelarExclusaoAdmin" type="button">Cancelar</button>
+                </div>
+            </form>
             <form id="formSuspensaoAdmin" class="form-suspensao-admin" hidden>
                 <label for="diasSuspensaoAdmin">Quantidade de dias da suspensão</label>
                 <input id="diasSuspensaoAdmin" name="dias" type="number" min="1" max="3650" step="1" inputmode="numeric" placeholder="Ex.: 7" required>
@@ -109,7 +202,8 @@
 
 </main>
 
-<script src="js/script.js"></script>
+<script src="js/script.js?v=20261128-divino1"></script>
+    <script src="js/notificacoes-push.js"></script>
 
 <script>
 
@@ -117,6 +211,8 @@
 let perfilPublicoAtual = null;
 let usuarioAtualEhDev = false;
 let tipoUsuarioAtual = null;
+let podeAssinarPlanosPublicos = false;
+let planoSelecionadoParaContratacao = null;
 
 async function configurarBotaoAmizade(idPerfil) {
     const botaoAdicionar = document.getElementById("botaoAdicionarAmizade");
@@ -209,6 +305,9 @@ async function configurarBotaoAmizade(idPerfil) {
 
                     await configurarBotaoAmizade(idPerfil);
                     mensagem.textContent = "Solicitação de amizade enviada!";
+                    if (window.maPushNotifications) {
+                        window.maPushNotifications.enviarEvento("friend_request", { recipient_id: idPerfil });
+                    }
                 };
             }
         }
@@ -254,6 +353,9 @@ async function responderAmizade(idSolicitacao, aceitar) {
         return;
     }
 
+    if (window.maPushNotifications) {
+        await window.maPushNotifications.enviarEvento("friend_response", { request_id: idSolicitacao });
+    }
     await carregarEstadoAmizadeAtual();
     mensagem.textContent = aceitar ? "Agora vocês são amigos!" : "Solicitação recusada.";
 }
@@ -265,6 +367,7 @@ async function carregarEstadoAmizadeAtual() {
     const perfil = Array.isArray(data) ? data[0] : data;
     if (perfil) {
         perfilPublicoAtual = perfil;
+        await carregarPlanosPublicosProfessor(perfil);
         await configurarBotaoAmizade(perfil.id);
     }
 }
@@ -366,7 +469,7 @@ async function executarAcaoAdministrativaPerfil(action, extras = {}) {
     return data;
 }
 
-async function configurarPainelAdministrativoPerfil(ehProprioPerfil) {
+async function configurarPainelAdministrativoPerfil(ehProprioPerfil, idUsuarioAtual) {
     const botao = document.getElementById("botaoInformacaoAdminPerfil");
     const painel = document.getElementById("painelAdministrativoPerfil");
     const estado = document.getElementById("estadoAdminPerfil");
@@ -378,6 +481,25 @@ async function configurarPainelAdministrativoPerfil(ehProprioPerfil) {
     const botaoRetirarSuspensao = document.getElementById("botaoRetirarSuspensao");
     const botaoSuspender = document.getElementById("botaoSuspenderConta");
     const botaoBanir = document.getElementById("botaoBanirConta");
+    const botaoExcluir = document.getElementById("botaoExcluirConta");
+    const formExclusao = document.getElementById("formExclusaoDefinitivaAdmin");
+    const campoConfirmacaoExclusao = document.getElementById("confirmarUsernameExclusaoAdmin");
+    const botaoConfirmarExclusao = document.getElementById("confirmarExclusaoAdmin");
+    const botaoCancelarExclusao = document.getElementById("cancelarExclusaoAdmin");
+    const botaoTornarDev = document.getElementById("botaoTornarDev");
+    const botaoTornarAluno = document.getElementById("botaoTornarAluno");
+    const confirmacaoRebaixamentoDev = document.getElementById("confirmacaoRebaixamentoDev");
+    const botaoConfirmarEtapaRebaixamentoDev = document.getElementById("confirmarEtapaRebaixamentoDev");
+    const botaoCancelarEtapaRebaixamentoDev = document.getElementById("cancelarEtapaRebaixamentoDev");
+    const formRebaixamentoDev = document.getElementById("formRebaixamentoDev");
+    const campoComandoRebaixamentoDev = document.getElementById("comandoRebaixamentoDev");
+    const botaoConfirmarRebaixamentoDev = document.getElementById("confirmarRebaixamentoDev");
+    const confirmacaoPromocaoDev = document.getElementById("confirmacaoPromocaoDev");
+    const botaoConfirmarEtapaPromocaoDev = document.getElementById("confirmarEtapaPromocaoDev");
+    const botaoCancelarEtapaPromocaoDev = document.getElementById("cancelarEtapaPromocaoDev");
+    const formPromocaoDev = document.getElementById("formPromocaoDev");
+    const campoComandoPromocaoDev = document.getElementById("comandoPromocaoDev");
+    const botaoConfirmarPromocaoDev = document.getElementById("confirmarPromocaoDev");
 
     if (!botao || !painel || !usuarioAtualEhDev || ehProprioPerfil || !perfilPublicoAtual?.id) {
         if (botao) botao.hidden = true;
@@ -385,6 +507,19 @@ async function configurarPainelAdministrativoPerfil(ehProprioPerfil) {
     }
 
     botao.hidden = false;
+    const alvoEhDev = perfilPublicoAtual.tipo_usuario === "dev";
+    const usuarioAtualEhDevPrincipal = idUsuarioAtual === "356e82f3-2ad0-4932-bc2c-e328bc7066d2";
+    botaoTornarDev.hidden = !usuarioAtualEhDevPrincipal || alvoEhDev;
+    botaoTornarAluno.hidden = !usuarioAtualEhDevPrincipal || !alvoEhDev;
+    document.getElementById("nomeAlvoRebaixamentoDev").textContent = "@" + perfilPublicoAtual.username;
+    document.getElementById("comandoEsperadoRebaixamentoDev").textContent = "/TIA_ALUNO @" + perfilPublicoAtual.username;
+    document.getElementById("nomeAlvoPromocaoDev").textContent = "@" + perfilPublicoAtual.username;
+    document.getElementById("comandoEsperadoPromocaoDev").textContent = "/TIA_DEV @" + perfilPublicoAtual.username;
+    const podeGerenciarRestricaoDoAlvo = !alvoEhDev || usuarioAtualEhDevPrincipal;
+    botaoSuspender.hidden = !podeGerenciarRestricaoDoAlvo;
+    botaoBanir.hidden = !podeGerenciarRestricaoDoAlvo;
+    botaoReativar.hidden = !podeGerenciarRestricaoDoAlvo;
+    botaoRetirarSuspensao.hidden = !podeGerenciarRestricaoDoAlvo;
     botaoRebaixar.hidden = perfilPublicoAtual.tipo_usuario !== "professor";
     mensagem.textContent = "";
     estado.textContent = "Verificando situação da conta...";
@@ -424,10 +559,136 @@ async function configurarPainelAdministrativoPerfil(ehProprioPerfil) {
         botaoRebaixar.hidden = perfilPublicoAtual.tipo_usuario !== "professor";
     }
 
+    if (!podeGerenciarRestricaoDoAlvo) {
+        botaoSuspender.hidden = true;
+        botaoBanir.hidden = true;
+        botaoReativar.hidden = true;
+        botaoRetirarSuspensao.hidden = true;
+        formSuspensao.hidden = true;
+    }
+
     botao.onclick = function() {
         painel.hidden = false;
         formSuspensao.hidden = true;
+        formExclusao.hidden = true;
+        confirmacaoPromocaoDev.hidden = true;
+        formPromocaoDev.hidden = true;
+        confirmacaoRebaixamentoDev.hidden = true;
+        formRebaixamentoDev.hidden = true;
+        campoComandoRebaixamentoDev.value = "";
+        campoComandoPromocaoDev.value = "";
+        campoConfirmacaoExclusao.value = "";
         mensagem.textContent = "";
+    };
+
+    botaoTornarAluno.onclick = function() {
+        if (!usuarioAtualEhDevPrincipal || perfilPublicoAtual?.tipo_usuario !== "dev") return;
+        confirmacaoRebaixamentoDev.hidden = false;
+        formRebaixamentoDev.hidden = true;
+        mensagem.textContent = "";
+    };
+
+    botaoCancelarEtapaRebaixamentoDev.onclick = function() {
+        confirmacaoRebaixamentoDev.hidden = true;
+        formRebaixamentoDev.hidden = true;
+        campoComandoRebaixamentoDev.value = "";
+        mensagem.textContent = "";
+    };
+
+    botaoConfirmarEtapaRebaixamentoDev.onclick = function() {
+        confirmacaoRebaixamentoDev.hidden = true;
+        formRebaixamentoDev.hidden = false;
+        campoComandoRebaixamentoDev.value = "";
+        campoComandoRebaixamentoDev.focus();
+    };
+
+    document.getElementById("cancelarRebaixamentoDev").onclick = function() {
+        formRebaixamentoDev.hidden = true;
+        confirmacaoRebaixamentoDev.hidden = true;
+        campoComandoRebaixamentoDev.value = "";
+        mensagem.textContent = "";
+    };
+
+    formRebaixamentoDev.onsubmit = async function(evento) {
+        evento.preventDefault();
+        const comandoEsperado = "/TIA_ALUNO @" + String(perfilPublicoAtual?.username || "");
+        if (!usuarioAtualEhDevPrincipal || perfilPublicoAtual?.tipo_usuario !== "dev") return;
+        if (campoComandoRebaixamentoDev.value !== comandoEsperado) {
+            mensagem.textContent = "O comando digitado não corresponde exatamente ao perfil selecionado.";
+            campoComandoRebaixamentoDev.focus();
+            return;
+        }
+
+        botaoConfirmarRebaixamentoDev.disabled = true;
+        botaoTornarAluno.disabled = true;
+        mensagem.textContent = "Removendo privilégios DEV...";
+        try {
+            await executarAcaoAdministrativaPerfil("demote_dev", {
+                confirmation_command: campoComandoRebaixamentoDev.value
+            });
+            mensagem.textContent = "A conta agora é do tipo aluno.";
+            window.alert("@" + perfilPublicoAtual.username + " agora é uma conta de aluno. As sessões anteriores foram revogadas.");
+            window.location.reload();
+        } catch (erro) {
+            mensagem.textContent = erro.message || "Não foi possível alterar esta conta para aluno.";
+            botaoConfirmarRebaixamentoDev.disabled = false;
+            botaoTornarAluno.disabled = false;
+        }
+    };
+
+    botaoTornarDev.onclick = function() {
+        if (!usuarioAtualEhDevPrincipal || perfilPublicoAtual?.tipo_usuario === "dev") return;
+        confirmacaoPromocaoDev.hidden = false;
+        formPromocaoDev.hidden = true;
+        mensagem.textContent = "";
+    };
+
+    botaoCancelarEtapaPromocaoDev.onclick = function() {
+        confirmacaoPromocaoDev.hidden = true;
+        formPromocaoDev.hidden = true;
+        campoComandoPromocaoDev.value = "";
+        mensagem.textContent = "";
+    };
+
+    botaoConfirmarEtapaPromocaoDev.onclick = function() {
+        confirmacaoPromocaoDev.hidden = true;
+        formPromocaoDev.hidden = false;
+        campoComandoPromocaoDev.value = "";
+        campoComandoPromocaoDev.focus();
+    };
+
+    document.getElementById("cancelarPromocaoDev").onclick = function() {
+        formPromocaoDev.hidden = true;
+        confirmacaoPromocaoDev.hidden = true;
+        campoComandoPromocaoDev.value = "";
+        mensagem.textContent = "";
+    };
+
+    formPromocaoDev.onsubmit = async function(evento) {
+        evento.preventDefault();
+        const comandoEsperado = "/TIA_DEV @" + String(perfilPublicoAtual?.username || "");
+        if (!usuarioAtualEhDevPrincipal || perfilPublicoAtual?.tipo_usuario === "dev") return;
+        if (campoComandoPromocaoDev.value !== comandoEsperado) {
+            mensagem.textContent = "O comando digitado não corresponde exatamente ao perfil selecionado.";
+            campoComandoPromocaoDev.focus();
+            return;
+        }
+
+        botaoConfirmarPromocaoDev.disabled = true;
+        botaoTornarDev.disabled = true;
+        mensagem.textContent = "Promovendo conta para DEV...";
+        try {
+            await executarAcaoAdministrativaPerfil("promote_to_dev", {
+                confirmation_command: campoComandoPromocaoDev.value
+            });
+            mensagem.textContent = "Conta promovida para DEV com sucesso.";
+            window.alert("@" + perfilPublicoAtual.username + " agora é uma conta DEV.");
+            window.location.reload();
+        } catch (erro) {
+            mensagem.textContent = erro.message || "Não foi possível promover esta conta.";
+            botaoConfirmarPromocaoDev.disabled = false;
+            botaoTornarDev.disabled = false;
+        }
     };
 
     document.getElementById("fecharPainelAdminPerfil").onclick = function() {
@@ -445,6 +706,55 @@ async function configurarPainelAdministrativoPerfil(ehProprioPerfil) {
         campoDias.value = "";
         campoDias.focus();
         mensagem.textContent = "";
+    };
+
+    document.getElementById("usernameConfirmacaoExclusaoAdmin").textContent = perfilPublicoAtual.username;
+
+    botaoExcluir.onclick = function() {
+        formSuspensao.hidden = true;
+        formExclusao.hidden = false;
+        campoConfirmacaoExclusao.value = "";
+        mensagem.textContent = "A exclusão será permanente. Confira o nome de usuário antes de confirmar.";
+        campoConfirmacaoExclusao.focus();
+    };
+
+    botaoCancelarExclusao.onclick = function() {
+        formExclusao.hidden = true;
+        campoConfirmacaoExclusao.value = "";
+        mensagem.textContent = "";
+    };
+
+    formExclusao.onsubmit = async function(evento) {
+        evento.preventDefault();
+        const nomeDigitado = campoConfirmacaoExclusao.value.trim().replace(/^@/, "");
+        if (nomeDigitado.toLowerCase() !== String(perfilPublicoAtual.username || "").toLowerCase()) {
+            mensagem.textContent = "O nome de usuário digitado não corresponde ao perfil selecionado.";
+            campoConfirmacaoExclusao.focus();
+            return;
+        }
+
+        const confirmar = window.confirm(
+            "ATENÇÃO: a conta @" + perfilPublicoAtual.username +
+            " e seus dados associados serão excluídos definitivamente. Esta ação não pode ser desfeita. Continuar?"
+        );
+        if (!confirmar) return;
+
+        botaoConfirmarExclusao.disabled = true;
+        botaoExcluir.disabled = true;
+        mensagem.textContent = "Excluindo conta e removendo os arquivos associados...";
+
+        try {
+            await executarAcaoAdministrativaPerfil("delete", {
+                confirm_username: campoConfirmacaoExclusao.value.trim()
+            });
+            painel.hidden = true;
+            window.alert("A conta @" + perfilPublicoAtual.username + " foi excluída definitivamente.");
+            window.location.replace("inicio.html");
+        } catch (erro) {
+            mensagem.textContent = erro.message || "Não foi possível excluir a conta.";
+            botaoConfirmarExclusao.disabled = false;
+            botaoExcluir.disabled = false;
+        }
     };
 
     formSuspensao.onsubmit = async function(evento) {
@@ -557,6 +867,266 @@ async function configurarPainelAdministrativoPerfil(ehProprioPerfil) {
     });
 }
 
+async function atualizarTrofeusPerfilPublico(nomeUsuario) {
+    const elementoTrofeus = document.getElementById("trofeusPerfilPublico");
+    if (!elementoTrofeus) return;
+
+    try {
+        const { data: quantidadeTrofeus, error: erroTrofeus } = await supabaseClient.rpc(
+            "get_public_profile_trophies",
+            { p_username: nomeUsuario }
+        );
+
+        if (erroTrofeus) throw erroTrofeus;
+
+        const totalTrofeus = Number(quantidadeTrofeus) || 0;
+        elementoTrofeus.textContent = totalTrofeus > 0
+            ? "🏆 Troféus: " + totalTrofeus
+            : "";
+        elementoTrofeus.hidden = totalTrofeus <= 0;
+    } catch (erro) {
+        console.warn("Não foi possível carregar os troféus do perfil:", erro);
+    }
+}
+
+const TERMOS_GERAIS_CONTRATACAO = "Ao confirmar, você registra sua intenção de contratar o plano apresentado. O valor, a descrição e as características do plano serão preservados neste registro. Este aceite não realiza cobrança nem ativa aulas ou vínculo financeiro. A contratação permanecerá aguardando pagamento e somente poderá ser ativada após confirmação válida do pagamento pela plataforma. A data, os horários e os detalhes práticos das aulas deverão ser combinados com o professor. Condições adicionais informadas pelo professor também serão registradas no momento do aceite.";
+
+function fecharModalContratacaoProfessor() {
+    const modal = document.getElementById("modalContratacaoProfessor");
+    if (modal) modal.hidden = true;
+    planoSelecionadoParaContratacao = null;
+}
+
+function abrirModalContratacaoProfessor(plano) {
+    const modal = document.getElementById("modalContratacaoProfessor");
+    const resumo = document.getElementById("resumoPlanoContratacao");
+    const aceite = document.getElementById("aceiteCondicoesContratacao");
+    const mensagem = document.getElementById("mensagemContratacaoProfessor");
+    const botaoConfirmar = document.getElementById("confirmarContratacaoProfessor");
+    const blocoCondicoes = document.getElementById("blocoCondicoesProfessorContratacao");
+    const textoCondicoes = document.getElementById("textoCondicoesProfessorContratacao");
+
+    if (!modal || !plano || !podeAssinarPlanosPublicos) return;
+
+    planoSelecionadoParaContratacao = plano;
+    resumo.replaceChildren();
+
+    const formatador = new Intl.NumberFormat("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+    const nome = document.createElement("strong");
+    nome.textContent = plano.name || "Plano";
+    const preco = document.createElement("p");
+    preco.textContent = Number.isFinite(Number(plano.price))
+        ? formatador.format(Number(plano.price))
+        : "Preço indisponível";
+    const descricao = document.createElement("p");
+    descricao.textContent = plano.description || "Sem descrição adicional.";
+    resumo.append(nome, preco, descricao);
+
+    const condicoes = typeof plano.additional_conditions === "string"
+        ? plano.additional_conditions.trim()
+        : "";
+    textoCondicoes.textContent = condicoes;
+    blocoCondicoes.hidden = !condicoes;
+
+    aceite.checked = false;
+    aceite.disabled = false;
+    mensagem.textContent = "";
+    mensagem.classList.remove("erro");
+    botaoConfirmar.disabled = false;
+    botaoConfirmar.textContent = "Aceitar e continuar";
+    botaoConfirmar.dataset.contratoCriado = "false";
+    modal.hidden = false;
+}
+
+function configurarModalContratacaoProfessor() {
+    const modal = document.getElementById("modalContratacaoProfessor");
+    const botaoFechar = document.getElementById("fecharModalContratacaoProfessor");
+    const botaoCancelar = document.getElementById("cancelarContratacaoProfessor");
+    const botaoConfirmar = document.getElementById("confirmarContratacaoProfessor");
+    const aceite = document.getElementById("aceiteCondicoesContratacao");
+    const mensagem = document.getElementById("mensagemContratacaoProfessor");
+
+    if (!modal || modal.dataset.configurado === "true") return;
+    modal.dataset.configurado = "true";
+
+    [botaoFechar, botaoCancelar].forEach(botao => {
+        botao.addEventListener("click", fecharModalContratacaoProfessor);
+    });
+
+    modal.addEventListener("click", evento => {
+        if (evento.target === modal) fecharModalContratacaoProfessor();
+    });
+
+    botaoConfirmar.addEventListener("click", async () => {
+        if (botaoConfirmar.dataset.contratoCriado === "true") {
+            fecharModalContratacaoProfessor();
+            return;
+        }
+
+        if (!planoSelecionadoParaContratacao) return;
+        if (!aceite.checked) {
+            mensagem.textContent = "Marque a opção de aceite para continuar.";
+            mensagem.classList.add("erro");
+            return;
+        }
+
+        botaoConfirmar.disabled = true;
+        botaoConfirmar.textContent = "Registrando...";
+        mensagem.textContent = "";
+        mensagem.classList.remove("erro");
+
+        try {
+            const { data, error } = await supabaseClient.rpc(
+                "create_teacher_contract",
+                {
+                    p_plan_id: planoSelecionadoParaContratacao.id,
+                    p_accept_platform_terms: true,
+                    p_accept_teacher_conditions: true
+                }
+            );
+
+            if (error) throw error;
+            if (!data) throw new Error("O banco não retornou a identificação da contratação.");
+
+            mensagem.textContent = "Aceite registrado. Sua contratação está aguardando pagamento. Nenhuma cobrança foi realizada.";
+            botaoConfirmar.textContent = "Concluir";
+            botaoConfirmar.dataset.contratoCriado = "true";
+            aceite.disabled = true;
+        } catch (erro) {
+            console.error("Erro ao registrar contratação:", erro);
+            const detalhe = String(erro?.message || "").toLowerCase();
+
+            if (detalhe.includes("já possui uma solicitação")) {
+                mensagem.textContent = "Você já possui uma solicitação aguardando pagamento para este plano.";
+            } else if (detalhe.includes("não está mais disponível")) {
+                mensagem.textContent = "Este plano não está mais disponível. Atualize o perfil do professor.";
+            } else if (detalhe.includes("somente contas de alunos")) {
+                mensagem.textContent = "Somente contas de alunos podem solicitar uma contratação.";
+            } else {
+                mensagem.textContent = "Não foi possível registrar a contratação. Tente novamente.";
+            }
+
+            mensagem.classList.add("erro");
+            botaoConfirmar.disabled = false;
+            botaoConfirmar.textContent = "Aceitar e continuar";
+        }
+    });
+}
+
+async function carregarPlanosPublicosProfessor(perfil) {
+    const secao = document.getElementById("planosProfessorPublicos");
+    const estado = document.getElementById("estadoPlanosProfessorPublicos");
+    const lista = document.getElementById("listaPlanosProfessorPublicos");
+
+    if (!secao || !estado || !lista) return;
+
+    if (perfil?.tipo_usuario !== "professor") {
+        secao.hidden = true;
+        return;
+    }
+
+    secao.hidden = false;
+    estado.hidden = false;
+    estado.textContent = "Carregando planos...";
+    lista.replaceChildren();
+
+    try {
+        const { data, error } = await supabaseClient
+            .from("teacher_plans")
+            .select("id, name, description, additional_conditions, price, billing_type, modality, lessons_count, lesson_duration_minutes")
+            .eq("teacher_id", perfil.id)
+            .eq("is_active", true)
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        if (!Array.isArray(data) || data.length === 0) {
+            estado.textContent = "Este professor ainda não publicou planos disponíveis.";
+            return;
+        }
+
+        const cobrancas = {
+            avulso: "Aula avulsa",
+            mensal: "Mensal",
+            pacote: "Pacote de aulas"
+        };
+        const modalidades = {
+            online: "Online",
+            presencial: "Presencial",
+            hibrido: "Híbrido"
+        };
+        const formatadorPreco = new Intl.NumberFormat("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        });
+
+        data.forEach(plano => {
+            const card = document.createElement("article");
+            card.className = "plano-professor-publico";
+
+            const titulo = document.createElement("h3");
+            titulo.textContent = plano.name || "Plano";
+
+            const descricaoTexto = typeof plano.description === "string"
+                ? plano.description.trim()
+                : "";
+            const descricao = document.createElement("p");
+            descricao.className = "plano-professor-publico-descricao";
+            descricao.textContent = descricaoTexto;
+            descricao.hidden = !descricaoTexto;
+
+            const preco = document.createElement("strong");
+            preco.className = "plano-professor-publico-preco";
+            const valor = Number(plano.price);
+            preco.textContent = Number.isFinite(valor)
+                ? formatadorPreco.format(valor)
+                : "Preço indisponível";
+
+            const detalhes = document.createElement("div");
+            detalhes.className = "plano-professor-publico-detalhes";
+
+            const adicionarDetalhe = texto => {
+                if (!texto) return;
+                const item = document.createElement("span");
+                item.textContent = texto;
+                detalhes.appendChild(item);
+            };
+
+            adicionarDetalhe(cobrancas[plano.billing_type] || "Cobrança");
+            adicionarDetalhe(modalidades[plano.modality] || "Modalidade");
+
+            if (plano.lessons_count !== null && plano.lessons_count !== undefined) {
+                adicionarDetalhe(Number(plano.lessons_count) + " aulas");
+            }
+
+            if (plano.lesson_duration_minutes !== null && plano.lesson_duration_minutes !== undefined) {
+                adicionarDetalhe(Number(plano.lesson_duration_minutes) + " min por aula");
+            }
+
+            card.append(titulo, descricao, preco, detalhes);
+
+            if (podeAssinarPlanosPublicos) {
+                const botaoAssinar = document.createElement("button");
+                botaoAssinar.type = "button";
+                botaoAssinar.className = "botao-assinar-plano-professor";
+                botaoAssinar.textContent = "Assinar";
+                botaoAssinar.addEventListener("click", () => abrirModalContratacaoProfessor(plano));
+                card.appendChild(botaoAssinar);
+            }
+
+            lista.appendChild(card);
+        });
+
+        estado.hidden = true;
+    } catch (erro) {
+        console.error("Erro ao carregar planos públicos do professor:", erro);
+        estado.textContent = "Não foi possível carregar os planos deste professor no momento.";
+    }
+}
+
 async function carregarPerfilPublico() {
 
     const status = document.getElementById("statusPerfilPublico");
@@ -597,6 +1167,26 @@ async function carregarPerfilPublico() {
 
         nome.textContent = perfil.display_name || "Usuário";
 
+        // Inicia o download do avatar antes das demais consultas do perfil.
+        if (perfil.avatar_path) {
+            const { data: imagem } = supabaseClient
+                .storage
+                .from("avatars")
+                .getPublicUrl(perfil.avatar_path);
+
+            foto.onload = function() {
+                foto.hidden = false;
+                foto.parentElement.classList.add("com-foto");
+            };
+
+            foto.onerror = function() {
+                foto.hidden = true;
+                foto.parentElement.classList.remove("com-foto");
+            };
+
+            foto.src = imagem.publicUrl;
+        }
+
         const { data: sessaoAtual } = await supabaseClient.auth.getUser();
         const ehProprioPerfil = sessaoAtual?.user?.id === perfil.id;
         perfilPublicoAtual = perfil;
@@ -614,14 +1204,13 @@ async function carregarPerfilPublico() {
             usuarioAtualEhDev = tipoUsuarioAtual === "dev";
         }
 
-        const botaoContratar = document.getElementById("botaoContratarProfessor");
-        if (botaoContratar) {
-            botaoContratar.hidden = !(
-                perfil.tipo_usuario === "professor" &&
-                tipoUsuarioAtual !== null &&
-                tipoUsuarioAtual !== "professor"
-            );
-        }
+        podeAssinarPlanosPublicos = Boolean(
+            sessaoAtual?.user &&
+            !ehProprioPerfil &&
+            tipoUsuarioAtual === "aluno"
+        );
+        configurarModalContratacaoProfessor();
+        await carregarPlanosPublicosProfessor(perfil);
 
         const acoesPerfil = document.getElementById("acoesPerfilPublico");
 
@@ -653,39 +1242,65 @@ async function carregarPerfilPublico() {
         }
 
         const selo = document.getElementById("seloPerfilPublico");
+        selo.classList.remove("selo-dev-nome", "selo-dev-secundario");
+        selo.removeAttribute("title");
+
         if (perfil.tipo_usuario === "dev") {
-            selo.textContent = "⚡ Selo: Coração da Matrix";
-            selo.classList.add("selo-dev-nome");
+            const ehDevPrincipal = perfil.id === "356e82f3-2ad0-4932-bc2c-e328bc7066d2";
+            selo.textContent = ehDevPrincipal
+                ? "⚡ Selo: Coração da Matrix"
+                : "🛡️ Selo: Guardião da Matrix";
+            selo.classList.add(
+                ehDevPrincipal ? "selo-dev-nome" : "selo-dev-secundario"
+            );
             selo.hidden = false;
         } else {
             selo.textContent = "";
             selo.hidden = true;
         }
 
-        await configurarFavoritoPerfil(perfil.id, sessaoAtual?.user?.id, ehProprioPerfil);
-        await configurarPainelAdministrativoPerfil(ehProprioPerfil);
-        bio.textContent = perfil.bio || "Este usuário ainda não adicionou uma bio.";
+        const elementoTitulo = document.getElementById("tituloDestaquePerfilPublico");
+        const titulosDisponiveis = window.MA_TITULOS_CONQUISTAS || {};
+        const tituloSelecionado = titulosDisponiveis[perfil.featured_title] || null;
 
-        if (perfil.avatar_path) {
+        elementoTitulo.classList.remove(
+            "raridade-comum",
+            "raridade-raro",
+            "raridade-epico",
+            "raridade-lendario",
+            "raridade-mitico",
+            "raridade-divino"
+        );
+        elementoTitulo.removeAttribute("title");
 
-            const { data: imagem } = supabaseClient
-                .storage
-                .from("avatars")
-                .getPublicUrl(perfil.avatar_path);
-
-            foto.onload = function() {
-                foto.hidden = false;
-                foto.parentElement.classList.add("com-foto");
-            };
-
-            foto.onerror = function() {
-                foto.hidden = true;
-                foto.parentElement.classList.remove("com-foto");
-            };
-
-            foto.src = imagem.publicUrl + "?v=" + Date.now();
-
+        if (tituloSelecionado) {
+            elementoTitulo.textContent = "Título: " + tituloSelecionado.nome;
+            elementoTitulo.classList.add("raridade-" + tituloSelecionado.raridade);
+            elementoTitulo.title = "Classificação: " + tituloSelecionado.classificacao;
+            elementoTitulo.hidden = false;
+        } else {
+            elementoTitulo.textContent = "";
+            elementoTitulo.hidden = true;
         }
+
+        await atualizarTrofeusPerfilPublico(nomeUsuario);
+        setInterval(function() {
+            atualizarTrofeusPerfilPublico(nomeUsuario);
+        }, 30000);
+
+        await configurarFavoritoPerfil(perfil.id, sessaoAtual?.user?.id, ehProprioPerfil);
+        await configurarPainelAdministrativoPerfil(ehProprioPerfil, sessaoAtual?.user?.id);
+
+        if (parametros.get("abrirAdmin") === "1") {
+            const botaoAdmin = document.getElementById("botaoInformacaoAdminPerfil");
+            if (botaoAdmin && !botaoAdmin.hidden && typeof botaoAdmin.onclick === "function") {
+                botaoAdmin.click();
+            }
+        }
+
+        const textoBio = typeof perfil.bio === "string" ? perfil.bio.trim() : "";
+        bio.textContent = textoBio;
+        bio.hidden = !textoBio;
 
         if (
             perfil.link &&

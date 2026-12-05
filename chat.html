@@ -8,10 +8,12 @@
     <title>Chat - Matemática Avante</title>
 
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/chat.css">
+    <link rel="stylesheet" href="css/chat.css?v=20261128-dev-verificado1">
 
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 
 <body class="pagina-chat">
@@ -23,9 +25,7 @@
 
         <h1>Chat</h1>
 
-        <button id="modoEscuro" type="button" class="icon-button" aria-label="Alternar tema">
-            <i data-lucide="moon"></i>
-        </button>
+        
 
         <button
             id="botaoPainelChat"
@@ -48,10 +48,10 @@
                 <input
                     id="campoPesquisaChat"
                     type="search"
-                    placeholder="Pesquisar pelo @username..."
+                    placeholder="Pesquisar por nome ou @username..."
                     autocomplete="off"
-                    maxlength="20"
-                    aria-label="Pesquisar usuário pelo nome de usuário"
+                    maxlength="40"
+                    aria-label="Pesquisar usuários por nome ou nome de usuário"
                 >
                 <button type="submit" aria-label="Pesquisar">
                     <i data-lucide="arrow-right"></i>
@@ -147,8 +147,9 @@
         </section>
     </aside>
 
-    <script src="js/script.js"></script>
-    <script src="js/chat.js"></script>
+    <script src="js/script.js?v=20261126-painel-dev-menu1"></script>
+    <script src="js/notificacoes-push.js"></script>
+    <script src="js/chat.js?v=20261128-dev-verificado1"></script>
 </body>
 
 </html>

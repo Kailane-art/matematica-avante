@@ -231,7 +231,7 @@ header svg {
 }
 
 .modo-escuro {
-    background: #0b1d3a;
+    background: #12366f;
     color: white;
 }
 
@@ -283,7 +283,7 @@ header svg {
 }    .pagina-sobre {
     background: linear-gradient(
         180deg,
-        #0b1d3a,
+        #12366f,
         #1E40AF
     );
     color: white;
@@ -1209,6 +1209,12 @@ header svg {
     color: #777;
 }
 
+/* A foto vem antes do SVG do Lucide: esconde o ícone enquanto houver uma URL de foto.
+   Se a imagem falhar, o onerror limpa o src e o ícone padrão volta a aparecer. */
+#avatarInicio[src]:not([src=""]) + svg {
+    display: none !important;
+}
+
 #avatarInicio[src]:not([src=""]) {
     display: block;
 }
@@ -1244,7 +1250,7 @@ header svg {
     border-radius: 15px;
     font-size: 18px;
     cursor: pointer;
-    margin-bottom: 30px;
+    margin-bottom: 12px;
     background-color: #4169e1;
     color: white;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
@@ -1252,9 +1258,54 @@ header svg {
     transition: 0.3s;
 }
 
-#continuarEstudando:hover {
+#continuarEstudando:hover,
+#desafiosDiarios:hover {
     opacity: 0.9;
     box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
+}
+
+.botao-desafio-diario {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 54px;
+    padding: 16px;
+    margin: 0 0 30px;
+    border: 0;
+    border-radius: 15px;
+    background: #4169e1;
+    color: #ffffff !important;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    text-decoration: none !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    transition: 0.3s;
+}
+
+.botao-desafio-diario:hover {
+    opacity: 0.9;
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
+}
+
+#desafiosDiarios {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    margin-bottom: 30px;
+    border-radius: 15px;
+    background-color: #4169e1;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    transition: 0.3s;
 }
 
 .atalhos {
@@ -1266,7 +1317,7 @@ header svg {
 
 .card-inicio {
     text-decoration: none;
-    padding: 25px;
+    padding: 22px;
     border-radius: 20px;
     display: flex;
     flex-direction: column;
@@ -1276,7 +1327,7 @@ header svg {
     background-color: #4169e1;
     color: white;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-    min-height: 150px;
+    min-height: 140px;
     transition: 0.3s;
 }
 
@@ -3092,11 +3143,12 @@ html.verificando-sessao::before {
     color: #1E3A8A;
     font-size: 17px;
     font-weight: 600;
-} 
+}
+
 html.verificando-sessao:has(body.modo-escuro)::before {
-    background: #0b1d3a;
-    color: #e5e7eb;
-} 
+    background: #12366f;
+    color: #ffffff;
+}
 
 
 /* =====================================================
@@ -3515,6 +3567,27 @@ html.verificando-sessao:has(body.modo-escuro)::before {
     color: #FFD54F;
 }
 
+.identidade .selo-dev-secundario {
+    color: #1596a8;
+    font-weight: 700;
+}
+
+.modo-escuro .identidade .selo-dev-secundario {
+    color: #DDFBFF;
+    text-shadow: 0 0 8px rgba(141, 235, 250, 0.22);
+}
+
+.identidade .titulo-nivel5,
+.selo-perfil-publico.titulo-nivel5 {
+    color: #15803d !important;
+    font-weight: 800;
+}
+
+.modo-escuro .identidade .titulo-nivel5,
+.modo-escuro .selo-perfil-publico.titulo-nivel5 {
+    color: #4ade80 !important;
+}
+
 .modo-escuro .identidade h3 {
     color: #f1f5f9;
 }
@@ -3671,8 +3744,10 @@ html.verificando-sessao:has(body.modo-escuro)::before {
 /* PERFIL PÚBLICO — AÇÕES DE AMIZADE */
 .acoes-perfil-publico {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: 9px;
     margin: 22px auto 8px;
 }
@@ -3685,15 +3760,15 @@ html.verificando-sessao:has(body.modo-escuro)::before {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 9px;
-    min-height: 46px;
-    padding: 12px 22px;
+    gap: 7px;
+    min-height: 40px;
+    padding: 9px 15px;
     border: none;
-    border-radius: 12px;
+    border-radius: 10px;
     background: #4169E1;
     color: #fff;
     font-family: inherit;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
     cursor: pointer;
     opacity: 1;
@@ -3713,7 +3788,9 @@ html.verificando-sessao:has(body.modo-escuro)::before {
 }
 
 .acoes-perfil-publico .botao-conversar-perfil {
-    background: #0f766e;
+    background: #4169E1 !important;
+    background-color: #4169E1 !important;
+    color: #fff !important;
 }
 
 .acoes-perfil-publico button[hidden] {
@@ -3721,8 +3798,12 @@ html.verificando-sessao:has(body.modo-escuro)::before {
 }
 
 .acoes-perfil-publico button svg {
-    width: 19px;
-    height: 19px;
+    width: 17px;
+    height: 17px;
+}
+
+.acoes-perfil-publico > p {
+    flex-basis: 100%;
 }
 
 .acoes-perfil-publico p {
@@ -3867,6 +3948,10 @@ body.pagina-perfil-publico .card-perfil.identidade {
     color: #d4a900 !important;
 }
 
+.selo-perfil-publico.selo-dev-secundario {
+    color: #1596a8 !important;
+}
+
 .modo-escuro .botao-favorito-perfil {
     background: #1d3b6d;
     border-color: #365781;
@@ -3892,7 +3977,20 @@ body.pagina-perfil-publico .card-perfil.identidade {
     color: #FFD54F !important;
 }
 
+.modo-escuro .selo-perfil-publico.selo-dev-secundario {
+    color: #DDFBFF !important;
+    text-shadow: 0 0 8px rgba(141, 235, 250, 0.22);
+}
 
+
+
+/* PERFIL PÚBLICO — LINK EXTERNO SEM ROXO */
+body.pagina-perfil-publico #linkPerfilPublico,
+body.pagina-perfil-publico #linkPerfilPublico:visited,
+body.pagina-perfil-publico #linkPerfilPublico:hover,
+body.pagina-perfil-publico #linkPerfilPublico:active {
+    color: #ffffff !important;
+}
 
 /* PERFIL PÚBLICO — PEQUENO ESPAÇAMENTO ENTRE AS INFORMAÇÕES */
 body.pagina-perfil-publico .identidade > p {
@@ -4125,3 +4223,4679 @@ body.pagina-perfil-publico #seloPerfilPublico {
 .modo-escuro .conteudo-painel-admin-perfil { background: #13294b; color: #f1f5f9; }
 .modo-escuro .cabecalho-painel-admin-perfil h2 { color: #bfdbfe; }
 .modo-escuro .estado-admin-perfil, .modo-escuro #mensagemAdminPerfil { color: #cbd5e1; }
+.acoes-admin-perfil #botaoExcluirConta { background: #991b1b; }
+.form-exclusao-definitiva-admin p {
+    margin: 0 0 12px;
+    color: #991b1b;
+    font-size: 13px;
+    line-height: 1.5;
+    font-weight: 700;
+}
+.form-exclusao-definitiva-admin #confirmarExclusaoAdmin { background: #991b1b; }
+.form-exclusao-definitiva-admin #cancelarExclusaoAdmin { background: #64748b; }
+.modo-escuro .form-exclusao-definitiva-admin p { color: #fca5a5; }
+
+
+/* Escala global de texto escolhida nas configurações. */
+body {
+    zoom: var(--escala-texto, 1);
+}
+
+
+/* Aviso inicial de notificações push. */
+.ma-push-overlay { position: fixed; inset: 0; z-index: 10050; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(8, 20, 40, .68); }
+.ma-push-dialog { width: min(100%, 420px); padding: 25px; border: 1px solid #d8e2f0; border-radius: 18px; background: #fff; color: #172033; box-shadow: 0 22px 70px rgba(0,0,0,.28); text-align: center; }
+.ma-push-icone { width: 54px; height: 54px; margin: 0 auto 12px; display: grid; place-items: center; border-radius: 50%; background: #e8efff; font-size: 25px; }
+.ma-push-dialog h2 { margin: 0 0 10px; color: #1e3a8a; font-size: 21px; }
+.ma-push-dialog p { color: #526176; font-size: 14px; line-height: 1.55; }
+.ma-push-status { min-height: 18px; }
+.ma-push-acoes { display: flex; gap: 10px; margin-top: 18px; }
+.ma-push-acoes button { flex: 1; min-height: 44px; border: 0; border-radius: 10px; padding: 10px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+.ma-push-permitir { background: #1e3a8a; color: #fff; }
+.ma-push-negar { background: #e8edf4; color: #26364d; }
+.ma-push-acoes button:disabled { opacity: .6; cursor: wait; }
+.modo-escuro .ma-push-dialog { background: #13294b; border-color: #29466d; color: #f8fafc; }
+.modo-escuro .ma-push-dialog h2 { color: #bfdbfe; }
+.modo-escuro .ma-push-dialog p { color: #c3d0e3; }
+.modo-escuro .ma-push-negar { background: #29466d; color: #f8fafc; }
+@media (max-width: 480px) { .ma-push-dialog { padding: 21px 18px; } }
+
+/* =====================================================
+   ACABAMENTO VISUAL — PAINEL DE SEQUÊNCIA
+   ===================================================== */
+
+.sequencia {
+    border-radius: 24px;
+    padding: 24px 22px;
+    background: linear-gradient(145deg, #ffffff 0%, #f1f5fb 100%);
+    box-shadow: 0 10px 26px rgba(15, 35, 65, 0.10);
+}
+
+.sequencia h3 {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 0.1px;
+    margin-bottom: 22px;
+}
+
+.fogo-sequencia {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(212, 167, 44, 0.12);
+}
+
+.dias-sequencia {
+    margin: 22px 0 16px;
+    padding: 3px 0;
+}
+
+.dias-sequencia::before,
+.dias-sequencia::after {
+    height: 6px;
+}
+
+.dia-sequencia {
+    width: 40px;
+    height: 40px;
+    border-width: 3px;
+    box-shadow: 0 2px 6px rgba(15, 35, 65, 0.08);
+}
+
+.dia-sequencia.ativo {
+    box-shadow: 0 0 0 4px rgba(212, 167, 44, 0.13);
+}
+
+.dia-sequencia.ativo span {
+    transform: scale(1.08);
+}
+
+#textoSequencia {
+    margin-top: 15px;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.1px;
+}
+
+.sequencia.streak-ativo {
+    box-shadow:
+        0 10px 26px rgba(15, 35, 65, 0.12),
+        0 0 0 1px rgba(212, 167, 44, 0.12);
+}
+
+.sequencia.streak-ciano {
+    box-shadow:
+        0 10px 26px rgba(15, 35, 65, 0.12),
+        0 0 0 1px rgba(6, 182, 212, 0.12);
+}
+
+.modo-escuro .sequencia {
+    background: linear-gradient(145deg, #18345c 0%, #102543 100%);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+
+.modo-escuro .fogo-sequencia {
+    background: rgba(212, 167, 44, 0.13);
+}
+
+.modo-escuro .dia-sequencia {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+
+.modo-escuro #textoSequencia {
+    color: #f1f5f9;
+}
+
+@media (max-width: 700px) {
+    .sequencia {
+        padding: 22px 18px;
+        border-radius: 22px;
+    }
+
+    .sequencia h3 {
+        font-size: 19px;
+        margin-bottom: 19px;
+    }
+
+    .dia-sequencia {
+        width: 38px;
+        height: 38px;
+    }
+}
+
+
+
+/* Títulos selecionáveis exibidos nos perfis. */
+.identidade .titulo-estudante-dedicado,
+.selo-perfil-publico.titulo-estudante-dedicado {
+    color: #b7791f !important;
+    font-weight: 800;
+}
+
+.identidade .titulo-estrategista-matematico,
+.selo-perfil-publico.titulo-estrategista-matematico {
+    color: #2563a8 !important;
+    font-weight: 800;
+}
+
+.identidade .titulo-guardiao-constancia,
+.selo-perfil-publico.titulo-guardiao-constancia {
+    color: #a16207 !important;
+    font-weight: 800;
+}
+
+.modo-escuro .identidade .titulo-estudante-dedicado,
+.modo-escuro .selo-perfil-publico.titulo-estudante-dedicado {
+    color: #fbbf24 !important;
+}
+
+.modo-escuro .identidade .titulo-estrategista-matematico,
+.modo-escuro .selo-perfil-publico.titulo-estrategista-matematico {
+    color: #93c5fd !important;
+}
+
+.modo-escuro .identidade .titulo-guardiao-constancia,
+.modo-escuro .selo-perfil-publico.titulo-guardiao-constancia {
+    color: #facc15 !important;
+}
+
+.conteudo-modal-perfil select {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #1f2937;
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+}
+
+.conteudo-modal-perfil select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.modo-escuro .conteudo-modal-perfil select {
+    border-color: #29456f;
+    background: #0b1d3a;
+    color: #f1f5f9;
+}
+
+
+/* MENU LATERAL - REFINAMENTO VISUAL 2026 */
+#menuLateral {
+    box-sizing: border-box;
+    width: min(320px, calc(100vw - 24px));
+    height: 100vh;
+    height: 100dvh;
+    right: -340px;
+    padding: max(26px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #ffffff;
+    color: #172033;
+    border-radius: 22px 0 0 22px;
+    box-shadow: -12px 0 36px rgba(10, 28, 58, 0.22);
+    transition: right 0.28s ease, background-color 0.25s ease;
+}
+
+#menuLateral.aberto {
+    right: 0;
+    animation: none;
+}
+
+#menuLateral h2 {
+    margin: 0 0 22px;
+    padding: 4px 8px 18px;
+    color: #12366f;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    border-bottom: 1px solid #e5ebf5;
+}
+
+#menuLateral h2::after {
+    content: "MATEMÁTICA AVANTE";
+    display: block;
+    margin-top: 6px;
+    color: #71809a;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+#menuLateral .menu-item {
+    box-sizing: border-box;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin: 0 0 7px;
+    padding: 12px 13px;
+    border: 1px solid transparent;
+    border-radius: 13px;
+    color: #26364f;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+}
+
+#menuLateral .menu-item svg {
+    width: 21px;
+    height: 21px;
+    flex: 0 0 21px;
+    color: #4169e1;
+    stroke-width: 2;
+}
+
+#menuLateral .menu-item:hover {
+    color: #12366f;
+    background: #edf3ff;
+    border-color: #dce7ff;
+    transform: translateX(-2px);
+}
+
+#menuLateral .menu-item:focus-visible {
+    outline: 3px solid rgba(65, 105, 225, 0.45);
+    outline-offset: 2px;
+}
+
+#fundoMenu {
+    background: rgba(8, 18, 36, 0.48);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+}
+
+.modo-escuro #menuLateral {
+    background: #12366f;
+    color: #ffffff;
+    box-shadow: -12px 0 36px rgba(0, 0, 0, 0.34);
+}
+
+.modo-escuro #menuLateral h2 {
+    color: #ffffff;
+    border-bottom-color: rgba(255, 255, 255, 0.18);
+}
+
+.modo-escuro #menuLateral h2::after {
+    color: #c5d7f5;
+}
+
+.modo-escuro #menuLateral .menu-item {
+    color: #f4f7ff;
+}
+
+.modo-escuro #menuLateral .menu-item svg {
+    color: #c5d7ff;
+}
+
+.modo-escuro #menuLateral .menu-item:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.13);
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+@media (max-width: 700px) {
+    #menuLateral {
+        width: min(310px, calc(100vw - 20px));
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #menuLateral,
+    #menuLateral .menu-item {
+        transition: none;
+    }
+}
+
+
+/* =====================================================
+   PÁGINA SOBRE - ORGANIZAÇÃO E VISUAL
+   ===================================================== */
+
+.pagina-sobre {
+    min-height: 100vh;
+    background: linear-gradient(180deg, #12366f 0%, #17458b 48%, #f4f8ff 48%, #f4f8ff 100%);
+    color: #172b4d;
+}
+
+.pagina-sobre .sobre-header {
+    min-height: 76px;
+    padding: 14px max(20px, calc((100% - 1080px) / 2));
+    background: #12366f;
+    justify-content: flex-start;
+}
+
+.pagina-sobre .sobre-header-nome {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: .2px;
+}
+
+.pagina-sobre .sobre-hero {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 64px 22px 76px;
+    color: #fff;
+}
+
+.sobre-etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 999px;
+    background: rgba(255,255,255,.10);
+    color: #dbeafe;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.sobre-etiqueta svg {
+    width: 16px;
+    height: 16px;
+}
+
+.pagina-sobre .sobre-hero h1 {
+    max-width: 760px;
+    margin: 22px auto 16px;
+    color: #fff;
+    font-size: clamp(34px, 6vw, 52px);
+    line-height: 1.12;
+    letter-spacing: -1.2px;
+}
+
+.pagina-sobre .sobre-hero p {
+    max-width: 680px;
+    color: #e5efff;
+    font-size: 18px;
+    line-height: 1.75;
+}
+
+.sobre-hero-link,
+.sobre-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.sobre-hero-link {
+    margin-top: 25px;
+    padding: 13px 18px;
+    border-radius: 12px;
+    background: #fff;
+    color: #17458b;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.sobre-hero-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,.18);
+}
+
+.sobre-hero-link svg,
+.sobre-link svg {
+    width: 17px;
+    height: 17px;
+}
+
+.pagina-sobre .sobre-conteudo {
+    max-width: 1080px;
+    margin: -24px auto 0;
+    padding: 0 22px 54px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 18px;
+}
+
+.pagina-sobre .card-sobre {
+    width: auto;
+    min-width: 0;
+    padding: 25px;
+    border: 1px solid #e1eaf7;
+    border-radius: 18px;
+    background: #fff;
+    color: #334155;
+    text-align: left;
+    box-shadow: 0 8px 24px rgba(15, 43, 82, .07);
+    backdrop-filter: none;
+    transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+
+.pagina-sobre .card-sobre:hover {
+    transform: translateY(-4px);
+    border-color: #b8d1f5;
+    background: #fff;
+    box-shadow: 0 14px 30px rgba(15, 43, 82, .12);
+}
+
+.sobre-icone {
+    display: inline-flex;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 18px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: #eaf2ff;
+    color: #1e4f9a;
+}
+
+.sobre-icone svg {
+    width: 24px;
+    height: 24px;
+    margin: 0;
+}
+
+.pagina-sobre .card-sobre h2 {
+    margin: 0 0 10px;
+    color: #173b70;
+    font-size: 19px;
+    line-height: 1.35;
+}
+
+.pagina-sobre .card-sobre p {
+    color: #526176;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.pagina-sobre .sobre-card-destaque {
+    border-top: 4px solid #3b82f6;
+}
+
+.pagina-sobre .sobre-link {
+    margin-top: 16px;
+    color: #1d4f91;
+    font-size: 14px;
+}
+
+.sobre-historia {
+    max-width: 1036px;
+    margin: 0 auto 64px;
+    padding: 30px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    border-radius: 20px;
+    background: #e8f1ff;
+    color: #173b70;
+}
+
+.sobre-historia-icone {
+    display: flex;
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 17px;
+    background: #1e4f9a;
+    color: #fff;
+}
+
+.sobre-historia-icone svg {
+    width: 28px;
+    height: 28px;
+}
+
+.sobre-subtitulo {
+    display: block;
+    margin-bottom: 8px;
+    color: #3970b8;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.sobre-historia h2,
+.sobre-secao-titulo h2 {
+    margin: 0 0 10px;
+    color: #173b70;
+    font-size: 27px;
+}
+
+.sobre-historia p,
+.sobre-secao-titulo p {
+    color: #526176;
+    line-height: 1.7;
+}
+
+.sobre-faq,
+.sobre-contato {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 22px 64px;
+}
+
+.sobre-secao-titulo {
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+.sobre-faq details {
+    margin-bottom: 12px;
+    padding: 18px 20px;
+    border: 1px solid #e1eaf7;
+    border-radius: 14px;
+    background: #fff;
+    color: #173b70;
+}
+
+.sobre-faq summary {
+    cursor: pointer;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.sobre-faq details p {
+    padding-top: 12px;
+    color: #526176;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.sobre-contato {
+    padding-bottom: 72px;
+}
+
+.sobre-contato-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.sobre-contato-item {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 18px;
+    border: 1px solid #dce7f6;
+    border-radius: 16px;
+    background: #fff;
+    color: #173b70;
+    text-decoration: none;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.sobre-contato-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(15, 43, 82, .10);
+}
+
+.sobre-contato-icone {
+    display: flex;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: #eaf2ff;
+    color: #1e4f9a;
+}
+
+.sobre-contato-icone svg {
+    width: 22px;
+    height: 22px;
+}
+
+.sobre-contato-item > span:nth-child(2) {
+    min-width: 0;
+    flex: 1;
+}
+
+.sobre-contato-item small,
+.sobre-contato-item strong {
+    display: block;
+}
+
+.sobre-contato-item small {
+    margin-bottom: 4px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.sobre-contato-item strong {
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+
+.sobre-contato-item > svg {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 auto;
+    color: #6483ad;
+}
+
+.pagina-sobre .sobre-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 25px 20px;
+    background: #12366f;
+    color: #fff;
+    text-align: center;
+}
+
+.pagina-sobre .sobre-footer span {
+    color: #cbdcf5;
+    font-size: 13px;
+}
+
+.modo-escuro.pagina-sobre {
+    background: linear-gradient(180deg, #0d2344 0%, #12366f 48%, #0b1d36 48%, #0b1d36 100%);
+    color: #e5edf8;
+}
+
+.modo-escuro.pagina-sobre .sobre-header,
+.modo-escuro.pagina-sobre .sobre-footer {
+    background: #0d2344;
+}
+
+.modo-escuro.pagina-sobre .card-sobre,
+.modo-escuro.pagina-sobre .sobre-faq details,
+.modo-escuro.pagina-sobre .sobre-contato-item {
+    border-color: #29466e;
+    background: #132b4c;
+    color: #e5edf8;
+}
+
+.modo-escuro.pagina-sobre .card-sobre:hover {
+    border-color: #416b9f;
+    background: #17365e;
+}
+
+.modo-escuro.pagina-sobre .card-sobre h2,
+.modo-escuro.pagina-sobre .sobre-historia h2,
+.modo-escuro.pagina-sobre .sobre-secao-titulo h2,
+.modo-escuro.pagina-sobre .sobre-contato-item strong,
+.modo-escuro.pagina-sobre .sobre-faq summary {
+    color: #f1f6ff;
+}
+
+.modo-escuro.pagina-sobre .card-sobre p,
+.modo-escuro.pagina-sobre .sobre-historia p,
+.modo-escuro.pagina-sobre .sobre-secao-titulo p,
+.modo-escuro.pagina-sobre .sobre-faq details p {
+    color: #c3d1e4;
+}
+
+.modo-escuro.pagina-sobre .sobre-icone,
+.modo-escuro.pagina-sobre .sobre-contato-icone {
+    background: #1d416e;
+    color: #bfdbfe;
+}
+
+.modo-escuro.pagina-sobre .sobre-historia {
+    background: #132b4c;
+    color: #e5edf8;
+}
+
+.modo-escuro.pagina-sobre .sobre-subtitulo {
+    color: #93c5fd;
+}
+
+.modo-escuro.pagina-sobre .sobre-contato-item small {
+    color: #a9bdd8;
+}
+
+@media (max-width: 760px) {
+    .pagina-sobre .sobre-conteudo {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sobre-historia {
+        margin: 0 22px 54px;
+    }
+}
+
+@media (max-width: 540px) {
+    .pagina-sobre .sobre-header {
+        padding: 12px 16px;
+    }
+
+    .pagina-sobre .sobre-hero {
+        padding: 48px 20px 65px;
+    }
+
+    .pagina-sobre .sobre-hero p {
+        font-size: 16px;
+    }
+
+    .pagina-sobre .sobre-conteudo {
+        grid-template-columns: 1fr;
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+
+    .pagina-sobre .card-sobre {
+        padding: 23px;
+    }
+
+    .sobre-historia {
+        margin-right: 16px;
+        margin-left: 16px;
+        padding: 23px;
+        align-items: flex-start;
+    }
+
+    .sobre-historia h2,
+    .sobre-secao-titulo h2 {
+        font-size: 23px;
+    }
+
+    .sobre-contato-links {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =====================================================
+   PÁGINA SOBRE - GRADE DE CARTÕES REFINADA
+   ===================================================== */
+.pagina-sobre .sobre-conteudo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    padding-top: 4px;
+}
+
+.sobre-grade-intro {
+    grid-column: 1 / -1;
+    max-width: 720px;
+    margin: 0 auto 8px;
+    padding: 12px 12px 18px;
+    text-align: center;
+}
+
+.sobre-grade-intro h2 {
+    margin: 0 0 10px;
+    color: #173b70;
+    font-size: clamp(24px, 3vw, 30px);
+    line-height: 1.25;
+    letter-spacing: -.5px;
+}
+
+.sobre-grade-intro p {
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.pagina-sobre .card-sobre {
+    min-height: 205px;
+    padding: 28px;
+    border-radius: 20px;
+    box-shadow: 0 5px 18px rgba(15, 43, 82, .055);
+}
+
+.pagina-sobre .card-sobre:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 34px rgba(15, 43, 82, .11);
+}
+
+.pagina-sobre .sobre-icone {
+    width: 50px;
+    height: 50px;
+    margin-bottom: 20px;
+    border: 1px solid #dce9fb;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #f2f7ff, #e5efff);
+    color: #24569b;
+}
+
+.pagina-sobre .card-sobre h2 {
+    font-size: 20px;
+    letter-spacing: -.2px;
+}
+
+.pagina-sobre .card-sobre p {
+    font-size: 15px;
+    line-height: 1.75;
+}
+
+.pagina-sobre .sobre-card-destaque {
+    border-top: 1px solid #d6e5fa;
+    border-left: 4px solid #3b82f6;
+}
+
+.pagina-sobre .sobre-link {
+    margin-top: 18px;
+    padding: 9px 0;
+}
+
+.modo-escuro.pagina-sobre .sobre-grade-intro h2 {
+    color: #f1f6ff;
+}
+
+.modo-escuro.pagina-sobre .sobre-grade-intro p {
+    color: #c3d1e4;
+}
+
+.modo-escuro.pagina-sobre .sobre-icone {
+    border-color: #31527b;
+    background: linear-gradient(145deg, #1d416e, #18385f);
+    color: #bfdbfe;
+}
+
+.modo-escuro.pagina-sobre .sobre-card-destaque {
+    border-top-color: #29466e;
+    border-left-color: #60a5fa;
+}
+
+@media (max-width: 760px) {
+    .pagina-sobre .sobre-conteudo {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .pagina-sobre .card-sobre {
+        min-height: 220px;
+        padding: 22px;
+    }
+}
+
+@media (max-width: 540px) {
+    .pagina-sobre .sobre-conteudo {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .sobre-grade-intro {
+        padding: 8px 4px 14px;
+    }
+
+    .pagina-sobre .card-sobre {
+        min-height: 0;
+        padding: 23px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pagina-sobre .card-sobre {
+        transition: none;
+    }
+}
+
+
+
+/* =====================================================
+   PÁGINA SOBRE - PALETA AZUL MAIS VIVA
+   ===================================================== */
+.pagina-sobre {
+    background: linear-gradient(
+        180deg,
+        #0756d8 0%,
+        #087ff5 48%,
+        #f3f8ff 48%,
+        #f3f8ff 100%
+    );
+}
+
+.pagina-sobre .sobre-header,
+.pagina-sobre .sobre-footer {
+    background: #0647bd;
+}
+
+.pagina-sobre .sobre-header .icon-button {
+    background: #0878ed;
+    color: #fff;
+}
+
+.pagina-sobre .sobre-hero {
+    background: transparent;
+}
+
+.sobre-etiqueta {
+    border-color: rgba(255,255,255,.38);
+    background: rgba(255,255,255,.16);
+    color: #fff;
+}
+
+.pagina-sobre .sobre-hero p {
+    color: #eaf5ff;
+}
+
+.sobre-hero-link {
+    color: #0756d8;
+    box-shadow: 0 7px 20px rgba(0, 39, 120, .18);
+}
+
+.sobre-hero-link:hover {
+    color: #0346b5;
+}
+
+.pagina-sobre .card-sobre {
+    border-color: #d5e7ff;
+}
+
+.pagina-sobre .card-sobre:hover {
+    border-color: #83bdff;
+}
+
+.pagina-sobre .sobre-icone,
+.pagina-sobre .sobre-contato-icone {
+    border-color: #c6e1ff;
+    background: linear-gradient(145deg, #eaf5ff, #d5eaff);
+    color: #0868e8;
+}
+
+.pagina-sobre .card-sobre h2,
+.sobre-grade-intro h2,
+.sobre-historia h2,
+.sobre-secao-titulo h2 {
+    color: #073b91;
+}
+
+.pagina-sobre .sobre-card-destaque {
+    border-left-color: #087bff;
+}
+
+.pagina-sobre .sobre-link,
+.pagina-sobre .sobre-contato-item > svg {
+    color: #0868e8;
+}
+
+.sobre-subtitulo {
+    color: #0873e8;
+}
+
+.sobre-historia {
+    border: 1px solid #c8e2ff;
+    background: linear-gradient(115deg, #e4f2ff, #d4eaff);
+    color: #073b91;
+}
+
+.sobre-historia-icone {
+    background: linear-gradient(145deg, #087bff, #0756d8);
+    box-shadow: 0 7px 18px rgba(7, 86, 216, .22);
+}
+
+.sobre-faq details {
+    border-color: #d5e7ff;
+}
+
+.sobre-faq summary {
+    color: #073b91;
+}
+
+.sobre-contato-item {
+    border-color: #d5e7ff;
+}
+
+.sobre-contato-item:hover {
+    border-color: #8bc3ff;
+    box-shadow: 0 10px 24px rgba(7, 86, 216, .12);
+}
+
+.pagina-sobre .sobre-footer span {
+    color: #dceeff;
+}
+
+.modo-escuro.pagina-sobre {
+    background: linear-gradient(
+        180deg,
+        #063b9b 0%,
+        #0756bd 48%,
+        #071b36 48%,
+        #071b36 100%
+    );
+}
+
+.modo-escuro.pagina-sobre .sobre-header,
+.modo-escuro.pagina-sobre .sobre-footer {
+    background: #052e78;
+}
+
+.modo-escuro.pagina-sobre .sobre-header .icon-button {
+    background: #0878ed;
+}
+
+.modo-escuro.pagina-sobre .sobre-icone,
+.modo-escuro.pagina-sobre .sobre-contato-icone {
+    border-color: #2869b5;
+    background: linear-gradient(145deg, #164f9a, #103d7a);
+    color: #d9edff;
+}
+
+.modo-escuro.pagina-sobre .sobre-card-destaque {
+    border-left-color: #29a5ff;
+}
+
+.modo-escuro.pagina-sobre .sobre-subtitulo {
+    color: #67bdff;
+}
+
+.modo-escuro.pagina-sobre .sobre-historia {
+    border-color: #24558e;
+    background: linear-gradient(115deg, #123c70, #0d315e);
+}
+
+.modo-escuro.pagina-sobre .sobre-historia-icone {
+    background: linear-gradient(145deg, #168cff, #0862d9);
+}
+
+.modo-escuro.pagina-sobre .sobre-link,
+.modo-escuro.pagina-sobre .sobre-contato-item > svg {
+    color: #69bdff;
+}
+
+.modo-escuro.pagina-sobre .sobre-faq details {
+    border-color: #24558e;
+}
+
+.modo-escuro.pagina-sobre .sobre-contato-item:hover {
+    border-color: #3989d8;
+}
+
+
+/* PÁGINA SOBRE - GRADIENTES CLARO E ESCURO */
+.pagina-sobre {
+    background: linear-gradient(
+        180deg,
+        #edf5ff 0%,
+        #d8e8ff 52%,
+        #bfd7f5 100%
+    );
+}
+
+.modo-escuro.pagina-sobre {
+    background: linear-gradient(
+        180deg,
+        #4169e1 0%,
+        #2454a6 52%,
+        #12366f 100%
+    );
+}
+
+
+/* PÁGINA SOBRE - CARTÕES AZUIS NO MODO ESCURO */
+.modo-escuro.pagina-sobre .card-sobre,
+.modo-escuro.pagina-sobre .sobre-faq details,
+.modo-escuro.pagina-sobre .sobre-contato-item {
+    border-color: #3978c4;
+    background: #174b8a;
+}
+
+.modo-escuro.pagina-sobre .card-sobre:hover {
+    border-color: #60a5fa;
+    background: #1d5ca8;
+}
+
+.modo-escuro.pagina-sobre .sobre-historia {
+    border-color: #3978c4;
+    background: linear-gradient(115deg, #1b5595, #16457f);
+}
+
+.modo-escuro.pagina-sobre .sobre-icone,
+.modo-escuro.pagina-sobre .sobre-contato-icone {
+    border-color: #4b8bd3;
+    background: linear-gradient(145deg, #2367ad, #1b5595);
+    color: #eaf5ff;
+}
+
+
+/* PÁGINA MATÉRIAS - GRADE E PROGRESSO */
+/* Remove as esferas decorativas apenas da página Matérias. */
+.pagina-materias .hero::before,
+.pagina-materias .hero::after {
+    content: none;
+    display: none;
+}
+.pagina-materias .hero {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 46px 20px 65px;
+}
+
+.pagina-materias .materias {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    max-width: 900px;
+    margin: 34px auto 0;
+}
+
+.pagina-materias .materia-item {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pagina-materias .materia-botao {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 142px;
+    padding: 20px 18px 28px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    background: #1E3A8A;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(15, 35, 75, 0.13);
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pagina-materias .materia-botao:hover:not(:disabled) {
+    background: #294ec5;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(15, 35, 75, 0.18);
+}
+
+.pagina-materias .materia-botao > svg {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+}
+
+.pagina-materias .materia-nome {
+    line-height: 1.35;
+}
+
+.pagina-materias .materia-barra {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 5px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.pagina-materias .materia-barra > span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: 0 5px 5px 0;
+    background: #FFD54F;
+    transition: width 0.45s ease;
+}
+
+.pagina-materias .materia-barra-sem-dados {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.pagina-materias .materia-status {
+    min-height: 17px;
+    color: #53627a;
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.pagina-materias .materia-indisponivel,
+.pagina-materias .materia-indisponivel:disabled {
+    cursor: not-allowed;
+    opacity: 0.72;
+    background: #38547f;
+    box-shadow: none;
+}
+
+.pagina-materias .materia-selo {
+    display: inline-block;
+    padding: 4px 9px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.12);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.modo-escuro.pagina-materias .materia-status {
+    color: #dbeafe;
+}
+
+.modo-escuro.pagina-materias .materia-botao {
+    background: #1E3A8A;
+}
+
+.modo-escuro.pagina-materias .materia-botao:hover:not(:disabled) {
+    background: #294ec5;
+}
+
+.modo-escuro.pagina-materias .materia-indisponivel,
+.modo-escuro.pagina-materias .materia-indisponivel:disabled {
+    background: #254875;
+}
+
+@media (max-width: 600px) {
+    .pagina-materias .hero {
+        padding: 34px 15px 50px;
+    }
+
+    .pagina-materias .materias {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        margin-top: 28px;
+    }
+
+    .pagina-materias .materia-botao {
+        min-height: 118px;
+    }
+}
+
+
+/* =====================================================
+   PÁGINA GEOMETRIA - NAVEGAÇÃO POR CONTEÚDO
+   ===================================================== */
+.pagina-geometria .geometria-conteudo {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 22px 20px 70px;
+}
+
+.pagina-geometria .geometria-navegacao {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 560px;
+    margin: 0 auto 24px;
+}
+
+.pagina-geometria .geometria-botao-topico {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 1;
+    max-width: 62px;
+    justify-self: center;
+    border: 1px solid #c9dcf7;
+    border-radius: 14px;
+    background: #e8f1ff;
+    color: #1e4f9a;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.pagina-geometria .geometria-botao-topico svg {
+    width: 25px;
+    height: 25px;
+    stroke-width: 2;
+}
+
+.pagina-geometria .geometria-botao-topico:hover {
+    transform: translateY(-2px);
+    background: #d5e7ff;
+    box-shadow: 0 5px 12px rgba(30, 79, 154, .12);
+}
+
+.pagina-geometria .geometria-botao-topico.ativo {
+    border-color: #1e56ad;
+    background: #1e56ad;
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(30, 86, 173, .22);
+}
+
+.pagina-geometria .geometria-paineis {
+    min-height: 0;
+}
+
+.pagina-geometria .geometria-painel[hidden] {
+    display: none !important;
+}
+
+.pagina-geometria .geometria-painel {
+    padding: 26px;
+    border: 1px solid #dce8f8;
+    border-left: 5px solid #4169e1;
+    border-radius: 18px;
+    background: #fff;
+    color: #334155;
+    box-shadow: 0 7px 20px rgba(15, 43, 82, .07);
+}
+
+.pagina-geometria .geometria-painel > h2 {
+    margin: 0 0 12px;
+    color: #1e3a8a;
+    font-size: 25px;
+}
+
+.pagina-geometria .geometria-painel > p {
+    margin: 0 0 20px;
+    color: #526176;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.pagina-geometria .geometria-exemplo {
+    margin-top: 13px;
+    padding: 17px 18px;
+    border-radius: 13px;
+    background: #eef4ff;
+}
+
+.pagina-geometria .geometria-exemplo h3 {
+    margin: 0 0 7px;
+    color: #1e4f9a;
+    font-size: 16px;
+}
+
+.pagina-geometria .geometria-exemplo p {
+    margin: 0;
+    color: #475569;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+.pagina-geometria .geometria-exemplo p + p {
+    margin-top: 7px;
+}
+
+.modo-escuro.pagina-geometria .geometria-botao-topico {
+    border-color: #315782;
+    background: #17365e;
+    color: #dbeafe;
+}
+
+.modo-escuro.pagina-geometria .geometria-botao-topico:hover {
+    background: #204a7c;
+}
+
+.modo-escuro.pagina-geometria .geometria-botao-topico.ativo {
+    border-color: #60a5fa;
+    background: #1d5ca8;
+    color: #fff;
+}
+
+.modo-escuro.pagina-geometria .geometria-painel {
+    border-color: #29466e;
+    border-left-color: #60a5fa;
+    background: #132b4c;
+    color: #e5edf8;
+}
+
+.modo-escuro.pagina-geometria .geometria-painel > h2 {
+    color: #bfdbfe;
+}
+
+.modo-escuro.pagina-geometria .geometria-painel > p {
+    color: #d0dced;
+}
+
+.modo-escuro.pagina-geometria .geometria-exemplo {
+    background: #1b3b65;
+}
+
+.modo-escuro.pagina-geometria .geometria-exemplo h3 {
+    color: #93c5fd;
+}
+
+.modo-escuro.pagina-geometria .geometria-exemplo p {
+    color: #e1eaf6;
+}
+
+@media (max-width: 480px) {
+    .pagina-geometria .geometria-conteudo {
+        padding: 18px 14px 55px;
+    }
+
+    .pagina-geometria .geometria-navegacao {
+        gap: 8px;
+        margin-bottom: 19px;
+    }
+
+    .pagina-geometria .geometria-botao-topico {
+        max-width: 54px;
+        border-radius: 12px;
+    }
+
+    .pagina-geometria .geometria-botao-topico svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .pagina-geometria .geometria-painel {
+        padding: 20px 17px;
+    }
+
+    .pagina-geometria .geometria-painel > h2 {
+        font-size: 22px;
+    }
+}
+
+
+/* =====================================================
+   PÁGINA BÁSICO - NAVEGAÇÃO POR OPERAÇÃO
+   ===================================================== */
+.pagina-basico-interativa .pagina-basico {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 22px 20px 70px;
+}
+
+.pagina-basico-interativa .basico-navegacao {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 360px;
+    margin: 0 auto 24px;
+}
+
+.pagina-basico-interativa .basico-botao-topico {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 1;
+    max-width: 62px;
+    justify-self: center;
+    border: 1px solid #c9dcf7;
+    border-radius: 14px;
+    background: #e8f1ff;
+    color: #1e4f9a;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.pagina-basico-interativa .basico-botao-topico svg {
+    width: 25px;
+    height: 25px;
+    stroke-width: 2;
+}
+
+.pagina-basico-interativa .basico-botao-topico:hover {
+    transform: translateY(-2px);
+    background: #d5e7ff;
+    box-shadow: 0 5px 12px rgba(30, 79, 154, .12);
+}
+
+.pagina-basico-interativa .basico-botao-topico.ativo {
+    border-color: #1e56ad;
+    background: #1e56ad;
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(30, 86, 173, .22);
+}
+
+.pagina-basico-interativa .basico-painel[hidden] {
+    display: none !important;
+}
+
+.pagina-basico-interativa .basico-painel {
+    padding: 26px;
+    border: 1px solid #dce8f8;
+    border-left: 5px solid #4169e1;
+    border-radius: 18px;
+    background: #fff;
+    color: #334155;
+    box-shadow: 0 7px 20px rgba(15, 43, 82, .07);
+}
+
+.pagina-basico-interativa .basico-painel > p {
+    margin: 0 0 20px;
+    color: #526176;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.pagina-basico-interativa .basico-painel .operacao-titulo {
+    margin-bottom: 15px;
+}
+
+.pagina-basico-interativa .basico-painel .operacao-titulo h2 {
+    color: #1e3a8a;
+}
+
+.pagina-basico-interativa .basico-painel .operacao-titulo svg {
+    color: #4169e1;
+}
+
+.pagina-basico-interativa .basico-painel .exemplo-operacao {
+    margin-top: 22px;
+    background: #eef4ff;
+}
+
+.pagina-basico-interativa .basico-painel .exemplo-operacao span,
+.pagina-basico-interativa .basico-painel .exemplo-operacao strong {
+    color: #1e4f9a;
+}
+
+.pagina-basico-interativa .basico-painel .exemplo-operacao p {
+    color: #475569;
+}
+
+.modo-escuro.pagina-basico-interativa .basico-botao-topico {
+    border-color: #315782;
+    background: #17365e;
+    color: #dbeafe;
+}
+
+.modo-escuro.pagina-basico-interativa .basico-botao-topico:hover {
+    background: #204a7c;
+}
+
+.modo-escuro.pagina-basico-interativa .basico-botao-topico.ativo {
+    border-color: #60a5fa;
+    background: #1d5ca8;
+    color: #fff;
+}
+
+.modo-escuro.pagina-basico-interativa .basico-painel {
+    border-color: #29466e;
+    border-left-color: #60a5fa;
+    background: #132b4c;
+    color: #e5edf8;
+}
+
+.modo-escuro.pagina-basico-interativa .basico-painel .operacao-titulo h2,
+.modo-escuro.pagina-basico-interativa .basico-painel .operacao-titulo svg {
+    color: #bfdbfe;
+}
+
+.modo-escuro.pagina-basico-interativa .basico-painel > p {
+    color: #d0dced;
+}
+
+.modo-escuro.pagina-basico-interativa .basico-painel .exemplo-operacao {
+    background: #1b3b65;
+}
+
+.modo-escuro.pagina-basico-interativa .basico-painel .exemplo-operacao span,
+.modo-escuro.pagina-basico-interativa .basico-painel .exemplo-operacao strong {
+    color: #93c5fd;
+}
+
+.modo-escuro.pagina-basico-interativa .basico-painel .exemplo-operacao p {
+    color: #e1eaf6;
+}
+
+@media (max-width: 480px) {
+    .pagina-basico-interativa .pagina-basico {
+        padding: 18px 14px 55px;
+    }
+
+    .pagina-basico-interativa .basico-navegacao {
+        gap: 8px;
+        margin-bottom: 19px;
+    }
+
+    .pagina-basico-interativa .basico-botao-topico {
+        max-width: 54px;
+        border-radius: 12px;
+    }
+
+    .pagina-basico-interativa .basico-botao-topico svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .pagina-basico-interativa .basico-painel {
+        padding: 20px 17px;
+    }
+}
+
+
+/* APRENDER GEOMETRIA - ATIVIDADES NA MESMA PÁGINA */
+.pagina-aprender-geometria .aprender-geometria-conteudo {
+    width: min(100% - 32px, 1000px);
+    margin: 0 auto 40px;
+}
+
+.pagina-aprender-geometria .titulo-operacoes {
+    text-align: center;
+    margin: 28px 12px 18px;
+}
+
+.pagina-aprender-geometria .geometria-topicos {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin: 20px auto 16px;
+}
+
+.pagina-aprender-geometria .geometria-topicos button {
+    min-width: 0;
+    min-height: 66px;
+    padding: 9px 6px;
+    border-radius: 10px;
+    background: #1E3A8A;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 12px;
+    line-height: 1.2;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+.pagina-aprender-geometria .geometria-topicos button svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.pagina-aprender-geometria .geometria-topicos button span {
+    display: block;
+}
+
+.pagina-aprender-geometria .geometria-topicos button:hover,
+.pagina-aprender-geometria .geometria-topicos button.ativo {
+    background: #294ec5;
+    transform: translateY(-2px);
+}
+
+.pagina-aprender-geometria .geometria-topicos button.ativo {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+.pagina-aprender-geometria .mensagem-geometria {
+    text-align: center;
+    color: #52627a;
+    margin: 14px 0;
+    font-size: 14px;
+}
+
+.pagina-aprender-geometria .geometria-exercicios {
+    margin-top: 18px;
+}
+
+.pagina-aprender-geometria .geometria-exercicios[hidden] {
+    display: none !important;
+}
+
+.pagina-aprender-geometria .geometria-regra-xp {
+    margin: 8px 0 18px;
+    text-align: center;
+    font-size: 14px;
+    color: #52627a;
+}
+
+.modo-escuro.pagina-aprender-geometria .mensagem-geometria,
+.modo-escuro.pagina-aprender-geometria .geometria-regra-xp {
+    color: #cbdaf0;
+}
+
+@media (max-width: 700px) {
+    .pagina-aprender-geometria .geometria-topicos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .pagina-aprender-geometria .geometria-topicos button {
+        min-height: 58px;
+        font-size: 12px;
+    }
+}
+
+@media (min-width: 701px) and (max-width: 900px) {
+    .pagina-aprender-geometria .geometria-topicos {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+
+/* APRENDER BÁSICO - QUATRO OPERAÇÕES NA MESMA PÁGINA */
+.pagina-aprender-basico .aprender-basico-conteudo {
+    width: min(100% - 32px, 1000px);
+    margin: 0 auto 40px;
+}
+
+.pagina-aprender-basico .titulo-operacoes {
+    text-align: center;
+    margin: 28px 12px 18px;
+}
+
+.pagina-aprender-basico .operacoes-topicos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 900px;
+    margin: 20px auto 16px;
+}
+
+.pagina-aprender-basico .operacoes-topicos button {
+    min-width: 0;
+    min-height: 66px;
+    padding: 9px 6px;
+    border: none;
+    border-radius: 10px;
+    background: #1E3A8A;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    transition: 0.3s;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+.pagina-aprender-basico .operacoes-topicos button svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    stroke-width: 2.5;
+    margin-bottom: 5px;
+}
+
+.pagina-aprender-basico .operacoes-topicos button span {
+    display: block;
+}
+
+.pagina-aprender-basico .operacoes-topicos button:hover,
+.pagina-aprender-basico .operacoes-topicos button.ativo {
+    background: #294ec5;
+    transform: translateY(-2px);
+}
+
+.pagina-aprender-basico .operacoes-topicos button.ativo {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+.pagina-aprender-basico .mensagem-aprender-basico {
+    text-align: center;
+    color: #52627a;
+    margin: 14px 0;
+    font-size: 14px;
+}
+
+.pagina-aprender-basico .basico-exercicios {
+    margin-top: 18px;
+}
+
+.pagina-aprender-basico .basico-exercicios[hidden] {
+    display: none !important;
+}
+
+.modo-escuro.pagina-aprender-basico .mensagem-aprender-basico {
+    color: #cbdaf0;
+}
+
+@media (min-width: 701px) and (max-width: 900px) {
+    .pagina-aprender-basico .operacoes-topicos {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .pagina-aprender-basico .operacoes-topicos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .pagina-aprender-basico .operacoes-topicos button {
+        min-height: 58px;
+        font-size: 12px;
+    }
+}
+
+
+/* =====================================================
+   PÁGINA ÁLGEBRA - NAVEGAÇÃO POR CONTEÚDO
+   ===================================================== */
+.pagina-algebra .pagina-algebra-conteudo {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 22px 20px 70px;
+}
+
+.pagina-algebra .algebra-navegacao {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 560px;
+    margin: 0 auto 24px;
+}
+
+.pagina-algebra .algebra-botao-topico {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 1;
+    max-width: 62px;
+    justify-self: center;
+    border: 1px solid #c9dcf7;
+    border-radius: 14px;
+    background: #e8f1ff;
+    color: #1e4f9a;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.pagina-algebra .algebra-botao-topico svg {
+    width: 25px;
+    height: 25px;
+    stroke-width: 2;
+}
+
+.pagina-algebra .algebra-botao-topico:hover {
+    transform: translateY(-2px);
+    background: #d5e7ff;
+    box-shadow: 0 5px 12px rgba(30, 79, 154, .12);
+}
+
+.pagina-algebra .algebra-botao-topico.ativo {
+    border-color: #1e56ad;
+    background: #1e56ad;
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(30, 86, 173, .22);
+}
+
+.pagina-algebra .algebra-painel[hidden] {
+    display: none !important;
+}
+
+.pagina-algebra .algebra-painel {
+    padding: 26px;
+    border: 1px solid #dce8f8;
+    border-left: 5px solid #4169e1;
+    border-radius: 18px;
+    background: #fff;
+    color: #334155;
+    box-shadow: 0 7px 20px rgba(15, 43, 82, .07);
+}
+
+.pagina-algebra .algebra-painel > h2 {
+    margin: 0 0 12px;
+    color: #1e3a8a;
+    font-size: 25px;
+}
+
+.pagina-algebra .algebra-painel > p {
+    margin: 0 0 20px;
+    color: #526176;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.pagina-algebra .algebra-exemplo {
+    margin-top: 13px;
+    padding: 17px 18px;
+    border-radius: 13px;
+    background: #eef4ff;
+}
+
+.pagina-algebra .algebra-exemplo h3 {
+    margin: 0 0 7px;
+    color: #1e4f9a;
+    font-size: 16px;
+}
+
+.pagina-algebra .algebra-exemplo p {
+    margin: 0;
+    color: #475569;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+.pagina-algebra .algebra-exemplo p + p {
+    margin-top: 7px;
+}
+
+.modo-escuro.pagina-algebra .algebra-botao-topico {
+    border-color: #315782;
+    background: #17365e;
+    color: #dbeafe;
+}
+
+.modo-escuro.pagina-algebra .algebra-botao-topico:hover {
+    background: #204a7c;
+}
+
+.modo-escuro.pagina-algebra .algebra-botao-topico.ativo {
+    border-color: #60a5fa;
+    background: #1d5ca8;
+    color: #fff;
+}
+
+.modo-escuro.pagina-algebra .algebra-painel {
+    border-color: #29466e;
+    border-left-color: #60a5fa;
+    background: #132b4c;
+    color: #e5edf8;
+}
+
+.modo-escuro.pagina-algebra .algebra-painel > h2 {
+    color: #bfdbfe;
+}
+
+.modo-escuro.pagina-algebra .algebra-painel > p {
+    color: #d0dced;
+}
+
+.modo-escuro.pagina-algebra .algebra-exemplo {
+    background: #1b3b65;
+}
+
+.modo-escuro.pagina-algebra .algebra-exemplo h3 {
+    color: #93c5fd;
+}
+
+.modo-escuro.pagina-algebra .algebra-exemplo p {
+    color: #e1eaf6;
+}
+
+@media (max-width: 480px) {
+    .pagina-algebra .pagina-algebra-conteudo {
+        padding: 18px 14px 55px;
+    }
+
+    .pagina-algebra .algebra-navegacao {
+        gap: 8px;
+        margin-bottom: 19px;
+    }
+
+    .pagina-algebra .algebra-botao-topico {
+        max-width: 54px;
+        border-radius: 12px;
+    }
+
+    .pagina-algebra .algebra-botao-topico svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .pagina-algebra .algebra-painel {
+        padding: 20px 17px;
+    }
+
+    .pagina-algebra .algebra-painel > h2 {
+        font-size: 22px;
+    }
+}
+
+
+/* APRENDER ÁLGEBRA - MESMO PADRÃO VISUAL DA APRENDER GEOMETRIA */
+.pagina-aprender-algebra .aprender-geometria-conteudo {
+    width: min(100% - 32px, 1000px);
+    margin: 0 auto 40px;
+}
+
+.pagina-aprender-algebra .geometria-topicos {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin: 20px auto 16px;
+}
+
+.pagina-aprender-algebra .geometria-topicos button {
+    min-width: 0;
+    min-height: 66px;
+    padding: 9px 6px;
+    border-radius: 10px;
+    background: #1E3A8A;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 12px;
+    line-height: 1.2;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+.pagina-aprender-algebra .geometria-topicos button svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.pagina-aprender-algebra .geometria-topicos button span {
+    display: block;
+}
+
+.pagina-aprender-algebra .geometria-topicos button:hover,
+.pagina-aprender-algebra .geometria-topicos button.ativo {
+    background: #294ec5;
+    transform: translateY(-2px);
+}
+
+.pagina-aprender-algebra .geometria-topicos button.ativo {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+.pagina-aprender-algebra .mensagem-geometria,
+.pagina-aprender-algebra .geometria-regra-xp {
+    text-align: center;
+    color: #52627a;
+    margin: 14px 0;
+    font-size: 14px;
+}
+
+.pagina-aprender-algebra .geometria-exercicios {
+    margin-top: 18px;
+}
+
+.pagina-aprender-algebra .geometria-exercicios[hidden] {
+    display: none !important;
+}
+
+.modo-escuro.pagina-aprender-algebra .mensagem-geometria,
+.modo-escuro.pagina-aprender-algebra .geometria-regra-xp {
+    color: #cbdaf0;
+}
+
+@media (max-width: 700px) {
+    .pagina-aprender-algebra .geometria-topicos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .pagina-aprender-algebra .geometria-topicos button {
+        min-height: 58px;
+        font-size: 12px;
+    }
+}
+
+@media (min-width: 701px) and (max-width: 900px) {
+    .pagina-aprender-algebra .geometria-topicos {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+
+/* =====================================================
+   PÁGINA FUNÇÕES - NAVEGAÇÃO POR CONTEÚDO
+   ===================================================== */
+.pagina-funcoes .pagina-funcoes-conteudo {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 22px 20px 70px;
+}
+
+.pagina-funcoes .funcoes-navegacao {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 560px;
+    margin: 0 auto 24px;
+}
+
+.pagina-funcoes .funcoes-botao-topico {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 1;
+    max-width: 62px;
+    justify-self: center;
+    border: 1px solid #c9dcf7;
+    border-radius: 14px;
+    background: #e8f1ff;
+    color: #1e4f9a;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.pagina-funcoes .funcoes-botao-topico svg {
+    width: 25px;
+    height: 25px;
+    stroke-width: 2;
+}
+
+.pagina-funcoes .funcoes-botao-topico:hover {
+    transform: translateY(-2px);
+    background: #d5e7ff;
+    box-shadow: 0 5px 12px rgba(30, 79, 154, .12);
+}
+
+.pagina-funcoes .funcoes-botao-topico.ativo {
+    border-color: #1e56ad;
+    background: #1e56ad;
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(30, 86, 173, .22);
+}
+
+.pagina-funcoes .funcoes-painel[hidden] {
+    display: none !important;
+}
+
+.pagina-funcoes .funcoes-painel {
+    padding: 26px;
+    border: 1px solid #dce8f8;
+    border-left: 5px solid #4169e1;
+    border-radius: 18px;
+    background: #fff;
+    color: #334155;
+    box-shadow: 0 7px 20px rgba(15, 43, 82, .07);
+}
+
+.pagina-funcoes .funcoes-painel > h2 {
+    margin: 0 0 12px;
+    color: #1e3a8a;
+    font-size: 25px;
+}
+
+.pagina-funcoes .funcoes-painel > p {
+    margin: 0 0 20px;
+    color: #526176;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.pagina-funcoes .funcoes-exemplo {
+    margin-top: 13px;
+    padding: 17px 18px;
+    border-radius: 13px;
+    background: #eef4ff;
+}
+
+.pagina-funcoes .funcoes-exemplo h3 {
+    margin: 0 0 7px;
+    color: #1e4f9a;
+    font-size: 16px;
+}
+
+.pagina-funcoes .funcoes-exemplo p {
+    margin: 0;
+    color: #475569;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+.pagina-funcoes .funcoes-exemplo p + p {
+    margin-top: 7px;
+}
+
+.modo-escuro.pagina-funcoes .funcoes-botao-topico {
+    border-color: #315782;
+    background: #17365e;
+    color: #dbeafe;
+}
+
+.modo-escuro.pagina-funcoes .funcoes-botao-topico:hover {
+    background: #204a7c;
+}
+
+.modo-escuro.pagina-funcoes .funcoes-botao-topico.ativo {
+    border-color: #60a5fa;
+    background: #1d5ca8;
+    color: #fff;
+}
+
+.modo-escuro.pagina-funcoes .funcoes-painel {
+    border-color: #29466e;
+    border-left-color: #60a5fa;
+    background: #132b4c;
+    color: #e5edf8;
+}
+
+.modo-escuro.pagina-funcoes .funcoes-painel > h2 {
+    color: #bfdbfe;
+}
+
+.modo-escuro.pagina-funcoes .funcoes-painel > p {
+    color: #d0dced;
+}
+
+.modo-escuro.pagina-funcoes .funcoes-exemplo {
+    background: #1b3b65;
+}
+
+.modo-escuro.pagina-funcoes .funcoes-exemplo h3 {
+    color: #93c5fd;
+}
+
+.modo-escuro.pagina-funcoes .funcoes-exemplo p {
+    color: #e1eaf6;
+}
+
+@media (max-width: 480px) {
+    .pagina-funcoes .pagina-funcoes-conteudo {
+        padding: 18px 14px 55px;
+    }
+
+    .pagina-funcoes .funcoes-navegacao {
+        gap: 8px;
+        margin-bottom: 19px;
+    }
+
+    .pagina-funcoes .funcoes-botao-topico {
+        max-width: 54px;
+        border-radius: 12px;
+    }
+
+    .pagina-funcoes .funcoes-botao-topico svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .pagina-funcoes .funcoes-painel {
+        padding: 20px 17px;
+    }
+
+    .pagina-funcoes .funcoes-painel > h2 {
+        font-size: 22px;
+    }
+}
+
+
+
+
+/* APRENDER FUNÇÕES - MESMO PADRÃO VISUAL DA APRENDER GEOMETRIA */
+.pagina-aprender-funcoes .aprender-geometria-conteudo {
+    width: min(100% - 32px, 1000px);
+    margin: 0 auto 40px;
+}
+
+.pagina-aprender-funcoes .geometria-topicos {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin: 20px auto 16px;
+}
+
+.pagina-aprender-funcoes .geometria-topicos button {
+    min-width: 0;
+    min-height: 66px;
+    padding: 9px 6px;
+    border-radius: 10px;
+    background: #1E3A8A;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 12px;
+    line-height: 1.2;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+.pagina-aprender-funcoes .geometria-topicos button svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.pagina-aprender-funcoes .geometria-topicos button span {
+    display: block;
+}
+
+.pagina-aprender-funcoes .geometria-topicos button:hover,
+.pagina-aprender-funcoes .geometria-topicos button.ativo {
+    background: #294ec5;
+    transform: translateY(-2px);
+}
+
+.pagina-aprender-funcoes .geometria-topicos button.ativo {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+.pagina-aprender-funcoes .mensagem-geometria,
+.pagina-aprender-funcoes .geometria-regra-xp {
+    text-align: center;
+    color: #52627a;
+    margin: 14px 0;
+    font-size: 14px;
+}
+
+.pagina-aprender-funcoes .geometria-exercicios {
+    margin-top: 18px;
+}
+
+.pagina-aprender-funcoes .geometria-exercicios[hidden] {
+    display: none !important;
+}
+
+.modo-escuro.pagina-aprender-funcoes .mensagem-geometria,
+.modo-escuro.pagina-aprender-funcoes .geometria-regra-xp {
+    color: #cbdaf0;
+}
+
+@media (max-width: 700px) {
+    .pagina-aprender-funcoes .geometria-topicos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .pagina-aprender-funcoes .geometria-topicos button {
+        min-height: 58px;
+        font-size: 12px;
+    }
+}
+
+@media (min-width: 701px) and (max-width: 900px) {
+    .pagina-aprender-funcoes .geometria-topicos {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+
+
+/* FRAÇÕES E DECIMAIS - MESMO PADRÃO VISUAL DE FUNÇÕES */
+/* =====================================================
+   PÁGINA FUNÇÕES - NAVEGAÇÃO POR CONTEÚDO
+   ===================================================== */
+.pagina-fracoes .pagina-fracoes-conteudo {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 22px 20px 70px;
+}
+
+.pagina-fracoes .fracoes-navegacao {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 560px;
+    margin: 0 auto 24px;
+}
+
+.pagina-fracoes .fracoes-botao-topico {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 1;
+    max-width: 62px;
+    justify-self: center;
+    border: 1px solid #c9dcf7;
+    border-radius: 14px;
+    background: #e8f1ff;
+    color: #1e4f9a;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.pagina-fracoes .fracoes-botao-topico svg {
+    width: 25px;
+    height: 25px;
+    stroke-width: 2;
+}
+
+.pagina-fracoes .fracoes-botao-topico:hover {
+    transform: translateY(-2px);
+    background: #d5e7ff;
+    box-shadow: 0 5px 12px rgba(30, 79, 154, .12);
+}
+
+.pagina-fracoes .fracoes-botao-topico.ativo {
+    border-color: #1e56ad;
+    background: #1e56ad;
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(30, 86, 173, .22);
+}
+
+.pagina-fracoes .fracoes-painel[hidden] {
+    display: none !important;
+}
+
+.pagina-fracoes .fracoes-painel {
+    padding: 26px;
+    border: 1px solid #dce8f8;
+    border-left: 5px solid #4169e1;
+    border-radius: 18px;
+    background: #fff;
+    color: #334155;
+    box-shadow: 0 7px 20px rgba(15, 43, 82, .07);
+}
+
+.pagina-fracoes .fracoes-painel > h2 {
+    margin: 0 0 12px;
+    color: #1e3a8a;
+    font-size: 25px;
+}
+
+.pagina-fracoes .fracoes-painel > p {
+    margin: 0 0 20px;
+    color: #526176;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.pagina-fracoes .fracoes-exemplo {
+    margin-top: 13px;
+    padding: 17px 18px;
+    border-radius: 13px;
+    background: #eef4ff;
+}
+
+.pagina-fracoes .fracoes-exemplo h3 {
+    margin: 0 0 7px;
+    color: #1e4f9a;
+    font-size: 16px;
+}
+
+.pagina-fracoes .fracoes-exemplo p {
+    margin: 0;
+    color: #475569;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+.pagina-fracoes .fracoes-exemplo p + p {
+    margin-top: 7px;
+}
+
+.modo-escuro.pagina-fracoes .fracoes-botao-topico {
+    border-color: #315782;
+    background: #17365e;
+    color: #dbeafe;
+}
+
+.modo-escuro.pagina-fracoes .fracoes-botao-topico:hover {
+    background: #204a7c;
+}
+
+.modo-escuro.pagina-fracoes .fracoes-botao-topico.ativo {
+    border-color: #60a5fa;
+    background: #1d5ca8;
+    color: #fff;
+}
+
+.modo-escuro.pagina-fracoes .fracoes-painel {
+    border-color: #29466e;
+    border-left-color: #60a5fa;
+    background: #132b4c;
+    color: #e5edf8;
+}
+
+.modo-escuro.pagina-fracoes .fracoes-painel > h2 {
+    color: #bfdbfe;
+}
+
+.modo-escuro.pagina-fracoes .fracoes-painel > p {
+    color: #d0dced;
+}
+
+.modo-escuro.pagina-fracoes .fracoes-exemplo {
+    background: #1b3b65;
+}
+
+.modo-escuro.pagina-fracoes .fracoes-exemplo h3 {
+    color: #93c5fd;
+}
+
+.modo-escuro.pagina-fracoes .fracoes-exemplo p {
+    color: #e1eaf6;
+}
+
+@media (max-width: 480px) {
+    .pagina-fracoes .pagina-fracoes-conteudo {
+        padding: 18px 14px 55px;
+    }
+
+    .pagina-fracoes .fracoes-navegacao {
+        gap: 8px;
+        margin-bottom: 19px;
+    }
+
+    .pagina-fracoes .fracoes-botao-topico {
+        max-width: 54px;
+        border-radius: 12px;
+    }
+
+    .pagina-fracoes .fracoes-botao-topico svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .pagina-fracoes .fracoes-painel {
+        padding: 20px 17px;
+    }
+
+    .pagina-fracoes .fracoes-painel > h2 {
+        font-size: 22px;
+    }
+}
+
+
+
+
+
+
+/* POTENCIAÇÃO E RADICIAÇÃO - MESMO PADRÃO VISUAL DE FUNÇÕES */
+/* =====================================================
+   PÁGINA FUNÇÕES - NAVEGAÇÃO POR CONTEÚDO
+   ===================================================== */
+.pagina-potenciacao .pagina-potenciacao-conteudo {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 22px 20px 70px;
+}
+
+.pagina-potenciacao .potenciacao-navegacao {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 560px;
+    margin: 0 auto 24px;
+}
+
+.pagina-potenciacao .potenciacao-botao-topico {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 1;
+    max-width: 62px;
+    justify-self: center;
+    border: 1px solid #c9dcf7;
+    border-radius: 14px;
+    background: #e8f1ff;
+    color: #1e4f9a;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.pagina-potenciacao .potenciacao-botao-topico svg {
+    width: 25px;
+    height: 25px;
+    stroke-width: 2;
+}
+
+.pagina-potenciacao .potenciacao-botao-topico:hover {
+    transform: translateY(-2px);
+    background: #d5e7ff;
+    box-shadow: 0 5px 12px rgba(30, 79, 154, .12);
+}
+
+.pagina-potenciacao .potenciacao-botao-topico.ativo {
+    border-color: #1e56ad;
+    background: #1e56ad;
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(30, 86, 173, .22);
+}
+
+.pagina-potenciacao .potenciacao-painel[hidden] {
+    display: none !important;
+}
+
+.pagina-potenciacao .potenciacao-painel {
+    padding: 26px;
+    border: 1px solid #dce8f8;
+    border-left: 5px solid #4169e1;
+    border-radius: 18px;
+    background: #fff;
+    color: #334155;
+    box-shadow: 0 7px 20px rgba(15, 43, 82, .07);
+}
+
+.pagina-potenciacao .potenciacao-painel > h2 {
+    margin: 0 0 12px;
+    color: #1e3a8a;
+    font-size: 25px;
+}
+
+.pagina-potenciacao .potenciacao-painel > p {
+    margin: 0 0 20px;
+    color: #526176;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.pagina-potenciacao .potenciacao-exemplo {
+    margin-top: 13px;
+    padding: 17px 18px;
+    border-radius: 13px;
+    background: #eef4ff;
+}
+
+.pagina-potenciacao .potenciacao-exemplo h3 {
+    margin: 0 0 7px;
+    color: #1e4f9a;
+    font-size: 16px;
+}
+
+.pagina-potenciacao .potenciacao-exemplo p {
+    margin: 0;
+    color: #475569;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+.pagina-potenciacao .potenciacao-exemplo p + p {
+    margin-top: 7px;
+}
+
+.modo-escuro.pagina-potenciacao .potenciacao-botao-topico {
+    border-color: #315782;
+    background: #17365e;
+    color: #dbeafe;
+}
+
+.modo-escuro.pagina-potenciacao .potenciacao-botao-topico:hover {
+    background: #204a7c;
+}
+
+.modo-escuro.pagina-potenciacao .potenciacao-botao-topico.ativo {
+    border-color: #60a5fa;
+    background: #1d5ca8;
+    color: #fff;
+}
+
+.modo-escuro.pagina-potenciacao .potenciacao-painel {
+    border-color: #29466e;
+    border-left-color: #60a5fa;
+    background: #132b4c;
+    color: #e5edf8;
+}
+
+.modo-escuro.pagina-potenciacao .potenciacao-painel > h2 {
+    color: #bfdbfe;
+}
+
+.modo-escuro.pagina-potenciacao .potenciacao-painel > p {
+    color: #d0dced;
+}
+
+.modo-escuro.pagina-potenciacao .potenciacao-exemplo {
+    background: #1b3b65;
+}
+
+.modo-escuro.pagina-potenciacao .potenciacao-exemplo h3 {
+    color: #93c5fd;
+}
+
+.modo-escuro.pagina-potenciacao .potenciacao-exemplo p {
+    color: #e1eaf6;
+}
+
+@media (max-width: 480px) {
+    .pagina-potenciacao .pagina-potenciacao-conteudo {
+        padding: 18px 14px 55px;
+    }
+
+    .pagina-potenciacao .potenciacao-navegacao {
+        gap: 8px;
+        margin-bottom: 19px;
+    }
+
+    .pagina-potenciacao .potenciacao-botao-topico {
+        max-width: 54px;
+        border-radius: 12px;
+    }
+
+    .pagina-potenciacao .potenciacao-botao-topico svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .pagina-potenciacao .potenciacao-painel {
+        padding: 20px 17px;
+    }
+
+    .pagina-potenciacao .potenciacao-painel > h2 {
+        font-size: 22px;
+    }
+}
+
+
+
+
+
+
+/* APRENDER FRAÇÕES E DECIMAIS - MESMO PADRÃO DAS OUTRAS ATIVIDADES */
+/* APRENDER FUNÇÕES - MESMO PADRÃO VISUAL DA APRENDER GEOMETRIA */
+.pagina-aprender-fracoes .aprender-geometria-conteudo {
+    width: min(100% - 32px, 1000px);
+    margin: 0 auto 40px;
+}
+
+.pagina-aprender-fracoes .geometria-topicos {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin: 20px auto 16px;
+}
+
+.pagina-aprender-fracoes .geometria-topicos button {
+    min-width: 0;
+    min-height: 66px;
+    padding: 9px 6px;
+    border-radius: 10px;
+    background: #1E3A8A;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 12px;
+    line-height: 1.2;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+.pagina-aprender-fracoes .geometria-topicos button svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.pagina-aprender-fracoes .geometria-topicos button span {
+    display: block;
+}
+
+.pagina-aprender-fracoes .geometria-topicos button:hover,
+.pagina-aprender-fracoes .geometria-topicos button.ativo {
+    background: #294ec5;
+    transform: translateY(-2px);
+}
+
+.pagina-aprender-fracoes .geometria-topicos button.ativo {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+.pagina-aprender-fracoes .mensagem-geometria,
+.pagina-aprender-fracoes .geometria-regra-xp {
+    text-align: center;
+    color: #52627a;
+    margin: 14px 0;
+    font-size: 14px;
+}
+
+.pagina-aprender-fracoes .geometria-exercicios {
+    margin-top: 18px;
+}
+
+.pagina-aprender-fracoes .geometria-exercicios[hidden] {
+    display: none !important;
+}
+
+.modo-escuro.pagina-aprender-fracoes .mensagem-geometria,
+.modo-escuro.pagina-aprender-fracoes .geometria-regra-xp {
+    color: #cbdaf0;
+}
+
+@media (max-width: 700px) {
+    .pagina-aprender-fracoes .geometria-topicos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .pagina-aprender-fracoes .geometria-topicos button {
+        min-height: 58px;
+        font-size: 12px;
+    }
+}
+
+@media (min-width: 701px) and (max-width: 900px) {
+    .pagina-aprender-fracoes .geometria-topicos {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+
+
+/* APRENDER POTENCIAÇÃO E RADICIAÇÃO - MESMO PADRÃO DAS OUTRAS ATIVIDADES */
+/* APRENDER FUNÇÕES - MESMO PADRÃO VISUAL DA APRENDER GEOMETRIA */
+.pagina-aprender-potenciacao .aprender-geometria-conteudo {
+    width: min(100% - 32px, 1000px);
+    margin: 0 auto 40px;
+}
+
+.pagina-aprender-potenciacao .geometria-topicos {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin: 20px auto 16px;
+}
+
+.pagina-aprender-potenciacao .geometria-topicos button {
+    min-width: 0;
+    min-height: 66px;
+    padding: 9px 6px;
+    border-radius: 10px;
+    background: #1E3A8A;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 12px;
+    line-height: 1.2;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+.pagina-aprender-potenciacao .geometria-topicos button svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.pagina-aprender-potenciacao .geometria-topicos button span {
+    display: block;
+}
+
+.pagina-aprender-potenciacao .geometria-topicos button:hover,
+.pagina-aprender-potenciacao .geometria-topicos button.ativo {
+    background: #294ec5;
+    transform: translateY(-2px);
+}
+
+.pagina-aprender-potenciacao .geometria-topicos button.ativo {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+.pagina-aprender-potenciacao .mensagem-geometria,
+.pagina-aprender-potenciacao .geometria-regra-xp {
+    text-align: center;
+    color: #52627a;
+    margin: 14px 0;
+    font-size: 14px;
+}
+
+.pagina-aprender-potenciacao .geometria-exercicios {
+    margin-top: 18px;
+}
+
+.pagina-aprender-potenciacao .geometria-exercicios[hidden] {
+    display: none !important;
+}
+
+.modo-escuro.pagina-aprender-potenciacao .mensagem-geometria,
+.modo-escuro.pagina-aprender-potenciacao .geometria-regra-xp {
+    color: #cbdaf0;
+}
+
+@media (max-width: 700px) {
+    .pagina-aprender-potenciacao .geometria-topicos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .pagina-aprender-potenciacao .geometria-topicos button {
+        min-height: 58px;
+        font-size: 12px;
+    }
+}
+
+@media (min-width: 701px) and (max-width: 900px) {
+    .pagina-aprender-potenciacao .geometria-topicos {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+
+
+/* PORCENTAGEM E MATEMÁTICA FINANCEIRA */
+.pagina-porcentagem .pagina-porcentagem-conteudo {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 22px 20px 70px;
+}
+
+.pagina-porcentagem .porcentagem-navegacao {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 560px;
+    margin: 0 auto 24px;
+}
+
+.pagina-porcentagem .porcentagem-botao-topico {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 1;
+    max-width: 62px;
+    justify-self: center;
+    border: 1px solid #c9dcf7;
+    border-radius: 14px;
+    background: #e8f1ff;
+    color: #1e4f9a;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.pagina-porcentagem .porcentagem-botao-topico svg {
+    width: 25px;
+    height: 25px;
+    stroke-width: 2;
+}
+
+.pagina-porcentagem .porcentagem-botao-topico:hover {
+    transform: translateY(-2px);
+    background: #d5e7ff;
+    box-shadow: 0 5px 12px rgba(30, 79, 154, .12);
+}
+
+.pagina-porcentagem .porcentagem-botao-topico.ativo {
+    border-color: #1e56ad;
+    background: #1e56ad;
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(30, 86, 173, .22);
+}
+
+.pagina-porcentagem .porcentagem-painel[hidden] {
+    display: none !important;
+}
+
+.pagina-porcentagem .porcentagem-painel {
+    padding: 26px;
+    border: 1px solid #dce8f8;
+    border-left: 5px solid #4169e1;
+    border-radius: 18px;
+    background: #fff;
+    color: #334155;
+    box-shadow: 0 7px 20px rgba(15, 43, 82, .07);
+}
+
+.pagina-porcentagem .porcentagem-painel > h2 {
+    margin: 0 0 12px;
+    color: #1e3a8a;
+    font-size: 25px;
+}
+
+.pagina-porcentagem .porcentagem-painel > p {
+    margin: 0 0 20px;
+    color: #526176;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.pagina-porcentagem .porcentagem-exemplo {
+    margin-top: 13px;
+    padding: 17px 18px;
+    border-radius: 13px;
+    background: #eef4ff;
+}
+
+.pagina-porcentagem .porcentagem-exemplo h3 {
+    margin: 0 0 7px;
+    color: #1e4f9a;
+    font-size: 16px;
+}
+
+.pagina-porcentagem .porcentagem-exemplo p {
+    margin: 0;
+    color: #475569;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+.pagina-porcentagem .porcentagem-exemplo p + p {
+    margin-top: 7px;
+}
+
+.modo-escuro.pagina-porcentagem .porcentagem-botao-topico {
+    border-color: #315782;
+    background: #17365e;
+    color: #dbeafe;
+}
+
+.modo-escuro.pagina-porcentagem .porcentagem-botao-topico:hover {
+    background: #204a7c;
+}
+
+.modo-escuro.pagina-porcentagem .porcentagem-botao-topico.ativo {
+    border-color: #60a5fa;
+    background: #1d5ca8;
+    color: #fff;
+}
+
+.modo-escuro.pagina-porcentagem .porcentagem-painel {
+    border-color: #29466e;
+    border-left-color: #60a5fa;
+    background: #132b4c;
+    color: #e5edf8;
+}
+
+.modo-escuro.pagina-porcentagem .porcentagem-painel > h2 {
+    color: #bfdbfe;
+}
+
+.modo-escuro.pagina-porcentagem .porcentagem-painel > p {
+    color: #d0dced;
+}
+
+.modo-escuro.pagina-porcentagem .porcentagem-exemplo {
+    background: #1b3b65;
+}
+
+.modo-escuro.pagina-porcentagem .porcentagem-exemplo h3 {
+    color: #93c5fd;
+}
+
+.modo-escuro.pagina-porcentagem .porcentagem-exemplo p {
+    color: #e1eaf6;
+}
+
+@media (max-width: 480px) {
+    .pagina-porcentagem .pagina-porcentagem-conteudo {
+        padding: 18px 14px 55px;
+    }
+
+    .pagina-porcentagem .porcentagem-navegacao {
+        gap: 8px;
+        margin-bottom: 19px;
+    }
+
+    .pagina-porcentagem .porcentagem-botao-topico {
+        max-width: 54px;
+        border-radius: 12px;
+    }
+
+    .pagina-porcentagem .porcentagem-botao-topico svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .pagina-porcentagem .porcentagem-painel {
+        padding: 20px 17px;
+    }
+
+    .pagina-porcentagem .porcentagem-painel > h2 {
+        font-size: 22px;
+    }
+}
+
+
+
+
+
+
+
+/* APRENDER PORCENTAGEM E MATEMÁTICA FINANCEIRA */
+.pagina-aprender-porcentagem .aprender-geometria-conteudo {
+    width: min(100% - 32px, 1000px);
+    margin: 0 auto 40px;
+}
+
+.pagina-aprender-porcentagem .geometria-topicos {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin: 20px auto 16px;
+}
+
+.pagina-aprender-porcentagem .geometria-topicos button {
+    min-width: 0;
+    min-height: 66px;
+    padding: 9px 6px;
+    border-radius: 10px;
+    background: #1E3A8A;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 12px;
+    line-height: 1.2;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+.pagina-aprender-porcentagem .geometria-topicos button svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.pagina-aprender-porcentagem .geometria-topicos button span {
+    display: block;
+}
+
+.pagina-aprender-porcentagem .geometria-topicos button:hover,
+.pagina-aprender-porcentagem .geometria-topicos button.ativo {
+    background: #294ec5;
+    transform: translateY(-2px);
+}
+
+.pagina-aprender-porcentagem .geometria-topicos button.ativo {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+.pagina-aprender-porcentagem .mensagem-geometria,
+.pagina-aprender-porcentagem .geometria-regra-xp {
+    text-align: center;
+    color: #52627a;
+    margin: 14px 0;
+    font-size: 14px;
+}
+
+.pagina-aprender-porcentagem .geometria-exercicios {
+    margin-top: 18px;
+}
+
+.pagina-aprender-porcentagem .geometria-exercicios[hidden] {
+    display: none !important;
+}
+
+.modo-escuro.pagina-aprender-porcentagem .mensagem-geometria,
+.modo-escuro.pagina-aprender-porcentagem .geometria-regra-xp {
+    color: #cbdaf0;
+}
+
+@media (max-width: 700px) {
+    .pagina-aprender-porcentagem .geometria-topicos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .pagina-aprender-porcentagem .geometria-topicos button {
+        min-height: 58px;
+        font-size: 12px;
+    }
+}
+
+@media (min-width: 701px) and (max-width: 900px) {
+    .pagina-aprender-porcentagem .geometria-topicos {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+
+/* ESTATÍSTICA */
+/* ESTATÍSTICA */
+.pagina-estatistica .pagina-estatistica-conteudo {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 22px 20px 70px;
+}
+
+.pagina-estatistica .estatistica-navegacao {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 560px;
+    margin: 0 auto 24px;
+}
+
+.pagina-estatistica .estatistica-botao-topico {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 1;
+    max-width: 62px;
+    justify-self: center;
+    border: 1px solid #c9dcf7;
+    border-radius: 14px;
+    background: #e8f1ff;
+    color: #1e4f9a;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.pagina-estatistica .estatistica-botao-topico svg {
+    width: 25px;
+    height: 25px;
+    stroke-width: 2;
+}
+
+.pagina-estatistica .estatistica-botao-topico:hover {
+    transform: translateY(-2px);
+    background: #d5e7ff;
+    box-shadow: 0 5px 12px rgba(30, 79, 154, .12);
+}
+
+.pagina-estatistica .estatistica-botao-topico.ativo {
+    border-color: #1e56ad;
+    background: #1e56ad;
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(30, 86, 173, .22);
+}
+
+.pagina-estatistica .estatistica-painel[hidden] {
+    display: none !important;
+}
+
+.pagina-estatistica .estatistica-painel {
+    padding: 26px;
+    border: 1px solid #dce8f8;
+    border-left: 5px solid #4169e1;
+    border-radius: 18px;
+    background: #fff;
+    color: #334155;
+    box-shadow: 0 7px 20px rgba(15, 43, 82, .07);
+}
+
+.pagina-estatistica .estatistica-painel > h2 {
+    margin: 0 0 12px;
+    color: #1e3a8a;
+    font-size: 25px;
+}
+
+.pagina-estatistica .estatistica-painel > p {
+    margin: 0 0 20px;
+    color: #526176;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.pagina-estatistica .estatistica-exemplo {
+    margin-top: 13px;
+    padding: 17px 18px;
+    border-radius: 13px;
+    background: #eef4ff;
+}
+
+.pagina-estatistica .estatistica-exemplo h3 {
+    margin: 0 0 7px;
+    color: #1e4f9a;
+    font-size: 16px;
+}
+
+.pagina-estatistica .estatistica-exemplo p {
+    margin: 0;
+    color: #475569;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+.pagina-estatistica .estatistica-exemplo p + p {
+    margin-top: 7px;
+}
+
+.modo-escuro.pagina-estatistica .estatistica-botao-topico {
+    border-color: #315782;
+    background: #17365e;
+    color: #dbeafe;
+}
+
+.modo-escuro.pagina-estatistica .estatistica-botao-topico:hover {
+    background: #204a7c;
+}
+
+.modo-escuro.pagina-estatistica .estatistica-botao-topico.ativo {
+    border-color: #60a5fa;
+    background: #1d5ca8;
+    color: #fff;
+}
+
+.modo-escuro.pagina-estatistica .estatistica-painel {
+    border-color: #29466e;
+    border-left-color: #60a5fa;
+    background: #132b4c;
+    color: #e5edf8;
+}
+
+.modo-escuro.pagina-estatistica .estatistica-painel > h2 {
+    color: #bfdbfe;
+}
+
+.modo-escuro.pagina-estatistica .estatistica-painel > p {
+    color: #d0dced;
+}
+
+.modo-escuro.pagina-estatistica .estatistica-exemplo {
+    background: #1b3b65;
+}
+
+.modo-escuro.pagina-estatistica .estatistica-exemplo h3 {
+    color: #93c5fd;
+}
+
+.modo-escuro.pagina-estatistica .estatistica-exemplo p {
+    color: #e1eaf6;
+}
+
+@media (max-width: 480px) {
+    .pagina-estatistica .pagina-estatistica-conteudo {
+        padding: 18px 14px 55px;
+    }
+
+    .pagina-estatistica .estatistica-navegacao {
+        gap: 8px;
+        margin-bottom: 19px;
+    }
+
+    .pagina-estatistica .estatistica-botao-topico {
+        max-width: 54px;
+        border-radius: 12px;
+    }
+
+    .pagina-estatistica .estatistica-botao-topico svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .pagina-estatistica .estatistica-painel {
+        padding: 20px 17px;
+    }
+
+    .pagina-estatistica .estatistica-painel > h2 {
+        font-size: 22px;
+    }
+}
+
+
+
+
+
+
+
+
+/* APRENDER ESTATÍSTICA */
+/* APRENDER ESTATÍSTICA */
+.pagina-aprender-estatistica .aprender-geometria-conteudo {
+    width: min(100% - 32px, 1000px);
+    margin: 0 auto 40px;
+}
+
+.pagina-aprender-estatistica .geometria-topicos {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin: 20px auto 16px;
+}
+
+.pagina-aprender-estatistica .geometria-topicos button {
+    min-width: 0;
+    min-height: 66px;
+    padding: 9px 6px;
+    border-radius: 10px;
+    background: #1E3A8A;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 12px;
+    line-height: 1.2;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+.pagina-aprender-estatistica .geometria-topicos button svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.pagina-aprender-estatistica .geometria-topicos button span {
+    display: block;
+}
+
+.pagina-aprender-estatistica .geometria-topicos button:hover,
+.pagina-aprender-estatistica .geometria-topicos button.ativo {
+    background: #294ec5;
+    transform: translateY(-2px);
+}
+
+.pagina-aprender-estatistica .geometria-topicos button.ativo {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+.pagina-aprender-estatistica .mensagem-geometria,
+.pagina-aprender-estatistica .geometria-regra-xp {
+    text-align: center;
+    color: #52627a;
+    margin: 14px 0;
+    font-size: 14px;
+}
+
+.pagina-aprender-estatistica .geometria-exercicios {
+    margin-top: 18px;
+}
+
+.pagina-aprender-estatistica .geometria-exercicios[hidden] {
+    display: none !important;
+}
+
+.modo-escuro.pagina-aprender-estatistica .mensagem-geometria,
+.modo-escuro.pagina-aprender-estatistica .geometria-regra-xp {
+    color: #cbdaf0;
+}
+
+@media (max-width: 700px) {
+    .pagina-aprender-estatistica .geometria-topicos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .pagina-aprender-estatistica .geometria-topicos button {
+        min-height: 58px;
+        font-size: 12px;
+    }
+}
+
+@media (min-width: 701px) and (max-width: 900px) {
+    .pagina-aprender-estatistica .geometria-topicos {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+
+
+/* PROBABILIDADE */
+.pagina-probabilidade .pagina-probabilidade-conteudo {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 22px 20px 70px;
+}
+
+.pagina-probabilidade .probabilidade-navegacao {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 560px;
+    margin: 0 auto 24px;
+}
+
+.pagina-probabilidade .probabilidade-botao-topico {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 1;
+    max-width: 62px;
+    justify-self: center;
+    border: 1px solid #c9dcf7;
+    border-radius: 14px;
+    background: #e8f1ff;
+    color: #1e4f9a;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.pagina-probabilidade .probabilidade-botao-topico svg {
+    width: 25px;
+    height: 25px;
+    stroke-width: 2;
+}
+
+.pagina-probabilidade .probabilidade-botao-topico:hover {
+    transform: translateY(-2px);
+    background: #d5e7ff;
+    box-shadow: 0 5px 12px rgba(30, 79, 154, .12);
+}
+
+.pagina-probabilidade .probabilidade-botao-topico.ativo {
+    border-color: #1e56ad;
+    background: #1e56ad;
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(30, 86, 173, .22);
+}
+
+.pagina-probabilidade .probabilidade-painel[hidden] {
+    display: none !important;
+}
+
+.pagina-probabilidade .probabilidade-painel {
+    padding: 26px;
+    border: 1px solid #dce8f8;
+    border-left: 5px solid #4169e1;
+    border-radius: 18px;
+    background: #fff;
+    color: #334155;
+    box-shadow: 0 7px 20px rgba(15, 43, 82, .07);
+}
+
+.pagina-probabilidade .probabilidade-painel > h2 {
+    margin: 0 0 12px;
+    color: #1e3a8a;
+    font-size: 25px;
+}
+
+.pagina-probabilidade .probabilidade-painel > p {
+    margin: 0 0 20px;
+    color: #526176;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.pagina-probabilidade .probabilidade-exemplo {
+    margin-top: 13px;
+    padding: 17px 18px;
+    border-radius: 13px;
+    background: #eef4ff;
+}
+
+.pagina-probabilidade .probabilidade-exemplo h3 {
+    margin: 0 0 7px;
+    color: #1e4f9a;
+    font-size: 16px;
+}
+
+.pagina-probabilidade .probabilidade-exemplo p {
+    margin: 0;
+    color: #475569;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+.pagina-probabilidade .probabilidade-exemplo p + p {
+    margin-top: 7px;
+}
+
+.modo-escuro.pagina-probabilidade .probabilidade-botao-topico {
+    border-color: #315782;
+    background: #17365e;
+    color: #dbeafe;
+}
+
+.modo-escuro.pagina-probabilidade .probabilidade-botao-topico:hover {
+    background: #204a7c;
+}
+
+.modo-escuro.pagina-probabilidade .probabilidade-botao-topico.ativo {
+    border-color: #60a5fa;
+    background: #1d5ca8;
+    color: #fff;
+}
+
+.modo-escuro.pagina-probabilidade .probabilidade-painel {
+    border-color: #29466e;
+    border-left-color: #60a5fa;
+    background: #132b4c;
+    color: #e5edf8;
+}
+
+.modo-escuro.pagina-probabilidade .probabilidade-painel > h2 {
+    color: #bfdbfe;
+}
+
+.modo-escuro.pagina-probabilidade .probabilidade-painel > p {
+    color: #d0dced;
+}
+
+.modo-escuro.pagina-probabilidade .probabilidade-exemplo {
+    background: #1b3b65;
+}
+
+.modo-escuro.pagina-probabilidade .probabilidade-exemplo h3 {
+    color: #93c5fd;
+}
+
+.modo-escuro.pagina-probabilidade .probabilidade-exemplo p {
+    color: #e1eaf6;
+}
+
+@media (max-width: 480px) {
+    .pagina-probabilidade .pagina-probabilidade-conteudo {
+        padding: 18px 14px 55px;
+    }
+
+    .pagina-probabilidade .probabilidade-navegacao {
+        gap: 8px;
+        margin-bottom: 19px;
+    }
+
+    .pagina-probabilidade .probabilidade-botao-topico {
+        max-width: 54px;
+        border-radius: 12px;
+    }
+
+    .pagina-probabilidade .probabilidade-botao-topico svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .pagina-probabilidade .probabilidade-painel {
+        padding: 20px 17px;
+    }
+
+    .pagina-probabilidade .probabilidade-painel > h2 {
+        font-size: 22px;
+    }
+}
+
+
+
+
+
+
+
+
+
+/* APRENDER PROBABILIDADE */
+.pagina-aprender-probabilidade .aprender-geometria-conteudo {
+    width: min(100% - 32px, 1000px);
+    margin: 0 auto 40px;
+}
+
+.pagina-aprender-probabilidade .geometria-topicos {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin: 20px auto 16px;
+}
+
+.pagina-aprender-probabilidade .geometria-topicos button {
+    min-width: 0;
+    min-height: 66px;
+    padding: 9px 6px;
+    border-radius: 10px;
+    background: #1E3A8A;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 12px;
+    line-height: 1.2;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+.pagina-aprender-probabilidade .geometria-topicos button svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.pagina-aprender-probabilidade .geometria-topicos button span {
+    display: block;
+}
+
+.pagina-aprender-probabilidade .geometria-topicos button:hover,
+.pagina-aprender-probabilidade .geometria-topicos button.ativo {
+    background: #294ec5;
+    transform: translateY(-2px);
+}
+
+.pagina-aprender-probabilidade .geometria-topicos button.ativo {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+.pagina-aprender-probabilidade .mensagem-geometria,
+.pagina-aprender-probabilidade .geometria-regra-xp {
+    text-align: center;
+    color: #52627a;
+    margin: 14px 0;
+    font-size: 14px;
+}
+
+.pagina-aprender-probabilidade .geometria-exercicios {
+    margin-top: 18px;
+}
+
+.pagina-aprender-probabilidade .geometria-exercicios[hidden] {
+    display: none !important;
+}
+
+.modo-escuro.pagina-aprender-probabilidade .mensagem-geometria,
+.modo-escuro.pagina-aprender-probabilidade .geometria-regra-xp {
+    color: #cbdaf0;
+}
+
+@media (max-width: 700px) {
+    .pagina-aprender-probabilidade .geometria-topicos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .pagina-aprender-probabilidade .geometria-topicos button {
+        min-height: 58px;
+        font-size: 12px;
+    }
+}
+
+@media (min-width: 701px) and (max-width: 900px) {
+    .pagina-aprender-probabilidade .geometria-topicos {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+
+/* TRIGONOMETRIA */
+/* PROBABILIDADE */
+.pagina-trigonometria .pagina-trigonometria-conteudo {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 22px 20px 70px;
+}
+
+.pagina-trigonometria .trigonometria-navegacao {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 560px;
+    margin: 0 auto 24px;
+}
+
+.pagina-trigonometria .trigonometria-botao-topico {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 1;
+    max-width: 62px;
+    justify-self: center;
+    border: 1px solid #c9dcf7;
+    border-radius: 14px;
+    background: #e8f1ff;
+    color: #1e4f9a;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.pagina-trigonometria .trigonometria-botao-topico svg {
+    width: 25px;
+    height: 25px;
+    stroke-width: 2;
+}
+
+.pagina-trigonometria .trigonometria-botao-topico:hover {
+    transform: translateY(-2px);
+    background: #d5e7ff;
+    box-shadow: 0 5px 12px rgba(30, 79, 154, .12);
+}
+
+.pagina-trigonometria .trigonometria-botao-topico.ativo {
+    border-color: #1e56ad;
+    background: #1e56ad;
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(30, 86, 173, .22);
+}
+
+.pagina-trigonometria .trigonometria-painel[hidden] {
+    display: none !important;
+}
+
+.pagina-trigonometria .trigonometria-painel {
+    padding: 26px;
+    border: 1px solid #dce8f8;
+    border-left: 5px solid #4169e1;
+    border-radius: 18px;
+    background: #fff;
+    color: #334155;
+    box-shadow: 0 7px 20px rgba(15, 43, 82, .07);
+}
+
+.pagina-trigonometria .trigonometria-painel > h2 {
+    margin: 0 0 12px;
+    color: #1e3a8a;
+    font-size: 25px;
+}
+
+.pagina-trigonometria .trigonometria-painel > p {
+    margin: 0 0 20px;
+    color: #526176;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.pagina-trigonometria .trigonometria-exemplo {
+    margin-top: 13px;
+    padding: 17px 18px;
+    border-radius: 13px;
+    background: #eef4ff;
+}
+
+.pagina-trigonometria .trigonometria-exemplo h3 {
+    margin: 0 0 7px;
+    color: #1e4f9a;
+    font-size: 16px;
+}
+
+.pagina-trigonometria .trigonometria-exemplo p {
+    margin: 0;
+    color: #475569;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+.pagina-trigonometria .trigonometria-exemplo p + p {
+    margin-top: 7px;
+}
+
+.modo-escuro.pagina-trigonometria .trigonometria-botao-topico {
+    border-color: #315782;
+    background: #17365e;
+    color: #dbeafe;
+}
+
+.modo-escuro.pagina-trigonometria .trigonometria-botao-topico:hover {
+    background: #204a7c;
+}
+
+.modo-escuro.pagina-trigonometria .trigonometria-botao-topico.ativo {
+    border-color: #60a5fa;
+    background: #1d5ca8;
+    color: #fff;
+}
+
+.modo-escuro.pagina-trigonometria .trigonometria-painel {
+    border-color: #29466e;
+    border-left-color: #60a5fa;
+    background: #132b4c;
+    color: #e5edf8;
+}
+
+.modo-escuro.pagina-trigonometria .trigonometria-painel > h2 {
+    color: #bfdbfe;
+}
+
+.modo-escuro.pagina-trigonometria .trigonometria-painel > p {
+    color: #d0dced;
+}
+
+.modo-escuro.pagina-trigonometria .trigonometria-exemplo {
+    background: #1b3b65;
+}
+
+.modo-escuro.pagina-trigonometria .trigonometria-exemplo h3 {
+    color: #93c5fd;
+}
+
+.modo-escuro.pagina-trigonometria .trigonometria-exemplo p {
+    color: #e1eaf6;
+}
+
+@media (max-width: 480px) {
+    .pagina-trigonometria .pagina-trigonometria-conteudo {
+        padding: 18px 14px 55px;
+    }
+
+    .pagina-trigonometria .trigonometria-navegacao {
+        gap: 8px;
+        margin-bottom: 19px;
+    }
+
+    .pagina-trigonometria .trigonometria-botao-topico {
+        max-width: 54px;
+        border-radius: 12px;
+    }
+
+    .pagina-trigonometria .trigonometria-botao-topico svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .pagina-trigonometria .trigonometria-painel {
+        padding: 20px 17px;
+    }
+
+    .pagina-trigonometria .trigonometria-painel > h2 {
+        font-size: 22px;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+/* APRENDER TRIGONOMETRIA */
+/* APRENDER PROBABILIDADE */
+.pagina-aprender-trigonometria .aprender-geometria-conteudo {
+    width: min(100% - 32px, 1000px);
+    margin: 0 auto 40px;
+}
+
+.pagina-aprender-trigonometria .geometria-topicos {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin: 20px auto 16px;
+}
+
+.pagina-aprender-trigonometria .geometria-topicos button {
+    min-width: 0;
+    min-height: 66px;
+    padding: 9px 6px;
+    border-radius: 10px;
+    background: #1E3A8A;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 12px;
+    line-height: 1.2;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+.pagina-aprender-trigonometria .geometria-topicos button svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.pagina-aprender-trigonometria .geometria-topicos button span {
+    display: block;
+}
+
+.pagina-aprender-trigonometria .geometria-topicos button:hover,
+.pagina-aprender-trigonometria .geometria-topicos button.ativo {
+    background: #294ec5;
+    transform: translateY(-2px);
+}
+
+.pagina-aprender-trigonometria .geometria-topicos button.ativo {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+.pagina-aprender-trigonometria .mensagem-geometria,
+.pagina-aprender-trigonometria .geometria-regra-xp {
+    text-align: center;
+    color: #52627a;
+    margin: 14px 0;
+    font-size: 14px;
+}
+
+.pagina-aprender-trigonometria .geometria-exercicios {
+    margin-top: 18px;
+}
+
+.pagina-aprender-trigonometria .geometria-exercicios[hidden] {
+    display: none !important;
+}
+
+.modo-escuro.pagina-aprender-trigonometria .mensagem-geometria,
+.modo-escuro.pagina-aprender-trigonometria .geometria-regra-xp {
+    color: #cbdaf0;
+}
+
+@media (max-width: 700px) {
+    .pagina-aprender-trigonometria .geometria-topicos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .pagina-aprender-trigonometria .geometria-topicos button {
+        min-height: 58px;
+        font-size: 12px;
+    }
+}
+
+@media (min-width: 701px) and (max-width: 900px) {
+    .pagina-aprender-trigonometria .geometria-topicos {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+
+/* Ações dos links seguros de autoexclusão e recuperação. */
+.auth-recuperacao-acoes {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+}
+.auth-acao-botao,
+.auth-acao-secundario {
+    flex: 1;
+    min-height: 44px;
+    padding: 11px 14px;
+    border: 0;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+.auth-acao-botao {
+    background: #1e3a8a;
+    color: #fff;
+}
+.auth-acao-secundario {
+    background: #e2e8f0;
+    color: #26364d;
+}
+.auth-acao-botao:disabled,
+.auth-acao-secundario:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+#resultadoAcaoConta {
+    margin-top: 14px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+.modo-escuro .auth-acao-botao {
+    background: #1e40af;
+    color: #fff;
+}
+.modo-escuro .auth-acao-secundario {
+    background: #29466d;
+    color: #f8fafc;
+}
+@media (max-width: 420px) {
+    .auth-recuperacao-acoes {
+        flex-direction: column;
+    }
+}
+
+
+/* =====================================================
+   PERFIL PÚBLICO — TÍTULOS E CLASSIFICAÇÕES
+   ===================================================== */
+
+.secao-titulos-conquistados {
+    width: min(100%, 520px);
+    margin: 12px auto 4px;
+    text-align: center;
+}
+
+.secao-titulos-conquistados h4 {
+    margin: 8px 0 12px;
+    color: #334155;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.lista-titulos-conquistados {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+/* Centraliza o título em relação ao cartão do perfil público. */
+body.pagina-perfil-publico #tituloDestaquePerfilPublico:not([hidden]) {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    margin: 3px auto;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+/* O título público precisa respeitar o atributo hidden mesmo com display flex. */
+body.pagina-perfil-publico #tituloDestaquePerfilPublico[hidden] {
+    display: none !important;
+}
+
+.item-titulo-conquistado {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    padding: 5px 8px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.raridade-comum {
+    color: #ffffff !important;
+    background: #334155;
+    border-color: #e2e8f0;
+}
+
+.raridade-raro {
+    color: #2563eb !important;
+    background: #eff6ff;
+    border-color: #93c5fd;
+}
+
+.raridade-epico {
+    color: #db2777 !important;
+    background: #fdf2f8;
+    border-color: #f9a8d4;
+}
+
+.raridade-lendario {
+    color: #a16207 !important;
+    background: #fefce8;
+    border-color: #facc15;
+}
+
+.raridade-mitico {
+    color: #dc2626 !important;
+    background: #fef2f2;
+    border-color: #fca5a5;
+}
+
+/* Raridade Divino: efeito RGB contínuo para Soberano dos Números */
+@keyframes maDivinoRgb {
+    0% { background-position: 0% 50%; filter: hue-rotate(0deg); }
+    100% { background-position: 100% 50%; filter: hue-rotate(360deg); }
+}
+
+.raridade-divino,
+.titulo-divino-rgb {
+    color: transparent !important;
+    background: linear-gradient(
+        90deg,
+        #ff1744,
+        #ff9100,
+        #ffee00,
+        #00e676,
+        #00e5ff,
+        #2979ff,
+        #d500f9,
+        #ff1744
+    ) !important;
+    background-size: 300% 100% !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    border-color: transparent !important;
+    font-weight: 900;
+    animation: maDivinoRgb 5s linear infinite;
+}
+
+#seloPerfilPublico.raridade-comum,
+#seloPerfilPublico.raridade-raro,
+#seloPerfilPublico.raridade-epico,
+#seloPerfilPublico.raridade-lendario,
+#seloPerfilPublico.raridade-mitico {
+    display: inline-block;
+    padding: 7px 12px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-weight: 800;
+}
+
+.modo-escuro .secao-titulos-conquistados h4 {
+    color: #e2e8f0;
+}
+
+.modo-escuro .raridade-comum {
+    color: #ffffff !important;
+    background: #334155;
+    border-color: #cbd5e1;
+}
+
+.modo-escuro .raridade-raro {
+    color: #93c5fd !important;
+    background: #102442;
+    border-color: #3b82f6;
+}
+
+.modo-escuro .raridade-epico {
+    color: #f9a8d4 !important;
+    background: #3b1b32;
+    border-color: #ec4899;
+}
+
+.modo-escuro .raridade-lendario {
+    color: #facc15 !important;
+    background: #3b2c12;
+    border-color: #eab308;
+}
+
+.modo-escuro .raridade-mitico {
+    color: #fca5a5 !important;
+    background: #3b1d24;
+    border-color: #ef4444;
+}
+
+
+/* PERFIL PÚBLICO — NÍVEL E TROFÉUS NA MESMA LINHA */
+body.pagina-perfil-publico .nivel-trofeus-perfil-publico {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 14px;
+    width: 100%;
+    margin: 0;
+}
+
+body.pagina-perfil-publico .nivel-trofeus-perfil-publico #nivelPerfilPublico,
+body.pagina-perfil-publico .nivel-trofeus-perfil-publico #trofeusPerfilPublico:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0;
+    padding: 3px 0;
+    line-height: 1.35;
+    box-sizing: border-box;
+}
+
+body.pagina-perfil-publico .nivel-trofeus-perfil-publico #trofeusPerfilPublico:not([hidden]) {
+    color: #9a6700;
+    font-size: 14px;
+    font-weight: 800;
+    text-align: center;
+}
+
+body.pagina-perfil-publico #trofeusPerfilPublico[hidden],
+body.pagina-perfil-publico #nivelPerfilPublico[hidden] {
+    display: none !important;
+}
+
+body.modo-escuro.pagina-perfil-publico .nivel-trofeus-perfil-publico #trofeusPerfilPublico:not([hidden]) {
+    color: #facc15;
+}
+
+
+/* PERFIL PÚBLICO — PLANOS ATIVOS DO PROFESSOR */
+body.pagina-perfil-publico .planos-professor-publicos {
+    width: 100%;
+    margin: 24px 0 8px;
+    padding: 20px;
+    border: 1px solid #dbe5f5;
+    border-radius: 16px;
+    background: #f8fbff;
+    text-align: left;
+    box-sizing: border-box;
+}
+
+body.pagina-perfil-publico .planos-professor-publicos[hidden],
+body.pagina-perfil-publico .plano-professor-publico [hidden] {
+    display: none !important;
+}
+
+body.pagina-perfil-publico .planos-professor-publicos-cabecalho h2 {
+    margin: 0;
+    color: #1e3a8a;
+    font-size: 20px;
+    text-align: left;
+}
+
+body.pagina-perfil-publico .planos-professor-publicos-cabecalho p,
+body.pagina-perfil-publico .estado-planos-professor-publicos {
+    margin: 7px 0 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: left;
+}
+
+body.pagina-perfil-publico .lista-planos-professor-publicos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 12px;
+    margin-top: 15px;
+}
+
+body.pagina-perfil-publico .plano-professor-publico {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #dbe5f5;
+    border-radius: 13px;
+    background: #fff;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+body.pagina-perfil-publico .plano-professor-publico h3 {
+    margin: 0;
+    color: #1e3a8a;
+    font-size: 16px;
+    text-align: left;
+}
+
+body.pagina-perfil-publico .plano-professor-publico-descricao {
+    margin: 8px 0 0;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: left;
+    white-space: pre-wrap;
+}
+
+body.pagina-perfil-publico .plano-professor-publico-preco {
+    display: block;
+    margin-top: 13px;
+    color: #1d4ed8;
+    font-size: 22px;
+    font-weight: 800;
+    text-align: left;
+}
+
+body.pagina-perfil-publico .plano-professor-publico-detalhes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 11px;
+}
+
+body.pagina-perfil-publico .plano-professor-publico-detalhes span {
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #eaf1ff;
+    color: #3159bd;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+body.modo-escuro.pagina-perfil-publico .planos-professor-publicos {
+    border-color: #477fe0;
+    background: #1e40af;
+    color: #fff;
+}
+
+body.modo-escuro.pagina-perfil-publico .planos-professor-publicos-cabecalho h2 {
+    color: #fff;
+}
+
+body.modo-escuro.pagina-perfil-publico .planos-professor-publicos-cabecalho p,
+body.modo-escuro.pagina-perfil-publico .estado-planos-professor-publicos {
+    color: #dbeafe;
+}
+
+body.modo-escuro.pagina-perfil-publico .plano-professor-publico {
+    border-color: rgba(255,255,255,.14);
+    background: #12366f;
+}
+
+body.modo-escuro.pagina-perfil-publico .plano-professor-publico h3,
+body.modo-escuro.pagina-perfil-publico .plano-professor-publico-preco {
+    color: #fff;
+}
+
+body.modo-escuro.pagina-perfil-publico .plano-professor-publico-descricao {
+    color: #dbeafe;
+}
+
+body.modo-escuro.pagina-perfil-publico .plano-professor-publico-detalhes span {
+    background: #244b8a;
+    color: #dbeafe;
+}
+
+@media (max-width: 520px) {
+    body.pagina-perfil-publico .planos-professor-publicos {
+        padding: 15px;
+    }
+
+    body.pagina-perfil-publico .lista-planos-professor-publicos {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+body.pagina-perfil-publico .botao-assinar-plano-professor {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px 16px;
+    border: 0;
+    border-radius: 10px;
+    background: #1d4ed8;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+body.pagina-perfil-publico .botao-assinar-plano-professor:hover {
+    background: #1e40af;
+}
+
+body.pagina-perfil-publico .botao-assinar-plano-professor:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+body.modo-escuro.pagina-perfil-publico .botao-assinar-plano-professor {
+    background: #fff;
+    color: #1e40af;
+}
+
+body.modo-escuro.pagina-perfil-publico .botao-assinar-plano-professor:hover {
+    background: #dbeafe;
+}
+
+
+/* PERFIL PÚBLICO — REVISÃO E ACEITE DE CONTRATAÇÃO */
+body.pagina-perfil-publico .modal-contratacao-professor[hidden] {
+    display: none !important;
+}
+body.pagina-perfil-publico .modal-contratacao-professor {
+    position: fixed;
+    inset: 0;
+    z-index: 12000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, .68);
+    overflow-y: auto;
+}
+body.pagina-perfil-publico .conteudo-modal-contratacao-professor {
+    width: min(100%, 560px);
+    max-height: min(90vh, 820px);
+    overflow-y: auto;
+    padding: 22px;
+    border: 1px solid #dbe5f5;
+    border-radius: 16px;
+    background: #fff;
+    color: #1e293b;
+    box-shadow: 0 20px 55px rgba(15, 23, 42, .28);
+    text-align: left;
+}
+body.pagina-perfil-publico .cabecalho-modal-contratacao-professor {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+body.pagina-perfil-publico .cabecalho-modal-contratacao-professor h2 {
+    margin: 0;
+    color: #1e3a8a;
+    font-size: 20px;
+}
+body.pagina-perfil-publico .cabecalho-modal-contratacao-professor button {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 9px;
+    background: #eff4ff;
+    color: #1e3a8a;
+    font-size: 24px;
+    cursor: pointer;
+}
+body.pagina-perfil-publico .resumo-plano-contratacao {
+    padding: 14px;
+    border-radius: 12px;
+    background: #eff6ff;
+}
+body.pagina-perfil-publico .resumo-plano-contratacao strong {
+    display: block;
+    color: #1e3a8a;
+    font-size: 17px;
+}
+body.pagina-perfil-publico .resumo-plano-contratacao p {
+    margin: 7px 0 0;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+body.pagina-perfil-publico .termos-contratacao-bloco {
+    margin-top: 15px;
+}
+body.pagina-perfil-publico .termos-contratacao-bloco h3 {
+    margin: 0 0 6px;
+    color: #1e3a8a;
+    font-size: 14px;
+}
+body.pagina-perfil-publico .termos-contratacao-bloco p {
+    margin: 0;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+body.pagina-perfil-publico .aceite-condicoes-contratacao {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 18px;
+    color: #1e293b;
+    font-size: 13px;
+    line-height: 1.5;
+    cursor: pointer;
+}
+body.pagina-perfil-publico .aceite-condicoes-contratacao input {
+    flex: 0 0 auto;
+    width: 17px;
+    height: 17px;
+    margin-top: 1px;
+}
+body.pagina-perfil-publico .mensagem-contratacao-professor {
+    min-height: 20px;
+    margin: 12px 0 0;
+    color: #166534;
+    font-size: 13px;
+    line-height: 1.5;
+}
+body.pagina-perfil-publico .mensagem-contratacao-professor.erro {
+    color: #b91c1c;
+}
+body.pagina-perfil-publico .acoes-modal-contratacao-professor {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+}
+body.pagina-perfil-publico .acoes-modal-contratacao-professor button {
+    flex: 1;
+    min-height: 42px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: #1d4ed8;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+body.pagina-perfil-publico .acoes-modal-contratacao-professor button:last-child {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+}
+body.pagina-perfil-publico .acoes-modal-contratacao-professor button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+body.modo-escuro.pagina-perfil-publico .conteudo-modal-contratacao-professor {
+    border-color: #477fe0;
+    background: #102b54;
+    color: #fff;
+}
+body.modo-escuro.pagina-perfil-publico .cabecalho-modal-contratacao-professor h2,
+body.modo-escuro.pagina-perfil-publico .termos-contratacao-bloco h3,
+body.modo-escuro.pagina-perfil-publico .resumo-plano-contratacao strong {
+    color: #fff;
+}
+body.modo-escuro.pagina-perfil-publico .resumo-plano-contratacao {
+    background: #173d73;
+}
+body.modo-escuro.pagina-perfil-publico .resumo-plano-contratacao p,
+body.modo-escuro.pagina-perfil-publico .termos-contratacao-bloco p,
+body.modo-escuro.pagina-perfil-publico .aceite-condicoes-contratacao {
+    color: #dbeafe;
+}
+body.modo-escuro.pagina-perfil-publico .acoes-modal-contratacao-professor button:last-child {
+    border-color: #477fe0;
+    background: #173d73;
+    color: #fff;
+}
+@media (max-width: 520px) {
+    body.pagina-perfil-publico .conteudo-modal-contratacao-professor {
+        padding: 17px;
+    }
+    body.pagina-perfil-publico .acoes-modal-contratacao-professor {
+        flex-direction: column;
+    }
+}
+
+/* PERFIL PÚBLICO — BOTÕES DE AMIZADE COMPACTOS E LADO A LADO */
+body.pagina-perfil-publico #acoesPerfilPublico {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    column-gap: 8px;
+    row-gap: 8px;
+    width: 100%;
+}
+
+body.pagina-perfil-publico #acoesPerfilPublico > button {
+    display: inline-flex;
+    flex: 0 1 auto;
+    width: auto !important;
+    min-width: 0;
+    min-height: 36px;
+    padding: 7px 10px;
+    gap: 5px;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+body.pagina-perfil-publico #acoesPerfilPublico > button svg {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+}
+
+body.pagina-perfil-publico #acoesPerfilPublico > p {
+    flex: 0 0 100%;
+    width: 100%;
+    margin: 0;
+}
+
+
+
+/* PERFIL PÚBLICO — GRUPO FIXO PARA AÇÕES LADO A LADO */
+body.pagina-perfil-publico #acoesPerfilPublico:not([hidden]) {
+    display: block;
+    width: 100%;
+}
+
+body.pagina-perfil-publico #acoesPerfilPublico .grupo-botoes-amizade-perfil {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+}
+
+body.pagina-perfil-publico #acoesPerfilPublico .grupo-botoes-amizade-perfil > button {
+    display: inline-flex;
+    flex: 0 1 auto;
+    width: auto !important;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 36px;
+    margin: 0;
+    padding: 7px 10px;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+body.pagina-perfil-publico #acoesPerfilPublico .grupo-botoes-amizade-perfil > button[hidden] {
+    display: none !important;
+}
+
+body.pagina-perfil-publico #acoesPerfilPublico .grupo-botoes-amizade-perfil > button svg {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+}
+
+body.pagina-perfil-publico #acoesPerfilPublico > #mensagemAmizadePerfil {
+    display: block;
+    width: 100%;
+    margin: 8px 0 0;
+    text-align: center;
+}

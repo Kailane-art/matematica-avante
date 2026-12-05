@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="verificando-sessao">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulados - Matemática Avante</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+    <style>
+        .pagina-simulados {
+            width: min(1100px, 100%);
+            margin: 0 auto;
+            padding: 34px 20px 60px;
+        }
+
+        .simulados-apresentacao {
+            text-align: center;
+            margin: 12px auto 30px;
+        }
+
+        .simulados-selo {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 13px;
+            border-radius: 999px;
+            background: #e7efff;
+            color: #1e3a8a;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .7px;
+            text-transform: uppercase;
+        }
+
+        .simulados-apresentacao h2 {
+            margin: 17px 0 10px;
+            color: #1e3a8a;
+            font-size: clamp(27px, 5vw, 38px);
+        }
+
+        .simulados-apresentacao p {
+            max-width: 650px;
+            margin: 0 auto;
+            color: #5b6473;
+            font-size: 16px;
+            line-height: 1.65;
+        }
+
+        .simulados-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .simulado-painel,
+        .simulado-resumo,
+        .simulado-regras {
+            background: #fff;
+            border: 1px solid #e3eaf5;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(20, 45, 90, .07);
+        }
+
+        .simulado-painel {
+            padding: 26px;
+        }
+
+        .simulado-titulo-secao {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 22px;
+        }
+
+        .simulado-titulo-secao > span {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            flex: 0 0 42px;
+            border-radius: 13px;
+            background: #eaf1ff;
+            color: #2452b5;
+        }
+
+        .simulado-titulo-secao h3 {
+            color: #173777;
+            font-size: 20px;
+        }
+
+        .simulado-titulo-secao p {
+            margin-top: 3px;
+            color: #687386;
+            font-size: 13px;
+        }
+
+        .simulado-campo {
+            margin-bottom: 21px;
+        }
+
+        .simulado-campo label {
+            display: block;
+            margin-bottom: 9px;
+            color: #26354d;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .simulado-campo select {
+            width: 100%;
+            min-height: 48px;
+            padding: 0 13px;
+            border: 1px solid #cfd9e9;
+            border-radius: 11px;
+            background: #f9fbff;
+            color: #26354d;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .simulado-campo select:focus {
+            border-color: #4169e1;
+            box-shadow: 0 0 0 3px rgba(65, 105, 225, .13);
+        }
+
+        .simulado-opcoes-quantidade {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .simulado-opcao-quantidade {
+            position: relative;
+        }
+
+        .simulado-opcao-quantidade input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .simulado-opcao-quantidade label {
+            display: flex;
+            min-height: 78px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            margin: 0;
+            border: 1px solid #d5deed;
+            border-radius: 13px;
+            background: #f9fbff;
+            color: #26354d;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .simulado-opcao-quantidade label strong {
+            font-size: 22px;
+        }
+
+        .simulado-opcao-quantidade label span {
+            color: #687386;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .simulado-opcao-quantidade input:checked + label {
+            border-color: #4169e1;
+            background: #edf3ff;
+            box-shadow: inset 0 0 0 1px #4169e1;
+            color: #1e3a8a;
+        }
+
+        .simulado-opcao-quantidade input:focus-visible + label {
+            outline: 3px solid rgba(65, 105, 225, .3);
+            outline-offset: 2px;
+        }
+
+        .simulado-resumo {
+            padding: 23px;
+        }
+
+        .simulado-resumo h3 {
+            margin-bottom: 6px;
+            color: #173777;
+            font-size: 19px;
+        }
+
+        .simulado-resumo > p {
+            margin-bottom: 20px;
+            color: #687386;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .simulado-tempo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            margin-bottom: 19px;
+            border-radius: 14px;
+            background: #edf3ff;
+        }
+
+        .simulado-tempo > span {
+            color: #2452b5;
+        }
+
+        .simulado-tempo strong {
+            display: block;
+            color: #173777;
+            font-size: 23px;
+        }
+
+        .simulado-tempo small {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .simulado-distribuicao {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 21px;
+        }
+
+        .simulado-dificuldade {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 7px 12px;
+            align-items: center;
+        }
+
+        .simulado-dificuldade span {
+            color: #475569;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .simulado-dificuldade strong {
+            color: #26354d;
+            font-size: 14px;
+        }
+
+        .simulado-barra {
+            grid-column: 1 / -1;
+            height: 8px;
+            overflow: hidden;
+            border-radius: 99px;
+            background: #e9eef6;
+        }
+
+        .simulado-barra span {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+        }
+
+        .simulado-barra-facil span { width: 35%; background: #35a875; }
+        .simulado-barra-media span { width: 50%; background: #e5a33a; }
+        .simulado-barra-dificil span { width: 15%; background: #d65b63; }
+
+        .simulado-aviso {
+            display: flex;
+            gap: 10px;
+            padding: 13px;
+            border: 1px solid #dce6f7;
+            border-radius: 12px;
+            background: #f7faff;
+            color: #52627a;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .simulado-aviso svg {
+            flex: 0 0 17px;
+            color: #4169e1;
+        }
+
+        .simulado-regras {
+            margin-top: 22px;
+            padding: 22px 25px;
+        }
+
+        .simulado-regras h3 {
+            margin-bottom: 13px;
+            color: #173777;
+            font-size: 17px;
+        }
+
+        .simulado-regras ul {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px 22px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .simulado-regras li {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            color: #52627a;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .simulado-regras li svg {
+            flex: 0 0 17px;
+            margin-top: 1px;
+            color: #4169e1;
+        }
+
+        .simulado-botao-indisponivel {
+            width: 100%;
+            min-height: 50px;
+            margin-top: 20px;
+            border: 0;
+            border-radius: 12px;
+            background: #aebbd1;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: not-allowed;
+        }
+
+        .simulado-em-breve {
+            margin-top: 9px;
+            color: #687386;
+            font-size: 12px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        body.modo-escuro .simulados-apresentacao h2,
+        body.modo-escuro .simulado-titulo-secao h3,
+        body.modo-escuro .simulado-resumo h3,
+        body.modo-escuro .simulado-tempo strong,
+        body.modo-escuro .simulado-regras h3 {
+            color: #dbeafe;
+        }
+
+        body.modo-escuro .simulados-apresentacao p,
+        body.modo-escuro .simulado-titulo-secao p,
+        body.modo-escuro .simulado-resumo > p,
+        body.modo-escuro .simulado-regras li,
+        body.modo-escuro .simulado-em-breve {
+            color: #c2cee0;
+        }
+
+        body.modo-escuro .simulado-painel,
+        body.modo-escuro .simulado-resumo,
+        body.modo-escuro .simulado-regras {
+            background: #17345f;
+            border-color: #294a78;
+        }
+
+        body.modo-escuro .simulado-campo label,
+        body.modo-escuro .simulado-dificuldade span,
+        body.modo-escuro .simulado-dificuldade strong {
+            color: #e2eaf7;
+        }
+
+        body.modo-escuro .simulado-campo select,
+        body.modo-escuro .simulado-opcao-quantidade label {
+            background: #10294d;
+            border-color: #3b5b85;
+            color: #e2eaf7;
+        }
+
+        body.modo-escuro .simulado-opcao-quantidade input:checked + label,
+        body.modo-escuro .simulado-tempo {
+            background: #244779;
+            border-color: #75a1f5;
+            color: #fff;
+        }
+
+        body.modo-escuro .simulado-tempo strong {
+            color: #fff;
+        }
+
+        body.modo-escuro .simulado-aviso {
+            background: #10294d;
+            border-color: #3b5b85;
+            color: #d0dced;
+        }
+
+.simulado-botao-iniciar{width:100%;min-height:50px;margin-top:20px;border:0;border-radius:12px;background:#2452b5;color:#fff;font-weight:700;cursor:pointer}
+.simulado-botao-iniciar:disabled{opacity:.65;cursor:wait}
+.simulado-execucao,.simulado-resultado,.simulado-historico{margin-top:22px;padding:24px;border:1px solid #e3eaf5;border-radius:20px;background:#fff;box-shadow:0 8px 24px rgba(20,45,90,.07)}
+.simulado-execucao[hidden],.simulado-resultado[hidden],.simulado-historico[hidden]{display:none}
+.simulado-execucao-topo,.simulado-execucao-acoes,.simulado-historico-item{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.simulado-execucao-topo h3,.simulado-resultado h3,.simulado-historico h3{color:#173777}
+.simulado-cronometro{padding:9px 13px;border-radius:11px;background:#edf3ff;color:#173777;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.simulado-cronometro.urgente{background:#fff0f0;color:#b42332}
+.simulado-progresso-trilho{height:8px;margin:18px 0 22px;overflow:hidden;border-radius:99px;background:#e9eef6}
+.simulado-progresso-trilho span{display:block;height:100%;width:0;background:#4169e1}
+.simulado-questao-numero{margin-bottom:9px;color:#64748b;font-size:13px;font-weight:700}
+.simulado-enunciado{margin:0 0 20px;color:#203451;font-size:19px;line-height:1.55;white-space:pre-wrap}
+.simulado-alternativas{display:grid;gap:10px}
+.simulado-alternativa{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid #d5deed;border-radius:12px;background:#f9fbff;color:#26354d;cursor:pointer;line-height:1.5}
+.simulado-alternativa.selecionada{border-color:#4169e1;background:#edf3ff}
+.simulado-alternativa input{margin-top:4px;accent-color:#2452b5}
+.simulado-execucao-acoes{margin-top:22px;flex-wrap:wrap}
+.simulado-execucao-acoes button,.simulado-resultado-acoes button{min-height:43px;padding:0 16px;border:0;border-radius:10px;background:#2452b5;color:#fff;font-weight:700;cursor:pointer}
+.simulado-execucao-acoes button:disabled{opacity:.45;cursor:not-allowed}
+.simulado-execucao-acoes .simulado-secundario,.simulado-resultado-acoes .simulado-secundario{border:1px solid #cfd9e9;background:#f4f7fc;color:#26354d}
+.simulado-status{min-height:20px;margin-top:12px;color:#64748b;font-size:13px}
+.simulado-metricas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.simulado-metrica{padding:13px;border-radius:12px;background:#edf3ff;text-align:center}
+.simulado-metrica strong{display:block;color:#173777;font-size:22px}.simulado-metrica span{color:#64748b;font-size:12px}
+.simulado-resultado-acoes{display:flex;gap:10px;flex-wrap:wrap}
+.simulado-revisao{display:grid;gap:13px;margin-top:20px}
+.simulado-revisao-item{padding:15px;border:1px solid #dce4ef;border-radius:13px}
+.simulado-revisao-item.correta{border-left:4px solid #29966b}.simulado-revisao-item.incorreta{border-left:4px solid #d65b63}
+.simulado-revisao-item h4{margin-bottom:8px;color:#203451}.simulado-revisao-item p{margin:5px 0;color:#52627a;font-size:13px;line-height:1.5}
+.simulado-historico-lista{display:grid;gap:10px;margin-top:15px}
+.simulado-historico-item{width:100%;padding:13px 15px;border:1px solid #dce4ef;border-radius:12px;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.simulado-historico-item strong{display:block;color:#203451}.simulado-historico-item small{color:#64748b}
+.simulado-historico-nota{color:#173777;font-size:20px;font-weight:800;white-space:nowrap}
+body.modo-escuro .simulado-execucao,body.modo-escuro .simulado-resultado,body.modo-escuro .simulado-historico{background:#17345f;border-color:#294a78}
+body.modo-escuro .simulado-execucao-topo h3,body.modo-escuro .simulado-resultado h3,body.modo-escuro .simulado-historico h3,body.modo-escuro .simulado-enunciado,body.modo-escuro .simulado-revisao-item h4,body.modo-escuro .simulado-historico-item strong{color:#e2eaf7}
+body.modo-escuro .simulado-alternativa{background:#10294d;border-color:#3b5b85;color:#e2eaf7}
+body.modo-escuro .simulado-alternativa.selecionada,body.modo-escuro .simulado-metrica{background:#244779}
+body.modo-escuro .simulado-revisao-item,body.modo-escuro .simulado-historico-item{border-color:#3b5b85}
+body.modo-escuro .simulado-revisao-item p,body.modo-escuro .simulado-historico-item small,body.modo-escuro .simulado-metrica span,body.modo-escuro .simulado-status{color:#c2cee0}
+body.modo-escuro .simulado-metrica strong,body.modo-escuro .simulado-historico-nota{color:#dbeafe}
+@media(max-width:520px){.simulado-execucao,.simulado-resultado,.simulado-historico{padding:18px 15px}.simulado-execucao-topo{align-items:flex-start;flex-direction:column}.simulado-metricas{grid-template-columns:repeat(2,minmax(0,1fr))}.simulado-execucao-acoes button{flex:1 1 42%}}
+
+
+        @media (max-width: 760px) {
+            .pagina-simulados { padding: 24px 14px 45px; }
+            .simulados-layout { grid-template-columns: 1fr; }
+            .simulado-painel { padding: 20px 16px; }
+            .simulado-resumo { padding: 20px 17px; }
+            .simulado-regras ul { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 380px) {
+            .simulado-opcoes-quantidade { gap: 7px; }
+            .simulado-opcao-quantidade label { min-height: 70px; }
+        }
+
+        /* Refinamento visual da página de simulados */
+        .pagina-simulados { max-width: 1160px; padding-top: 28px; }
+        .simulados-apresentacao {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            padding: 38px 24px;
+            margin: 8px auto 28px;
+            border: 1px solid rgba(255,255,255,.18);
+            border-radius: 26px;
+            background: linear-gradient(125deg,#102d69 0%,#2452b5 58%,#4778d5 100%);
+            box-shadow: 0 16px 36px rgba(25,62,132,.18);
+        }
+        .simulados-apresentacao::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            width: 280px;
+            height: 280px;
+            top: -150px;
+            right: -55px;
+            border: 1px solid rgba(255,255,255,.15);
+            border-radius: 50%;
+            box-shadow: 0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025);
+        }
+        .simulados-selo {
+            padding: 8px 13px;
+            border: 1px solid rgba(255,255,255,.22);
+            background: rgba(255,255,255,.12);
+            color: #fff;
+            letter-spacing: .45px;
+            backdrop-filter: blur(8px);
+        }
+        .simulados-selo svg { width: 15px; height: 15px; }
+        .simulados-apresentacao h2 {
+            margin-top: 18px;
+            color: #fff;
+            letter-spacing: -.7px;
+            font-size: clamp(29px,5vw,42px);
+        }
+        .simulados-apresentacao p { color: rgba(255,255,255,.86); max-width: 680px; }
+        .simulados-layout { gap: 18px; }
+        .simulado-painel,.simulado-resumo,.simulado-regras,
+        .simulado-execucao,.simulado-resultado,.simulado-historico {
+            border-color: #dce5f3;
+            border-radius: 22px;
+            box-shadow: 0 10px 28px rgba(20,45,90,.065);
+        }
+        .simulado-painel { padding: 28px; }
+        .simulado-titulo-secao { margin-bottom: 26px; }
+        .simulado-titulo-secao > span {
+            width: 46px; height: 46px; flex-basis: 46px;
+            border: 1px solid #d9e5fb;
+            background: linear-gradient(145deg,#edf3ff,#e2ecff);
+        }
+        .simulado-titulo-secao h3,.simulado-resumo h3,.simulado-regras h3 { letter-spacing: -.25px; }
+        .simulado-campo { margin-bottom: 24px; }
+        .simulado-campo select {
+            min-height: 52px;
+            border-color: #d5dfed;
+            background-color: #fbfcff;
+            transition: border-color .18s,box-shadow .18s,background .18s;
+        }
+        .simulado-opcoes-quantidade { gap: 12px; }
+        .simulado-opcao-quantidade label {
+            min-height: 88px;
+            border-color: #d9e2ef;
+            background: linear-gradient(180deg,#fff,#f8faff);
+            transition: transform .18s,border-color .18s,box-shadow .18s,background .18s;
+        }
+        .simulado-opcao-quantidade label:hover { transform: translateY(-2px); border-color: #91ace4; }
+        .simulado-opcao-quantidade input:checked + label {
+            background: linear-gradient(145deg,#edf3ff,#e4edff);
+            border-color: #4169e1;
+            box-shadow: inset 0 0 0 1px #4169e1,0 5px 13px rgba(65,105,225,.10);
+        }
+        .simulado-aviso { align-items: flex-start; border-radius: 14px; }
+        .simulado-resumo { padding: 26px; }
+        .simulado-tempo {
+            border: 1px solid #dce7fb;
+            background: linear-gradient(120deg,#edf3ff,#e6efff);
+        }
+        .simulado-tempo > span {
+            display: grid; place-items: center;
+            width: 42px; height: 42px; flex: 0 0 42px;
+            border-radius: 12px; background: rgba(65,105,225,.11);
+        }
+        .simulado-tempo svg { width: 22px; height: 22px; }
+        .simulado-barra { height: 9px; background: #e8edf5; }
+        .simulado-botao-iniciar {
+            min-height: 54px;
+            border-radius: 14px;
+            background: linear-gradient(110deg,#1e469f,#3268ca);
+            box-shadow: 0 8px 18px rgba(36,82,181,.2);
+            font-size: 15px;
+            letter-spacing: .15px;
+            transition: transform .18s,box-shadow .18s,filter .18s;
+        }
+        .simulado-botao-iniciar:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 11px 22px rgba(36,82,181,.25);
+            filter: brightness(1.06);
+        }
+        .simulado-botao-iniciar:focus-visible,
+        .simulado-execucao-acoes button:focus-visible,
+        .simulado-resultado-acoes button:focus-visible,
+        .simulado-historico-item:focus-visible {
+            outline: 3px solid rgba(65,105,225,.35);
+            outline-offset: 3px;
+        }
+        .simulado-em-breve { line-height: 1.6; }
+        .simulado-regras { padding: 25px 28px; }
+        .simulado-regras ul { gap: 15px 25px; }
+        .simulado-regras li { gap: 11px; }
+        .simulado-regras li svg { width: 18px; height: 18px; }
+        .simulado-execucao,.simulado-resultado,.simulado-historico { padding: 27px; }
+        .simulado-execucao-topo { padding-bottom: 18px; border-bottom: 1px solid #e6ecf5; }
+        .simulado-execucao-topo h3,.simulado-resultado > h3,.simulado-historico > h3 {
+            margin-bottom: 5px; font-size: 21px; letter-spacing: -.3px;
+        }
+        .simulado-execucao-topo .simulado-em-breve { margin-top: 3px; text-align: left; }
+        .simulado-cronometro { min-width: 94px; text-align: center; border: 1px solid #d8e4f8; }
+        .simulado-progresso-trilho { height: 9px; margin: 22px 0 25px; }
+        .simulado-progresso-trilho span { border-radius: inherit; transition: width .25s ease; }
+        .simulado-questao-numero {
+            display: inline-flex; padding: 7px 11px; margin-bottom: 13px;
+            border-radius: 8px; background: #edf3ff; color: #2452b5;
+        }
+        .simulado-enunciado { max-width: 850px; font-size: clamp(18px,2.2vw,21px); font-weight: 600; line-height: 1.6; }
+        .simulado-alternativas { gap: 11px; }
+        .simulado-alternativa {
+            min-height: 54px; align-items: center; padding: 15px 16px;
+            border-radius: 13px; transition: border-color .16s,background .16s,transform .16s;
+        }
+        .simulado-alternativa:hover { border-color: #9bb2e3; transform: translateX(2px); }
+        .simulado-alternativa.selecionada { box-shadow: inset 0 0 0 1px #4169e1; }
+        .simulado-alternativa input { width: 17px; height: 17px; flex: 0 0 17px; }
+        .simulado-execucao-acoes { padding-top: 17px; border-top: 1px solid #e6ecf5; }
+        .simulado-execucao-acoes button,.simulado-resultado-acoes button {
+            min-height: 46px; border-radius: 12px; padding: 0 19px;
+            transition: transform .16s,filter .16s;
+        }
+        .simulado-execucao-acoes button:hover:not(:disabled),.simulado-resultado-acoes button:hover {
+            transform: translateY(-1px); filter: brightness(1.06);
+        }
+        .simulado-status { padding: 5px 0; }
+        .simulado-metricas { gap: 12px; }
+        .simulado-metrica { border: 1px solid #dce7fb; border-radius: 14px; padding: 16px 12px; }
+        .simulado-metrica strong { font-size: 25px; }
+        .simulado-revisao { gap: 12px; }
+        .simulado-revisao-item { padding: 17px; border-radius: 14px; }
+        .simulado-revisao-item h4 { font-size: 15px; }
+        .simulado-revisao-item p { font-size: 14px; line-height: 1.6; }
+        .simulado-historico-item {
+            min-height: 68px; border-color: #e0e7f1; border-radius: 13px;
+            transition: border-color .16s,background .16s,transform .16s;
+        }
+        .simulado-historico-item:hover { border-color: #9bb2e3; background: #f7faff; transform: translateY(-1px); }
+        .simulado-historico-item small { display: block; margin-top: 5px; }
+        body.modo-escuro .simulados-apresentacao {
+            background: linear-gradient(125deg,#0b2149 0%,#173d7d 58%,#2856a0 100%);
+            border-color: #365987;
+        }
+        body.modo-escuro .simulado-painel,body.modo-escuro .simulado-resumo,
+        body.modo-escuro .simulado-regras,body.modo-escuro .simulado-execucao,
+        body.modo-escuro .simulado-resultado,body.modo-escuro .simulado-historico {
+            box-shadow: 0 10px 28px rgba(0,0,0,.13);
+        }
+        body.modo-escuro .simulado-titulo-secao > span { background: #244779; border-color: #3b5b85; }
+        body.modo-escuro .simulado-campo select { background: #10294d; }
+        body.modo-escuro .simulado-opcao-quantidade label { background: linear-gradient(180deg,#17345f,#10294d); }
+        body.modo-escuro .simulado-opcao-quantidade input:checked + label { background: #244779; }
+        body.modo-escuro .simulado-tempo { background: linear-gradient(120deg,#244779,#1c3e70); border-color: #3b5b85; }
+        body.modo-escuro .simulado-questao-numero { background: #244779; color: #dbeafe; }
+        body.modo-escuro .simulado-execucao-topo,body.modo-escuro .simulado-execucao-acoes { border-color: #3b5b85; }
+        body.modo-escuro .simulado-historico-item:hover { background: #1d416f; }
+        body.modo-escuro .simulado-metrica { background: #244779; border-color: #3b5b85; }
+        @media (max-width: 760px) {
+            .pagina-simulados { padding: 18px 13px 38px; }
+            .simulados-apresentacao { padding: 31px 18px; border-radius: 21px; margin-bottom: 20px; }
+            .simulados-layout { gap: 14px; }
+            .simulado-painel,.simulado-resumo { padding: 21px 17px; }
+            .simulado-resumo { position: static; }
+            .simulado-regras { padding: 21px 18px; }
+            .simulado-execucao,.simulado-resultado,.simulado-historico { padding: 21px 17px; }
+            .simulado-execucao-acoes { gap: 9px; }
+            .simulado-execucao-acoes button { flex: 1 1 40%; }
+            .simulado-execucao-acoes #simuladoEntregar { flex-basis: 100%; }
+            .simulado-historico-item { gap: 8px; }
+        }
+        @media (max-width: 420px) {
+            .simulados-apresentacao h2 { font-size: 28px; }
+            .simulado-opcoes-quantidade { gap: 8px; }
+            .simulado-opcao-quantidade label { min-height: 78px; }
+            .simulado-metricas { gap: 8px; }
+            .simulado-metrica { padding: 13px 8px; }
+            .simulado-historico-nota { font-size: 18px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .simulado-opcao-quantidade label,.simulado-alternativa,.simulado-historico-item,
+            .simulado-botao-iniciar,.simulado-execucao-acoes button,.simulado-resultado-acoes button {
+                transition: none;
+            }
+        }
+
+
+        .simulado-mensal {
+            margin: 0 0 22px;
+            padding: 26px 28px;
+            border: 1px solid #dce5f3;
+            border-radius: 22px;
+            background: linear-gradient(135deg,#ffffff 0%,#f4f8ff 100%);
+            box-shadow: 0 10px 28px rgba(20,45,90,.065);
+        }
+        .simulado-mensal-cabecalho { display:flex; align-items:center; gap:13px; margin-bottom:18px; }
+        .simulado-mensal-icone {
+            display:grid; place-items:center; flex:0 0 48px; width:48px; height:48px;
+            border-radius:14px; background:#e8f0ff; color:#2452b5;
+        }
+        .simulado-mensal-cabecalho h3 { margin:0 0 4px; color:#173777; font-size:21px; }
+        .simulado-mensal-cabecalho p { margin:0; color:#64748b; font-size:13px; line-height:1.5; }
+        .simulado-mensal-dados { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:18px 0; }
+        .simulado-mensal-dado { padding:13px; border:1px solid #dce7fb; border-radius:13px; background:#edf3ff; text-align:center; }
+        .simulado-mensal-dado strong { display:block; color:#173777; font-size:21px; }
+        .simulado-mensal-dado span { color:#64748b; font-size:12px; }
+        .simulado-mensal-status { padding:13px 15px; border:1px solid #dce6f7; border-radius:12px; background:#f7faff; color:#344968; font-size:14px; line-height:1.55; }
+        .simulado-mensal-prazo { margin:10px 0 0; color:#64748b; font-size:12px; line-height:1.5; }
+        .simulado-mensal-botao {
+            width:100%; min-height:52px; margin-top:16px; border:0; border-radius:13px;
+            background:linear-gradient(110deg,#1e469f,#3268ca); color:#fff; font-size:15px;
+            font-weight:800; cursor:pointer; box-shadow:0 8px 18px rgba(36,82,181,.18);
+        }
+        .simulado-mensal-botao:disabled { background:#aebbd1; box-shadow:none; cursor:not-allowed; }
+        .simulado-mensal-nota { margin:9px 0 0; color:#64748b; font-size:12px; line-height:1.55; text-align:center; }
+        .simulado-historico-mensal { margin-top:22px; }
+        body.modo-escuro .simulado-mensal { background:linear-gradient(135deg,#17345f,#10294d); border-color:#294a78; }
+        body.modo-escuro .simulado-mensal-cabecalho h3,
+        body.modo-escuro .simulado-mensal-dado strong { color:#dbeafe; }
+        body.modo-escuro .simulado-mensal-cabecalho p,
+        body.modo-escuro .simulado-mensal-dado span,
+        body.modo-escuro .simulado-mensal-prazo,
+        body.modo-escuro .simulado-mensal-nota { color:#c2cee0; }
+        body.modo-escuro .simulado-mensal-icone,
+        body.modo-escuro .simulado-mensal-dado { background:#244779; border-color:#3b5b85; }
+        body.modo-escuro .simulado-mensal-status { background:#10294d; border-color:#3b5b85; color:#d0dced; }
+        @media(max-width:520px) {
+            .simulado-mensal { padding:21px 17px; }
+            .simulado-mensal-dados { gap:7px; }
+            .simulado-mensal-dado { padding:11px 6px; }
+            .simulado-mensal-dado strong { font-size:19px; }
+        }
+
+    </style>
+</head>
+
+<body>
+    <header>
+        <button id="voltarPagina" type="button" class="icon-button" aria-label="Voltar">
+            <i data-lucide="arrow-left"></i>
+        </button>
+        <h1>Simulados</h1>
+            </header>
+
+    <main class="pagina-simulados">
+
+<section id="simuladoMensalPainel" class="simulado-mensal" aria-labelledby="simuladoMensalTitulo">
+            <div class="simulado-mensal-cabecalho">
+                <span class="simulado-mensal-icone"><i data-lucide="calendar-check"></i></span>
+                <div>
+                    <h3 id="simuladoMensalTitulo">Simulado do Mês</h3>
+                    <p>Avaliação oficial mensal do Matemática Avante.</p>
+                </div>
+            </div>
+            <div class="simulado-mensal-dados">
+                <div class="simulado-mensal-dado"><strong>20</strong><span>questões</span></div>
+                <div class="simulado-mensal-dado"><strong>80 min</strong><span>tempo total</span></div>
+                <div class="simulado-mensal-dado"><strong>1</strong><span>tentativa</span></div>
+            </div>
+            <div id="simuladoMensalStatus" class="simulado-mensal-status" role="status" aria-live="polite">Consultando a edição atual...</div>
+            <p id="simuladoMensalPrazo" class="simulado-mensal-prazo">A avaliação fica disponível do dia 1 ao dia 15, exceto em janeiro e dezembro.</p>
+            <button id="simuladoMensalIniciar" class="simulado-mensal-botao" type="button" disabled>Verificando disponibilidade...</button>
+            <p class="simulado-mensal-nota">A plataforma escolhe as questões: 7 fáceis, 10 médias e 3 difíceis. A nota é registrada após a entrega, sem concessão de XP. Sair da página não pausa o cronômetro.</p>
+        </section>
+
+        <div class="simulados-layout">
+            <section class="simulado-painel">
+                <div class="simulado-titulo-secao">
+                    <span><i data-lucide="sliders-horizontal"></i></span>
+                    <div>
+                        <h3>Configurar simulado</h3>
+                        <p>Personalize sua avaliação.</p>
+                    </div>
+                </div>
+
+                <div class="simulado-campo">
+                    <label for="simuladoMateria">Matéria</label>
+                    <select id="simuladoMateria">
+                        <option value="geral">Todas as matérias</option>
+                        <option value="basico">Básico da Matemática</option>
+                        <option value="geometria">Geometria</option>
+                        <option value="algebra">Álgebra</option>
+                        <option value="funcoes">Funções</option>
+                        <option value="fracoes">Frações e Decimais</option>
+                        <option value="potenciacao">Potenciação e Radiciação</option>
+                        <option value="porcentagem">Porcentagem e Matemática Financeira</option>
+                        <option value="estatistica">Estatística</option>
+                        <option value="probabilidade">Probabilidade</option>
+                        <option value="trigonometria">Trigonometria</option>
+                    </select>
+                </div>
+
+                <div class="simulado-campo">
+                    <label>Quantidade de questões</label>
+                    <div class="simulado-opcoes-quantidade">
+                        <div class="simulado-opcao-quantidade">
+                            <input type="radio" name="quantidadeSimulado" id="simulado10" value="10" checked>
+                            <label for="simulado10"><strong>10</strong><span>questões</span></label>
+                        </div>
+                        <div class="simulado-opcao-quantidade">
+                            <input type="radio" name="quantidadeSimulado" id="simulado20" value="20">
+                            <label for="simulado20"><strong>20</strong><span>questões</span></label>
+                        </div>
+                        <div class="simulado-opcao-quantidade">
+                            <input type="radio" name="quantidadeSimulado" id="simulado30" value="30">
+                            <label for="simulado30"><strong>30</strong><span>questões</span></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="simulado-aviso">
+                    <i data-lucide="info"></i>
+                    <span>
+                        A dificuldade será distribuída automaticamente:
+                        35% fáceis, 50% médias e 15% difíceis.
+                    </span>
+                </div>
+
+                <button id="simuladoBotaoIniciar" class="simulado-botao-iniciar" type="button">Iniciar simulado</button>
+                <p class="simulado-em-breve">Suas respostas serão salvas durante a avaliação. O tempo é controlado pelo servidor.</p>
+            </section>
+
+
+        </div>
+
+        <section id="simuladoExecucao" class="simulado-execucao" hidden>
+            <div class="simulado-execucao-topo"><div><h3 id="simuladoTituloExecucao">Simulado em andamento</h3><p id="simuladoSubtituloExecucao" class="simulado-em-breve"></p></div><div id="simuladoCronometro" class="simulado-cronometro">--:--</div></div>
+            <div class="simulado-progresso-trilho"><span id="simuladoBarraProgresso"></span></div>
+            <p id="simuladoNumeroQuestao" class="simulado-questao-numero"></p><h3 id="simuladoEnunciado" class="simulado-enunciado"></h3>
+            <div id="simuladoAlternativas" class="simulado-alternativas"></div><div id="simuladoStatusResposta" class="simulado-status" aria-live="polite"></div>
+            <div class="simulado-execucao-acoes"><button id="simuladoAnterior" class="simulado-secundario" type="button">Anterior</button><button id="simuladoProximo" type="button">Próxima</button><button id="simuladoEntregar" class="simulado-secundario" type="button">Entregar simulado</button></div>
+        </section>
+        <section id="simuladoResultado" class="simulado-resultado" hidden>
+            <h3>Resultado do simulado</h3><p id="simuladoMensagemResultado" class="simulado-em-breve"></p>
+            <div class="simulado-metricas"><div class="simulado-metrica"><strong id="simuladoNotaResultado">0,00</strong><span>Nota</span></div><div class="simulado-metrica"><strong id="simuladoAcertosResultado">0</strong><span>Acertos</span></div><div class="simulado-metrica"><strong id="simuladoErrosResultado">0</strong><span>Erros</span></div><div class="simulado-metrica"><strong id="simuladoAproveitamentoResultado">0%</strong><span>Aproveitamento</span></div></div>
+            <div class="simulado-resultado-acoes"><button id="simuladoNovo" type="button">Novo simulado</button><button id="simuladoVerHistorico" class="simulado-secundario" type="button">Ver histórico</button></div><div id="simuladoRevisao" class="simulado-revisao"></div>
+        </section>
+        <section id="simuladoHistorico" class="simulado-historico"><h3>Histórico de simulados livres</h3><p class="simulado-em-breve">Suas avaliações de treinamento concluídas aparecerão aqui.</p><div id="simuladoHistoricoLista" class="simulado-historico-lista"></div></section>
+        <section id="simuladoMensalHistorico" class="simulado-historico simulado-historico-mensal"><h3>Histórico do Simulado do Mês</h3><p class="simulado-em-breve">Suas notas das edições mensais aparecerão aqui.</p><div id="simuladoMensalHistoricoLista" class="simulado-historico-lista"></div></section>
+
+</main>
+
+    <script src="js/script.js?v=20261128-auth-dedup"></script>
+    <script>
+
+lucide.createIcons();
+const simuladoMaterias={geral:"Todas as matérias",basico:"Básico da Matemática",geometria:"Geometria",algebra:"Álgebra",funcoes:"Funções",fracoes:"Frações e Decimais",potenciacao:"Potenciação e Radiciação",porcentagem:"Porcentagem e Matemática Financeira",estatistica:"Estatística",probabilidade:"Probabilidade",trigonometria:"Trigonometria"};
+const simuladoExecucao=document.getElementById("simuladoExecucao"),simuladoResultado=document.getElementById("simuladoResultado"),simuladoHistorico=document.getElementById("simuladoHistorico"),simuladoBotaoIniciar=document.getElementById("simuladoBotaoIniciar");
+let simuladoAtual=null,simuladoIndiceQuestao=0,simuladoDesvioServidor=0,simuladoIntervalo=null,simuladoSalvamentoAtual=Promise.resolve(),simuladoEmSalvamento=false,simuladoResultadoAtual=null,simuladoModoAtual="livre",simuladoMensalEstado=null;
+const simuladoMensalPainel=document.getElementById("simuladoMensalPainel"),simuladoMensalBotao=document.getElementById("simuladoMensalIniciar"),simuladoMensalHistorico=document.getElementById("simuladoMensalHistorico");
+
+
+function simuladoLimparIntervalo(){if(simuladoIntervalo){clearInterval(simuladoIntervalo);simuladoIntervalo=null;}}
+function simuladoIniciarCronometro(serverNow,expiresAt){simuladoLimparIntervalo();simuladoDesvioServidor=Date.parse(serverNow)-Date.now();const el=document.getElementById("simuladoCronometro");function tick(){const n=Math.max(0,Math.ceil((Date.parse(expiresAt)-(Date.now()+simuladoDesvioServidor))/1000));el.textContent=String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");el.classList.toggle("urgente",n<=300);if(!n){simuladoLimparIntervalo();simuladoFinalizar(true);}}tick();simuladoIntervalo=setInterval(tick,1000);}
+function simuladoMostrarExecucao(){
+ const mensal=simuladoModoAtual==="mensal";
+ 
+ document.querySelector(".simulados-layout").hidden=mensal;
+ 
+ simuladoMensalPainel.hidden=mensal;
+ simuladoMensalHistorico.hidden=true;
+ simuladoExecucao.hidden=false;simuladoResultado.hidden=true;simuladoHistorico.hidden=true;
+ document.getElementById("simuladoTituloExecucao").textContent=mensal?"Simulado do Mês":"Simulado: "+(simuladoMaterias[simuladoAtual.attempt.subject]||simuladoAtual.attempt.subject);
+ document.getElementById("simuladoSubtituloExecucao").textContent=mensal?"20 questões · 4 minutos por questão":" "+simuladoAtual.questions.length+" questões · 3 minutos por questão";
+ simuladoRenderizarQuestao();simuladoIniciarCronometro(simuladoAtual.server_now,simuladoAtual.attempt.expires_at);
+}
+function simuladoRenderizarQuestao(){if(!simuladoAtual)return;const q=simuladoAtual.questions[simuladoIndiceQuestao],total=simuladoAtual.questions.length;document.getElementById("simuladoNumeroQuestao").textContent="Questão "+(simuladoIndiceQuestao+1)+" de "+total;document.getElementById("simuladoEnunciado").textContent=q.prompt;document.getElementById("simuladoBarraProgresso").style.width=((simuladoIndiceQuestao+1)/total*100)+"%";const area=document.getElementById("simuladoAlternativas");area.replaceChildren();["a","b","c","d"].forEach(letra=>{const label=document.createElement("label");label.className="simulado-alternativa"+(q.selected_option_id===letra?" selecionada":"");const radio=document.createElement("input");radio.type="radio";radio.name="respostaSimulado";radio.value=letra;radio.checked=q.selected_option_id===letra;radio.disabled=simuladoEmSalvamento;radio.addEventListener("change",()=>simuladoSelecionarAlternativa(letra));const texto=document.createElement("span");texto.textContent=letra.toUpperCase()+") "+(q.options[letra]??"");label.append(radio,texto);area.appendChild(label);});document.getElementById("simuladoAnterior").disabled=simuladoIndiceQuestao===0||simuladoEmSalvamento;document.getElementById("simuladoProximo").disabled=simuladoIndiceQuestao===total-1||simuladoEmSalvamento;document.getElementById("simuladoEntregar").disabled=simuladoEmSalvamento;}
+async function simuladoSelecionarAlternativa(letra){if(!simuladoAtual||simuladoEmSalvamento)return;const q=simuladoAtual.questions[simuladoIndiceQuestao];q.selected_option_id=letra;simuladoEmSalvamento=true;simuladoRenderizarQuestao();document.getElementById("simuladoStatusResposta").textContent="Salvando resposta...";simuladoSalvamentoAtual=(async()=>{const {data,error}=await supabaseClient.rpc(simuladoModoAtual==="mensal"?"simulado_monthly_answer":"simulado_answer",{p_attempt_id:simuladoAtual.attempt.id,p_question_id:q.question_id,p_option_id:letra});if(error)throw error;if(data?.status==="expired"){simuladoMostrarResultado(data.result);return;}document.getElementById("simuladoStatusResposta").textContent="Resposta salva.";})();try{await simuladoSalvamentoAtual;}catch(e){q.selected_option_id=null;document.getElementById("simuladoStatusResposta").textContent="Não foi possível salvar. Selecione a alternativa novamente após verificar sua conexão.";}finally{simuladoEmSalvamento=false;if(simuladoAtual&&!simuladoResultadoAtual)simuladoRenderizarQuestao();}}
+async function simuladoIrPara(indice){if(simuladoEmSalvamento||!simuladoAtual)return;try{await simuladoSalvamentoAtual;simuladoIndiceQuestao=Math.max(0,Math.min(indice,simuladoAtual.questions.length-1));simuladoRenderizarQuestao();}catch(e){document.getElementById("simuladoStatusResposta").textContent="A resposta ainda não foi confirmada. Tente novamente.";}}
+async function simuladoFinalizar(automatico){
+ if(!simuladoAtual||simuladoResultadoAtual)return;
+ const attemptId=simuladoAtual.attempt.id,expiresAt=simuladoAtual.attempt.expires_at;
+ simuladoLimparIntervalo();
+ if(!automatico&&!confirm("Entregar o simulado agora? Questões sem resposta serão consideradas incorretas.")){
+  simuladoIniciarCronometro(new Date(Date.now()+simuladoDesvioServidor).toISOString(),expiresAt);return;
+ }
+ try{await simuladoSalvamentoAtual;}catch(e){}
+ if(!simuladoAtual||simuladoResultadoAtual)return;
+ const botao=document.getElementById("simuladoEntregar");botao.disabled=true;botao.textContent="Entregando...";
+ const {data,error}=await supabaseClient.rpc(simuladoModoAtual==="mensal"?"simulado_monthly_submit":"simulado_submit",{p_attempt_id:attemptId});
+ if(error){
+  botao.disabled=false;botao.textContent="Entregar simulado";
+  const expirou=Date.parse(expiresAt)<=Date.now()+simuladoDesvioServidor;
+  document.getElementById("simuladoStatusResposta").textContent=expirou
+   ?"Tempo esgotado. A entrega aguarda a conexão. Toque em Entregar simulado para tentar novamente."
+   :"Não foi possível entregar. A avaliação permanece salva no servidor.";
+  if(!expirou)simuladoIniciarCronometro(new Date(Date.now()+simuladoDesvioServidor).toISOString(),expiresAt);
+  return;
+ }
+ simuladoMostrarResultado(data);
+}
+function simuladoMostrarResultado(r,resultadoHistorico=false){if(!r)return;const mensal=simuladoModoAtual==="mensal";simuladoLimparIntervalo();simuladoResultadoAtual=r;simuladoAtual=null;simuladoExecucao.hidden=true;simuladoResultado.hidden=false;simuladoHistorico.hidden=mensal;simuladoMensalHistorico.hidden=!mensal;document.querySelector(".simulados-layout").hidden=mensal;simuladoMensalPainel.hidden=false;document.querySelector("#simuladoResultado > h3").textContent=mensal?"Resultado do Simulado do Mês":"Resultado do simulado";document.getElementById("simuladoNovo").textContent=mensal?"Voltar aos simulados livres":"Novo simulado";document.getElementById("simuladoMensagemResultado").textContent=(r.status==="expired"?"Tempo encerrado. ":"Avaliação concluída. ")+"Você respondeu "+r.question_count+" questões.";document.getElementById("simuladoNotaResultado").textContent=Number(r.score||0).toFixed(2).replace(".",",");document.getElementById("simuladoAcertosResultado").textContent=r.correct_count;document.getElementById("simuladoErrosResultado").textContent=r.wrong_count;document.getElementById("simuladoAproveitamentoResultado").textContent=Number(r.percentage||0).toLocaleString("pt-BR")+"%";const area=document.getElementById("simuladoRevisao");area.replaceChildren();(r.questions||[]).forEach(q=>{const item=document.createElement("article");item.className="simulado-revisao-item "+(q.is_correct?"correta":"incorreta");const title=document.createElement("h4");title.textContent="Questão "+q.position+" · "+(q.is_correct?"Acerto":"Erro");const prompt=document.createElement("p");prompt.textContent=q.prompt;const chosen=document.createElement("p");chosen.textContent="Sua resposta: "+(q.selected_option_id?q.selected_option_id.toUpperCase()+") "+q.options[q.selected_option_id]:"Não respondida");const correct=document.createElement("p");correct.textContent="Resposta correta: "+q.correct_option_id.toUpperCase()+") "+q.options[q.correct_option_id];const explanation=document.createElement("p");explanation.textContent="Explicação: "+q.explanation;item.append(title,prompt,chosen,correct,explanation);area.appendChild(item);});if(mensal){if(!resultadoHistorico){simuladoMensalEstado={status:"finished"};simuladoMensalBotao.disabled=true;simuladoMensalBotao.textContent="Edição concluída";document.getElementById("simuladoMensalStatus").textContent="Você já concluiu a edição deste mês. Sua nota está registrada."; }simuladoCarregarHistoricoMensal();}else{simuladoCarregarHistorico();}simuladoResultado.scrollIntoView({behavior:"smooth",block:"start"});}
+async function simuladoCarregarHistorico(){const lista=document.getElementById("simuladoHistoricoLista");const {data,error}=await supabaseClient.rpc("simulado_history",{p_limit:20});if(error){lista.textContent="Não foi possível carregar o histórico.";return;}lista.replaceChildren();if(!data?.length){const vazio=document.createElement("p");vazio.className="simulado-em-breve";vazio.textContent="Nenhum simulado concluído ainda.";lista.appendChild(vazio);return;}data.forEach(item=>{const linha=document.createElement("button");linha.type="button";linha.className="simulado-historico-item";linha.setAttribute("aria-label","Abrir resultado do simulado com "+item.question_count+" questões");const info=document.createElement("div"),titulo=document.createElement("strong"),dataEl=document.createElement("small"),nota=document.createElement("span");titulo.textContent=(simuladoMaterias[item.subject]||item.subject)+" · "+item.question_count+" questões";dataEl.textContent=new Date(item.finished_at||item.started_at).toLocaleString("pt-BR");nota.className="simulado-historico-nota";nota.textContent=Number(item.score||0).toFixed(2).replace(".",",");info.append(titulo,dataEl);linha.append(info,nota);linha.addEventListener("click",()=>simuladoAbrirHistorico(item.id));lista.appendChild(linha);});}
+async function simuladoAbrirHistorico(id){
+ const {data,error}=await supabaseClient.rpc("simulado_get_result",{p_attempt_id:id});
+ if(error){alert("Não foi possível abrir esse resultado. "+error.message);return;}
+ simuladoModoAtual="livre";simuladoMostrarResultado(data,true);
+}
+function simuladoNomeEdicao(ano,mes){const meses=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];return "Simulado de "+meses[Number(mes)-1]+" de "+ano;}
+function simuladoDataHora(valor){if(!valor)return "";return new Date(valor).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});}
+function simuladoAtualizarPainelMensal(estado){
+ simuladoMensalEstado=estado||{};
+ const status=document.getElementById("simuladoMensalStatus"),prazo=document.getElementById("simuladoMensalPrazo");
+ simuladoMensalBotao.disabled=true;simuladoMensalBotao.textContent="Indisponível";
+ if(estado.status==="available"){
+  status.textContent=simuladoNomeEdicao(estado.edition_year,estado.edition_month)+" liberado! A avaliação já pode ser iniciada.";
+  prazo.textContent="Prazo para iniciar: até "+simuladoDataHora(estado.closes_at)+". Depois de começar, você terá 80 minutos corridos.";
+  simuladoMensalBotao.disabled=false;simuladoMensalBotao.textContent="Iniciar Simulado do Mês";
+ }else if(estado.status==="blocked"){
+  status.textContent=estado.message||"Finalize seu simulado de treinamento antes de iniciar a avaliação mensal.";
+  prazo.textContent="Sua vaga nesta edição continua disponível enquanto o prazo de participação estiver aberto.";
+  simuladoMensalBotao.textContent="Finalize o simulado em andamento";
+ }else if(estado.status==="closed"){
+  status.textContent="O prazo desta edição terminou. Como você não iniciou a avaliação, não será possível realizá-la agora.";
+  prazo.textContent="A próxima edição será liberada no primeiro dia de um mês letivo.";
+  simuladoMensalBotao.textContent="Edição encerrada";
+ }else if(estado.status==="finished"){
+  status.textContent="Você já concluiu esta edição. Sua nota está registrada e uma segunda tentativa não é permitida.";
+  prazo.textContent="Consulte sua nota e a correção no resultado ou no histórico mensal.";
+  simuladoMensalBotao.textContent="Edição concluída";
+ }else{
+  status.textContent="Não há uma edição mensal aberta neste momento.";
+  prazo.textContent=estado.next_release_at?"A próxima edição será liberada em "+simuladoDataHora(estado.next_release_at)+". Janeiro, fevereiro e julho não têm simulados mensais.":"As próximas datas de liberação serão informadas aqui.";
+  simuladoMensalBotao.textContent="Aguardando próxima edição";
+ }
+}
+async function simuladoCarregarHistoricoMensal(){
+ const lista=document.getElementById("simuladoMensalHistoricoLista");
+ const {data,error}=await supabaseClient.rpc("simulado_monthly_history",{p_limit:12});
+ if(error){lista.textContent="Não foi possível carregar o histórico mensal.";return;}
+ lista.replaceChildren();
+ if(!Array.isArray(data)||!data.length){const vazio=document.createElement("p");vazio.className="simulado-em-breve";vazio.textContent="Nenhuma avaliação mensal concluída ainda.";lista.appendChild(vazio);return;}
+ data.forEach(item=>{
+  const linha=document.createElement("button");linha.type="button";linha.className="simulado-historico-item";
+  linha.setAttribute("aria-label","Abrir resultado do "+simuladoNomeEdicao(item.edition_year,item.edition_month));
+  const info=document.createElement("div"),titulo=document.createElement("strong"),dataEl=document.createElement("small"),nota=document.createElement("span");
+  titulo.textContent=simuladoNomeEdicao(item.edition_year,item.edition_month);
+  dataEl.textContent="Concluído em "+simuladoDataHora(item.finished_at);
+  nota.className="simulado-historico-nota";nota.textContent=Number(item.score||0).toFixed(2).replace(".",",");
+  info.append(titulo,dataEl);linha.append(info,nota);
+  linha.addEventListener("click",()=>simuladoAbrirHistoricoMensal(item.id));lista.appendChild(linha);
+ });
+}
+async function simuladoAbrirHistoricoMensal(id){
+ const {data,error}=await supabaseClient.rpc("simulado_monthly_get_result",{p_attempt_id:id});
+ if(error){alert("Não foi possível abrir esse resultado. "+error.message);return;}
+ simuladoModoAtual="mensal";simuladoMostrarResultado(data,true);
+}
+async function simuladoIniciarMensal(){
+ if(!supabaseClient)return;
+ simuladoMensalBotao.disabled=true;simuladoMensalBotao.textContent="Preparando avaliação...";
+ const {data,error}=await supabaseClient.rpc("simulado_monthly_start");
+ if(error){simuladoMensalBotao.disabled=false;simuladoMensalBotao.textContent="Tentar novamente";document.getElementById("simuladoMensalStatus").textContent="Não foi possível iniciar a avaliação. "+error.message;return;}
+ if(data.status==="in_progress"){
+  simuladoModoAtual="mensal";simuladoAtual=data;simuladoIndiceQuestao=0;simuladoResultadoAtual=null;simuladoMostrarExecucao();simuladoExecucao.scrollIntoView({behavior:"smooth",block:"start"});
+ }else if(data.status==="finished"){
+  simuladoModoAtual="mensal";simuladoMostrarResultado(data.result);
+ }else{
+  simuladoAtualizarPainelMensal(data);
+ }
+}
+async function simuladoCarregarMensalAtual(){
+ const {data,error}=await supabaseClient.rpc("simulado_monthly_get_current");
+ if(error){document.getElementById("simuladoMensalStatus").textContent="Não foi possível consultar a edição mensal. "+error.message;simuladoMensalBotao.disabled=true;simuladoMensalBotao.textContent="Indisponível";return false;}
+ if(data.status==="in_progress"){
+  simuladoModoAtual="mensal";simuladoAtual=data;simuladoIndiceQuestao=0;simuladoResultadoAtual=null;simuladoMostrarExecucao();return true;
+ }
+ if(data.status==="finished"){
+  simuladoModoAtual="mensal";simuladoMostrarResultado(data.result);return true;
+ }
+ simuladoAtualizarPainelMensal(data);return false;
+}
+async function simuladoCarregarAtual(){const {data,error}=await supabaseClient.rpc("simulado_get_current");if(error){alert("Não foi possível carregar seus simulados. "+error.message);return;}if(data.status==="in_progress"){simuladoAtual=data;simuladoIndiceQuestao=0;simuladoResultadoAtual=null;simuladoMostrarExecucao();}else if(data.status==="finished")simuladoMostrarResultado(data.result);else{simuladoExecucao.hidden=true;simuladoResultado.hidden=true;simuladoHistorico.hidden=false;}}
+async function simuladoIniciar(){if(!supabaseClient){alert("A conexão com o servidor não está disponível.");return;}const materia=document.getElementById("simuladoMateria").value,quantidade=Number(document.querySelector('input[name="quantidadeSimulado"]:checked')?.value||10);simuladoBotaoIniciar.disabled=true;simuladoBotaoIniciar.textContent="Montando simulado...";const {data,error}=await supabaseClient.rpc("simulado_start",{p_subject:materia,p_question_count:quantidade});simuladoBotaoIniciar.disabled=false;simuladoBotaoIniciar.textContent="Iniciar simulado";if(error){alert("Não foi possível iniciar o simulado. "+error.message);return;}simuladoAtual=data;simuladoIndiceQuestao=0;simuladoResultadoAtual=null;simuladoMostrarExecucao();simuladoExecucao.scrollIntoView({behavior:"smooth",block:"start"});}
+
+simuladoBotaoIniciar.addEventListener("click",simuladoIniciar);
+document.getElementById("simuladoAnterior").addEventListener("click",()=>simuladoIrPara(simuladoIndiceQuestao-1));
+document.getElementById("simuladoProximo").addEventListener("click",()=>simuladoIrPara(simuladoIndiceQuestao+1));
+document.getElementById("simuladoEntregar").addEventListener("click",()=>simuladoFinalizar(false));
+document.getElementById("simuladoNovo").addEventListener("click",()=>{simuladoModoAtual="livre";simuladoResultadoAtual=null;simuladoResultado.hidden=true;simuladoExecucao.hidden=true;document.querySelector(".simulados-layout").hidden=false;simuladoMensalPainel.hidden=false;simuladoMensalHistorico.hidden=false;simuladoHistorico.hidden=false;document.getElementById("simuladoMateria").focus();window.scrollTo({top:0,behavior:"smooth"});});
+document.getElementById("simuladoVerHistorico").addEventListener("click",()=>{const mensal=simuladoModoAtual==="mensal";if(mensal){simuladoMensalHistorico.hidden=false;simuladoMensalHistorico.scrollIntoView({behavior:"smooth",block:"start"});}else{simuladoHistorico.hidden=false;simuladoHistorico.scrollIntoView({behavior:"smooth",block:"start"});}});
+simuladoMensalBotao.addEventListener("click",simuladoIniciarMensal);
+async function simuladoInicializar(){
+ const {data,error}=await obterUsuarioAutenticado();
+ if(error||!data?.user)return;
+
+ const mensalEmUso=await simuladoCarregarMensalAtual();
+ await simuladoCarregarHistoricoMensal();
+ if(!mensalEmUso)await simuladoCarregarAtual();
+ await simuladoCarregarHistorico();
+}
+simuladoInicializar();
+
+    </script>
+</body>
+</html>
