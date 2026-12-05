@@ -3235,7 +3235,9 @@ function maPrepararNotificacaoTitulo() {
     fechar.textContent = "Fechar";
     fechar.addEventListener("click", maFecharNotificacaoTitulo);
 
-    chamada.textContent = "Parabéns! Você acabou de receber o título";
+    chamada.textContent = item.chamada || "Parabéns! Você acabou de receber uma conquista";
+    const icone = notificacao.querySelector(".ma-icone-conquista");
+    if (icone) icone.textContent = item.icone || "🏆";
     chamada.appendChild(nome);
     cartao.append(icone, chamada, descricao, fechar);
     notificacao.appendChild(cartao);
@@ -3279,7 +3281,9 @@ function maMostrarNotificacaoNovoTitulo(chave) {
 
     maFilaNotificacoesTitulos.push({
         nome: titulo.nome,
-        descricao: DESCRICOES_TITULOS_CONQUISTAS[chave] || "Você desbloqueou uma nova conquista."
+        descricao: DESCRICOES_TITULOS_CONQUISTAS[chave] || "Você desbloqueou uma nova conquista.",
+        chamada: "Parabéns! Você acabou de receber o título",
+        icone: "🏆"
     });
     maExibirProximaNotificacaoTitulo();
 }
@@ -3337,9 +3341,74 @@ async function maVerificarNovosTitulos() {
     }
 }
 
+async function maVerificarNovasMolduras() {
+    if (!supabaseClient || window.maVerificacaoMoldurasEmAndamento) return;
+    window.maVerificacaoMoldurasEmAndamento = true;
+
+    try {
+        const { data: { user }, error: erroUsuario } = await obterUsuarioAutenticado();
+        if (erroUsuario || !user) return;
+
+        const { data, error } = await supabaseClient.rpc("ma_get_my_profile_frame_unlocks");
+        if (error) throw error;
+
+        const nomes = {
+            bronze: "Bronze",
+            silver: "Prata",
+            gold: "Ouro",
+            crystal: "Cristalina Docente",
+            darkness: "Aura das Trevas"
+        };
+        const descricoes = {
+            bronze: "Você concluiu 5 fases do Nível 1.",
+            silver: "Você concluiu todas as fases do Nível 2.",
+            gold: "Você concluiu todas as fases do Nível 3.",
+            crystal: "Você conquistou o tipo de conta Professor.",
+            darkness: "Você venceu 50 desafios consecutivos."
+        };
+
+        const atuais = (Array.isArray(data) ? data : []).filter(chave => nomes[chave]);
+        const chaveArmazenamento = "ma:molduras-notificadas:" + user.id;
+        const registroAnterior = localStorage.getItem(chaveArmazenamento);
+
+        if (registroAnterior === null) {
+            localStorage.setItem(chaveArmazenamento, JSON.stringify(atuais));
+            return;
+        }
+
+        let notificadas;
+        try {
+            notificadas = new Set(JSON.parse(registroAnterior));
+        } catch (erroFormato) {
+            notificadas = new Set(atuais);
+        }
+
+        atuais.forEach(function(chave) {
+            if (notificadas.has(chave)) return;
+
+            maFilaNotificacoesTitulos.push({
+                nome: nomes[chave],
+                descricao: descricoes[chave] || "Você desbloqueou uma nova moldura.",
+                chamada: "Parabéns! Você desbloqueou uma nova moldura",
+                icone: "🖼️"
+            });
+            notificadas.add(chave);
+        });
+
+        localStorage.setItem(chaveArmazenamento, JSON.stringify(Array.from(notificadas)));
+        maExibirProximaNotificacaoTitulo();
+    } catch (erro) {
+        console.error("Não foi possível verificar novas molduras:", erro);
+    } finally {
+        window.maVerificacaoMoldurasEmAndamento = false;
+    }
+}
+
 if (paginaAtual !== "painel-dev.html") {
     maVerificarNovosTitulos();
+    maVerificarNovasMolduras();
     setInterval(maVerificarNovosTitulos, 12000);
+    setInterval(maVerificarNovasMolduras, 12000);
 }
 
 
