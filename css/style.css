@@ -8899,3 +8899,373 @@ body.pagina-perfil-publico #acoesPerfilPublico > #mensagemAmizadePerfil {
     margin: 8px 0 0;
     text-align: center;
 }
+
+
+/* =====================================================
+   PERSONALIZAÇÃO DE COR DOS PERFIS
+   Restrita a perfil.html e perfil-publico.html.
+   Cores de raridade, alertas e estados semânticos permanecem intactas.
+   ===================================================== */
+
+body.pagina-perfil,
+body.pagina-perfil-publico {
+    --perfil-accent-strong: #1e3a8a;
+    --perfil-accent: #4169e1;
+    --perfil-accent-hover: #294ec5;
+    --perfil-accent-soft: #eff6ff;
+    --perfil-accent-border: #bfdbfe;
+    --perfil-surface-dark: #13294b;
+    --perfil-surface-deep: #102b54;
+    --perfil-accent-muted: #dbeafe;
+}
+
+body.pagina-perfil[data-accent-color="red"],
+body.pagina-perfil-publico[data-accent-color="red"] {
+    --perfil-accent-strong: #991b1b;
+    --perfil-accent: #dc2626;
+    --perfil-accent-hover: #b91c1c;
+    --perfil-accent-soft: #fef2f2;
+    --perfil-accent-border: #fecaca;
+    --perfil-surface-dark: #451a1a;
+    --perfil-surface-deep: #3f1717;
+    --perfil-accent-muted: #fee2e2;
+}
+
+body.pagina-perfil[data-accent-color="green"],
+body.pagina-perfil-publico[data-accent-color="green"] {
+    --perfil-accent-strong: #166534;
+    --perfil-accent: #16a34a;
+    --perfil-accent-hover: #15803d;
+    --perfil-accent-soft: #f0fdf4;
+    --perfil-accent-border: #bbf7d0;
+    --perfil-surface-dark: #123524;
+    --perfil-surface-deep: #102d1f;
+    --perfil-accent-muted: #dcfce7;
+}
+
+body.pagina-perfil[data-accent-color="yellow"],
+body.pagina-perfil-publico[data-accent-color="yellow"] {
+    --perfil-accent-strong: #854d0e;
+    --perfil-accent: #ca8a04;
+    --perfil-accent-hover: #a16207;
+    --perfil-accent-soft: #fefce8;
+    --perfil-accent-border: #fde68a;
+    --perfil-surface-dark: #3b2f12;
+    --perfil-surface-deep: #33270e;
+    --perfil-accent-muted: #fef3c7;
+}
+
+body.pagina-perfil[data-accent-color="orange"],
+body.pagina-perfil-publico[data-accent-color="orange"] {
+    --perfil-accent-strong: #9a3412;
+    --perfil-accent: #ea580c;
+    --perfil-accent-hover: #c2410c;
+    --perfil-accent-soft: #fff7ed;
+    --perfil-accent-border: #fed7aa;
+    --perfil-surface-dark: #431f10;
+    --perfil-surface-deep: #38190d;
+    --perfil-accent-muted: #ffedd5;
+}
+
+body.pagina-perfil[data-accent-color="graphite"],
+body.pagina-perfil-publico[data-accent-color="graphite"] {
+    --perfil-accent-strong: #334155;
+    --perfil-accent: #64748b;
+    --perfil-accent-hover: #475569;
+    --perfil-accent-soft: #f1f5f9;
+    --perfil-accent-border: #cbd5e1;
+    --perfil-surface-dark: #1e293b;
+    --perfil-surface-deep: #172033;
+    --perfil-accent-muted: #e2e8f0;
+}
+
+body.pagina-perfil header,
+body.pagina-perfil-publico header {
+    background: var(--perfil-accent-strong);
+}
+
+body.pagina-perfil .card-perfil h2,
+body.pagina-perfil-publico .card-perfil h2,
+body.pagina-perfil .progresso span,
+body.pagina-perfil .evolucao span,
+body.pagina-perfil-publico .planos-professor-publicos-cabecalho h2,
+body.pagina-perfil-publico .plano-professor-publico h3,
+body.pagina-perfil-publico .plano-professor-publico-preco {
+    color: var(--perfil-accent-strong);
+}
+
+body.pagina-perfil .progresso-atual {
+    background: var(--perfil-accent) !important;
+}
+
+body.pagina-perfil .configuracoes button:not(.nivel-premium) {
+    background: var(--perfil-accent-strong);
+}
+
+body.pagina-perfil .configuracoes button:not(.nivel-premium):hover {
+    background: var(--perfil-accent-hover);
+}
+
+body.pagina-perfil .avaliacao-mensal-perfil {
+    border-color: var(--perfil-accent-border);
+    background: var(--perfil-accent-soft);
+}
+
+body.pagina-perfil .avaliacao-mensal-nota {
+    color: var(--perfil-accent-strong);
+}
+
+body.pagina-perfil-publico .planos-professor-publicos {
+    border-color: var(--perfil-accent-border);
+    background: var(--perfil-accent-soft);
+}
+
+body.pagina-perfil-publico .plano-professor-publico-detalhes span {
+    background: var(--perfil-accent-soft);
+    color: var(--perfil-accent-strong);
+}
+
+body.pagina-perfil-publico .botao-assinar-plano-professor,
+body.pagina-perfil-publico .grupo-botoes-amizade-perfil #botaoAdicionarAmizade,
+body.pagina-perfil-publico .grupo-botoes-amizade-perfil #botaoConversarPerfil,
+body.pagina-perfil-publico .acoes-modal-contratacao-professor button:first-child {
+    background: var(--perfil-accent-strong);
+}
+
+body.pagina-perfil-publico .botao-assinar-plano-professor:hover,
+body.pagina-perfil-publico .grupo-botoes-amizade-perfil #botaoAdicionarAmizade:hover,
+body.pagina-perfil-publico .grupo-botoes-amizade-perfil #botaoConversarPerfil:hover,
+body.pagina-perfil-publico .acoes-modal-contratacao-professor button:first-child:hover {
+    background: var(--perfil-accent-hover);
+}
+
+body.pagina-perfil-publico .conteudo-modal-contratacao-professor {
+    border-color: var(--perfil-accent-border);
+}
+
+body.pagina-perfil-publico .cabecalho-modal-contratacao-professor h2,
+body.pagina-perfil-publico .resumo-plano-contratacao strong,
+body.pagina-perfil-publico .termos-contratacao-bloco h3 {
+    color: var(--perfil-accent-strong);
+}
+
+body.pagina-perfil-publico .resumo-plano-contratacao {
+    background: var(--perfil-accent-soft);
+}
+
+body.modo-escuro.pagina-perfil .card-perfil,
+body.modo-escuro.pagina-perfil-publico .card-perfil {
+    background: var(--perfil-surface-dark);
+    color: #fff;
+}
+
+body.modo-escuro.pagina-perfil .card-perfil h2,
+body.modo-escuro.pagina-perfil-publico .card-perfil h2,
+body.modo-escuro.pagina-perfil .progresso span,
+body.modo-escuro.pagina-perfil .evolucao span {
+    color: var(--perfil-accent-muted);
+}
+
+body.modo-escuro.pagina-perfil .progresso-atual {
+    background: var(--perfil-accent) !important;
+}
+
+body.modo-escuro.pagina-perfil .avaliacao-mensal-perfil {
+    border-color: var(--perfil-accent-border);
+    background: var(--perfil-surface-deep);
+}
+
+body.modo-escuro.pagina-perfil .avaliacao-mensal-nota {
+    color: var(--perfil-accent-muted);
+}
+
+body.modo-escuro.pagina-perfil-publico .planos-professor-publicos {
+    border-color: var(--perfil-accent);
+    background: var(--perfil-surface-dark);
+    color: #fff;
+}
+
+body.modo-escuro.pagina-perfil-publico .plano-professor-publico {
+    border-color: rgba(255,255,255,.14);
+    background: var(--perfil-surface-deep);
+}
+
+body.modo-escuro.pagina-perfil-publico .planos-professor-publicos-cabecalho h2,
+body.modo-escuro.pagina-perfil-publico .plano-professor-publico h3,
+body.modo-escuro.pagina-perfil-publico .plano-professor-publico-preco,
+body.modo-escuro.pagina-perfil-publico .cabecalho-modal-contratacao-professor h2,
+body.modo-escuro.pagina-perfil-publico .resumo-plano-contratacao strong,
+body.modo-escuro.pagina-perfil-publico .termos-contratacao-bloco h3 {
+    color: var(--perfil-accent-muted);
+}
+
+body.modo-escuro.pagina-perfil-publico .plano-professor-publico-detalhes span,
+body.modo-escuro.pagina-perfil-publico .resumo-plano-contratacao {
+    background: var(--perfil-surface-deep);
+    color: var(--perfil-accent-muted);
+}
+
+body.modo-escuro.pagina-perfil-publico .conteudo-modal-contratacao-professor {
+    border-color: var(--perfil-accent);
+    background: var(--perfil-surface-dark);
+}
+
+body.modo-escuro.pagina-perfil-publico .botao-assinar-plano-professor,
+body.modo-escuro.pagina-perfil-publico .grupo-botoes-amizade-perfil #botaoAdicionarAmizade,
+body.modo-escuro.pagina-perfil-publico .grupo-botoes-amizade-perfil #botaoConversarPerfil,
+body.modo-escuro.pagina-perfil-publico .acoes-modal-contratacao-professor button:first-child {
+    background: var(--perfil-accent);
+    color: #fff;
+}
+
+body.modo-escuro.pagina-perfil-publico .botao-assinar-plano-professor:hover,
+body.modo-escuro.pagina-perfil-publico .grupo-botoes-amizade-perfil #botaoAdicionarAmizade:hover,
+body.modo-escuro.pagina-perfil-publico .grupo-botoes-amizade-perfil #botaoConversarPerfil:hover,
+body.modo-escuro.pagina-perfil-publico .acoes-modal-contratacao-professor button:first-child:hover {
+    background: var(--perfil-accent-hover);
+}
+
+/* Seletor de cores do perfil */
+body.pagina-perfil .modal-tema-perfil[hidden] {
+    display: none !important;
+}
+
+body.pagina-perfil .modal-tema-perfil {
+    position: fixed;
+    inset: 0;
+    z-index: 15000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, .68);
+}
+
+body.pagina-perfil .conteudo-modal-tema-perfil {
+    width: min(100%, 440px);
+    padding: 22px;
+    border: 1px solid #dbe5f5;
+    border-radius: 18px;
+    background: #fff;
+    color: #1e293b;
+    box-shadow: 0 20px 55px rgba(15, 23, 42, .28);
+}
+
+body.pagina-perfil .cabecalho-modal-tema-perfil {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+body.pagina-perfil .cabecalho-modal-tema-perfil h2 {
+    margin: 0;
+    color: #1e3a8a;
+    font-size: 21px;
+}
+
+body.pagina-perfil .cabecalho-modal-tema-perfil p {
+    margin-top: 7px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+body.pagina-perfil .cabecalho-modal-tema-perfil > button {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border: 0;
+    border-radius: 9px;
+    background: #eff4ff;
+    color: #1e3a8a;
+    cursor: pointer;
+}
+
+body.pagina-perfil .opcoes-tema-perfil {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+}
+
+body.pagina-perfil .opcao-tema-perfil {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 10px 12px;
+    border: 1px solid #dbe5f5;
+    border-radius: 12px;
+    background: #fff;
+    color: #1e293b;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+body.pagina-perfil .opcao-tema-perfil[aria-pressed="true"] {
+    border-color: #1e3a8a;
+    box-shadow: 0 0 0 2px rgba(30, 58, 138, .12);
+}
+
+body.pagina-perfil .opcao-tema-perfil:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+body.pagina-perfil .amostra-cor-tema {
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    border: 2px solid rgba(15, 23, 42, .14);
+    border-radius: 50%;
+}
+
+body.pagina-perfil .amostra-cor-tema.azul { background: #4169e1; }
+body.pagina-perfil .amostra-cor-tema.vermelho { background: #dc2626; }
+body.pagina-perfil .amostra-cor-tema.verde { background: #16a34a; }
+body.pagina-perfil .amostra-cor-tema.amarelo { background: #ca8a04; }
+body.pagina-perfil .amostra-cor-tema.laranja { background: #ea580c; }
+body.pagina-perfil .amostra-cor-tema.grafite { background: #64748b; }
+
+body.pagina-perfil .mensagem-tema-perfil {
+    min-height: 20px;
+    margin: 13px 0 0;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+body.modo-escuro.pagina-perfil .conteudo-modal-tema-perfil {
+    border-color: #3b5b85;
+    background: #13294b;
+    color: #fff;
+}
+
+body.modo-escuro.pagina-perfil .cabecalho-modal-tema-perfil h2 {
+    color: #fff;
+}
+
+body.modo-escuro.pagina-perfil .cabecalho-modal-tema-perfil p,
+body.modo-escuro.pagina-perfil .mensagem-tema-perfil {
+    color: #dbeafe;
+}
+
+body.modo-escuro.pagina-perfil .opcao-tema-perfil {
+    border-color: #3b5b85;
+    background: #102b54;
+    color: #fff;
+}
+
+body.modo-escuro.pagina-perfil .opcao-tema-perfil[aria-pressed="true"] {
+    border-color: #93c5fd;
+    box-shadow: 0 0 0 2px rgba(147, 197, 253, .16);
+}
+
+@media (max-width: 420px) {
+    body.pagina-perfil .conteudo-modal-tema-perfil {
+        padding: 18px;
+    }
+}
