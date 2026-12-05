@@ -1526,24 +1526,6 @@ header svg {
     background: #06b6d4;
 }
 
-/* Número que aparece a partir do 8º dia */
-
-.numero-sequencia {
-    position: absolute;
-    top: -8px;
-    right: -2px;
-
-    font-size: 12px;
-    line-height: 1;
-    font-weight: 700;
-
-    color: #06b6d4;
-}
-
-.numero-sequencia[hidden] {
-    display: none;
-}
-
 /* Texto */
 
 #textoSequencia {
@@ -1620,12 +1602,6 @@ header svg {
     .dia-sequencia span {
         width: 10px;
         height: 10px;
-    }
-
-    .numero-sequencia {
-        top: -7px;
-        right: 0;
-        font-size: 11px;
     }
 
 } 
