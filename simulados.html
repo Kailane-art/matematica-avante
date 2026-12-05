@@ -934,7 +934,13 @@ async function simuladoCarregarMensalAtual(){
   simuladoModoAtual="mensal";simuladoAtual=data;simuladoIndiceQuestao=0;simuladoResultadoAtual=null;simuladoMostrarExecucao();return true;
  }
  if(data.status==="finished"){
-  simuladoModoAtual="mensal";simuladoMostrarResultado(data.result);return true;
+  simuladoModoAtual="mensal";
+  simuladoAtualizarPainelMensal(data);
+  simuladoResultado.hidden=true;
+  simuladoExecucao.hidden=true;
+  simuladoMensalPainel.hidden=false;
+  simuladoMensalHistorico.hidden=false;
+  return false;
  }
  simuladoAtualizarPainelMensal(data);return false;
 }
