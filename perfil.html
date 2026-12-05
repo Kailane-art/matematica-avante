@@ -11,8 +11,7 @@
 <title>Perfil - Matemática Avante</title>
 
 
-<script>document.documentElement.classList.add("perfil-tema-pendente");</script>
-<link rel="stylesheet" href="css/style.css?v=20261205-profile-theme-no-flash">
+<link rel="stylesheet" href="css/style.css?v=20261205-avatar-border2">
 
 
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -1647,18 +1646,14 @@ if (botaoSair) {
     });
 
     async function carregarCorSalva() {
+        if ((typeof supabaseClient === "undefined" || !supabaseClient)) return;
         try {
-            if (typeof supabaseClient === "undefined" || !supabaseClient) {
-                throw new Error("A conexão com o Supabase não está disponível.");
-            }
             const { data, error } = await supabaseClient.rpc("ma_get_my_profile_theme");
             if (error) throw error;
             aplicarCorPerfil(data || "blue");
         } catch (erro) {
             console.error("Não foi possível carregar a cor do perfil:", erro);
             aplicarCorPerfil("blue");
-        } finally {
-            document.documentElement.classList.remove("perfil-tema-pendente");
         }
     }
 
