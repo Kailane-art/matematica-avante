@@ -4127,23 +4127,26 @@ body.pagina-perfil-publico #seloPerfilPublico {
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid #dbe4f0;
+    border: 1px solid var(--perfil-accent-border, #dbe4f0);
     border-radius: 50%;
-    background: #f8fafc;
-    color: #1e3a8a;
+    background: var(--perfil-accent-soft, #f8fafc);
+    color: var(--perfil-accent-strong, #1e3a8a);
     cursor: pointer;
-    transition: transform .2s, background .2s;
+    transition: transform .2s, background .2s, color .2s, border-color .2s;
 }
 .botao-informacao-admin-perfil:hover {
     transform: scale(1.08);
-    background: #eef3ff;
+    background: var(--perfil-accent-muted, #eef3ff);
 }
 .botao-informacao-admin-perfil svg { width: 22px; height: 22px; }
 .botao-informacao-admin-perfil[hidden] { display: none !important; }
 .modo-escuro .botao-informacao-admin-perfil {
-    background: #1d3b6d;
-    border-color: #365781;
-    color: #e2e8f0;
+    background: var(--perfil-surface-dark, #1d3b6d);
+    border-color: var(--perfil-accent, #365781);
+    color: var(--perfil-accent-muted, #e2e8f0);
+}
+.modo-escuro .botao-informacao-admin-perfil:hover {
+    background: var(--perfil-surface-deep, #102b54);
 }
 .painel-admin-perfil {
     position: fixed;
