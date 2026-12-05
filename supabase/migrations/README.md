@@ -108,6 +108,11 @@ O projeto Supabase `yeinyqmpofdlpskvqqlz` informa **105 migrations aplicadas**, 
 - `20261205114849` `tighten_public_api_role_privileges`
 - `20261205115614` `version_avatar_storage_objects`
 - `20261205120603` `fix_simulado_monthly_allowed_edition_months`
+- `20261205132153` `enforce_server_side_level_and_phase_progression`
+- `20261205132340` `exclude_pending_deletion_from_public_rankings`
+- `20261205132443` `serialize_manual_premium_entitlement_changes`
+- `20261205134154` `block_confirmed_self_deletion_in_account_access`
+- `20261205135357` `block_confirmed_self_deletions_until_cleanup`
 
 ## Procedimento obrigatório para novas alterações
 
