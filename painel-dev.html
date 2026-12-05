@@ -142,6 +142,7 @@
         .modo-escuro .painel-dev-apresentacao { border-color: #29466e; background: #132b4c; color: #bfdbfe; }
         .modo-escuro .painel-dev-apresentacao h2 { color: #bfdbfe; }
         .modo-escuro .painel-dev-modulo-especial { border-color: #38516e; background: linear-gradient(145deg, #142a45, #183251); }
+        .painel-dev-acesso-principal { display: none !important; }
         .painel-dev-listagem[hidden] { display: none !important; }
         .painel-dev-listagem:not([hidden]) { grid-column: 1 / -1; }
         .painel-dev-seguranca-acoes { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:12px 0 16px; }
@@ -341,7 +342,7 @@
                 <p>Os módulos abaixo já têm seus espaços reservados. Suas funcionalidades serão implementadas em etapas.</p>
             </div>
             <div class="painel-dev-grade">
-                <article class="painel-dev-modulo">
+                <article class="painel-dev-modulo painel-dev-acesso-principal">
                     <span class="painel-dev-modulo-icone"><i data-lucide="users"></i></span>
                     <div class="painel-dev-modulo-conteudo">
                         <h3>Gerenciamento de usuários</h3>
@@ -349,7 +350,7 @@
                         <button id="abrirGerenciamentoUsuarios" class="painel-dev-botao" type="button">Abrir módulo</button>
                     </div>
                 </article>
-        <section id="moduloUsuarios" class="painel-dev-secao painel-dev-listagem" hidden>
+        <section id="moduloUsuarios" class="painel-dev-secao painel-dev-listagem painel-dev-acesso-principal" hidden>
             <div class="painel-dev-secao-cabecalho">
                 <h2>Gerenciamento de usuários</h2>
                 <p>Consulta de contas cadastradas. Esta área não permite alterar, suspender ou excluir usuários.</p>
@@ -410,7 +411,7 @@
                         </section>
                     </div>
                 </section>
-                <article class="painel-dev-modulo">
+                <article class="painel-dev-modulo painel-dev-acesso-principal">
                     <span class="painel-dev-modulo-icone"><i data-lucide="shield-check"></i></span>
                     <div class="painel-dev-modulo-conteudo">
                         <h3>Segurança e controle de acesso</h3>
@@ -418,7 +419,7 @@
                         <button id="abrirModuloSeguranca" class="painel-dev-botao" type="button">Abrir módulo</button>
                     </div>
                 </article>
-                <section id="moduloSeguranca" class="painel-dev-secao painel-dev-listagem painel-dev-seguranca" hidden>
+                <section id="moduloSeguranca" class="painel-dev-secao painel-dev-listagem painel-dev-seguranca painel-dev-acesso-principal" hidden>
                     <div class="painel-dev-secao-cabecalho">
                         <h2>Segurança e controle de acesso</h2>
                         <p>Monitoramento somente para leitura das sessões registradas, restrições administrativas e eventos de autenticação.</p>
@@ -445,7 +446,7 @@
                     </div>
                     <p id="atualizadoSeguranca" class="painel-dev-seguranca-atualizado"></p>
                 </section>
-                <article class="painel-dev-modulo">
+                <article class="painel-dev-modulo painel-dev-acesso-principal">
                     <span class="painel-dev-modulo-icone"><i data-lucide="trophy"></i></span>
                     <div class="painel-dev-modulo-conteudo">
                         <h3>XP, níveis e títulos</h3>
@@ -453,7 +454,7 @@
                         <button id="abrirModuloProgressao" class="painel-dev-botao" type="button">Abrir módulo</button>
                     </div>
                 </article>
-                <section id="moduloProgressao" class="painel-dev-secao painel-dev-listagem" hidden>
+                <section id="moduloProgressao" class="painel-dev-secao painel-dev-listagem painel-dev-acesso-principal" hidden>
                     <div class="painel-dev-secao-cabecalho">
                         <h2>XP, níveis e títulos</h2>
                         <p>Pesquise uma conta para consultar a progressão, adicionar ou remover XP e conceder ou retirar títulos. Todas as alterações ficam registradas.</p>
@@ -618,7 +619,7 @@
                         <button class="painel-dev-botao" type="button" disabled>Em desenvolvimento</button>
                     </div>
                 </article>
-                <article class="painel-dev-modulo">
+                <article class="painel-dev-modulo painel-dev-acesso-principal">
                     <span class="painel-dev-modulo-icone"><i data-lucide="crown"></i></span>
                     <div class="painel-dev-modulo-conteudo">
                         <h3>Administração exclusiva da DEV principal</h3>
@@ -727,6 +728,28 @@
     <button id="botaoInformacaoAdminPerfil" type="button" hidden aria-hidden="true" tabindex="-1"></button>
 
     <script src="js/script.js?v=20261129-premium1"></script>
+    <script>
+        (async function controlarVisibilidadeModulosDev() {
+            const elementosExclusivos = document.querySelectorAll(".painel-dev-acesso-principal");
+            try {
+                if (!window.supabaseClient) return;
+                const { data: sessao, error: erroSessao } = await supabaseClient.auth.getUser();
+                if (erroSessao || !sessao?.user?.id) return;
+                const { data: perfil, error: erroPerfil } = await supabaseClient
+                    .from("profiles")
+                    .select("tipo_usuario")
+                    .eq("id", sessao.user.id)
+                    .single();
+                const ehDevPrincipal = !erroPerfil && perfil?.tipo_usuario === "dev" &&
+                    sessao.user.id === "356e82f3-2ad0-4932-bc2c-e328bc7066d2";
+                if (ehDevPrincipal) {
+                    elementosExclusivos.forEach(elemento => elemento.classList.remove("painel-dev-acesso-principal"));
+                }
+            } catch (erro) {
+                console.error("Não foi possível verificar os módulos exclusivos da DEV principal:", erro);
+            }
+        })();
+    </script>
     <script>
         if (window.lucide) lucide.createIcons();
 
