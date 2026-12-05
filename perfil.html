@@ -952,31 +952,70 @@ async function salvarAvatarNaNuvem(arquivo, usuario) {
         throw new Error("A imagem deve ter no máximo 5 MB.");
     }
 
+    const { data: perfilAtual, error: erroLeitura } = await supabaseClient
+        .from("profiles")
+        .select("avatar_path")
+        .eq("id", usuario.id)
+        .single();
+
+    if (erroLeitura || !perfilAtual) {
+        throw erroLeitura || new Error("Não foi possível localizar seu perfil.");
+    }
+
     const arquivoOtimizado = await prepararAvatarParaUpload(arquivo);
-    const caminho = usuario.id + "/avatar";
+    const tipoArquivo = arquivoOtimizado.type || arquivo.type;
+    const extensoes = {
+        "image/jpeg": "jpeg",
+        "image/png": "png",
+        "image/webp": "webp"
+    };
+    const extensao = extensoes[tipoArquivo];
+
+    if (!extensao || !crypto.randomUUID) {
+        throw new Error("Este navegador não permite gerar um identificador seguro para a foto.");
+    }
+
+    const nomeArquivo = "avatar-" + crypto.randomUUID() + "." + extensao;
+    const caminho = usuario.id + "/" + nomeArquivo;
 
     const { error: erroUpload } = await supabaseClient
         .storage
         .from("avatars")
         .upload(caminho, arquivoOtimizado, {
             cacheControl: "300",
-            contentType: arquivoOtimizado.type || arquivo.type,
-            upsert: true
+            contentType: tipoArquivo,
+            upsert: false
         });
 
     if (erroUpload) {
         throw erroUpload;
     }
 
-    const { error: erroPerfil } = await supabaseClient
+    const { data: perfilAtualizado, error: erroPerfil } = await supabaseClient
         .from("profiles")
         .update({
             avatar_path: caminho
         })
-        .eq("id", usuario.id);
+        .eq("id", usuario.id)
+        .select("avatar_path")
+        .single();
 
-    if (erroPerfil) {
-        throw erroPerfil;
+    if (erroPerfil || !perfilAtualizado) {
+        await supabaseClient.storage.from("avatars").remove([caminho]);
+        throw erroPerfil || new Error("Não foi possível confirmar a atualização do perfil.");
+    }
+
+    const caminhoAnterior = perfilAtual.avatar_path;
+
+    if (caminhoAnterior && caminhoAnterior !== caminho) {
+        const { error: erroRemocao } = await supabaseClient
+            .storage
+            .from("avatars")
+            .remove([caminhoAnterior]);
+
+        if (erroRemocao) {
+            console.warn("A nova foto foi salva, mas a foto anterior não pôde ser removida:", erroRemocao);
+        }
     }
 
     return caminho;
