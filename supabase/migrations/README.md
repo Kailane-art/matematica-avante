@@ -2,7 +2,7 @@
 
 ## Estado em 2026-12-05
 
-O projeto Supabase `yeinyqmpofdlpskvqqlz` informa **101 migrations aplicadas**, da primeira versão `20261121185527` até `20261205134154`.
+O projeto Supabase `yeinyqmpofdlpskvqqlz` informa **104 migrations aplicadas**, da primeira versão `20261121185527` até `20261205134154`.
 
 > **Importante:** este arquivo é um inventário do histórico retornado pelo Supabase, não contém os SQLs originais e não é um conjunto de migrations executáveis. Os arquivos SQL históricos não estavam presentes no repositório quando este inventário foi criado. Não recrie migrations antigas apenas a partir dos nomes, nem execute novamente DDL histórico sobre produção.
 
