@@ -48,14 +48,18 @@ body.pagina-perfil .amostra-moldura.moldura-cristal::before {
 body.pagina-perfil .avatar-area[data-moldura-perfil="crystal"]::after,
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="crystal"]::after {
     content: "";
+    display: block;
     position: absolute;
-    z-index: 4;
+    z-index: 10;
     top: -16%;
     left: -16%;
     width: 132%;
-    aspect-ratio: 1;
+    height: 132%;
     pointer-events: none;
-    background: center / 100% 100% no-repeat url("moldura-cristal.png");
+    background-image: url("./moldura-cristal.png");
+    background-position: center;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
 }
 body.pagina-perfil .amostra-moldura.moldura-cristal {
     position: relative;
@@ -65,14 +69,18 @@ body.pagina-perfil .amostra-moldura.moldura-cristal {
 }
 body.pagina-perfil .amostra-moldura.moldura-cristal::after {
     content: "";
+    display: block;
     position: absolute;
-    z-index: 4;
+    z-index: 10;
     top: -11px;
     left: -11px;
     width: 90px;
     height: 90px;
     pointer-events: none;
-    background: center / 100% 100% no-repeat url("moldura-cristal.png");
+    background-image: url("./moldura-cristal.png");
+    background-position: center;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
 }
 body.modo-escuro.pagina-perfil .avatar-area[data-moldura-perfil="crystal"] {
     background: transparent !important;
