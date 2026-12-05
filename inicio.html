@@ -445,11 +445,21 @@ if (mensagemInicio && descricaoInicio) {
             "Seu esforço de hoje constrói o conhecimento que você levará para o futuro."
         ];
 
-        const indiceAleatorio = Math.floor(
-            Math.random() * mensagensAluno.length
+        const chaveMensagemAnterior = `mensagemAlunoAnterior_${nomeUsuario || "visitante"}`;
+        const mensagemAnterior = localStorage.getItem(chaveMensagemAnterior);
+
+        const mensagensDisponiveis = mensagensAluno.filter(
+            mensagem => mensagem !== mensagemAnterior
         );
 
-        descricaoInicio.textContent = mensagensAluno[indiceAleatorio];
+        const indiceAleatorio = Math.floor(
+            Math.random() * mensagensDisponiveis.length
+        );
+
+        const mensagemEscolhida = mensagensDisponiveis[indiceAleatorio];
+
+        descricaoInicio.textContent = mensagemEscolhida;
+        localStorage.setItem(chaveMensagemAnterior, mensagemEscolhida);
 
     }
 
