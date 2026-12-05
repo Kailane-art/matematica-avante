@@ -732,7 +732,7 @@
         (async function controlarVisibilidadeModulosDev() {
             const elementosExclusivos = document.querySelectorAll(".painel-dev-acesso-principal");
             try {
-                if (!window.supabaseClient) return;
+                if (typeof supabaseClient === "undefined" || !supabaseClient) return;
                 const { data: sessao, error: erroSessao } = await supabaseClient.auth.getUser();
                 if (erroSessao || !sessao?.user?.id) return;
                 const { data: perfil, error: erroPerfil } = await supabaseClient
