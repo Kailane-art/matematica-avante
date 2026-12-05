@@ -9400,6 +9400,7 @@ body.pagina-perfil .avatar-area,
 body.pagina-perfil-publico .avatar-area {
     position: relative;
     z-index: 2 !important;
+    border-width: 2px;
 }
 
 body.pagina-perfil-publico .botao-favorito-perfil,
