@@ -135,6 +135,15 @@ Deno.serve(async (req) => {
       .eq("id", authData.user.id).maybeSingle();
     if (actorError || actor?.tipo_usuario !== "dev") return reply({ error: "Somente contas DEV podem executar ações administrativas." }, 403);
 
+    const { data: selfDeletionActive, error: selfDeletionError } = await admin.rpc(
+      "ma_is_account_self_deletion_active",
+      { p_user_id: authData.user.id }
+    );
+    if (selfDeletionError) throw selfDeletionError;
+    if (selfDeletionActive === true) {
+      return reply({ error: "Sua conta está em processo de autoexclusão e não pode executar ações administrativas." }, 403);
+    }
+
     if (body.action === "security_overview") {
       if (authData.user.id !== PRIMARY_DEV_USER_ID) {
         return reply({ error: "Somente a DEV principal pode consultar o painel de segurança." }, 403);
