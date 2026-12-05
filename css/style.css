@@ -9530,10 +9530,10 @@ body.pagina-perfil .amostra-moldura.moldura-cristal::before {
     content: "";
     position: absolute;
     z-index: 5;
-    top: -14px;
-    left: 13px;
-    width: 48px;
-    height: 35px;
+    top: -18px;
+    left: 10px;
+    width: 58px;
+    height: 42px;
     pointer-events: none;
     transform: rotate(-10deg);
     background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 56'%3E%3Cpath d='M5 19 40 5 75 19 40 34Z' fill='%230b1220' stroke='%237dd3fc' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M20 26v12c11 9 29 9 40 0V26L40 34Z' fill='%23030812' stroke='%2338bdf8' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M67 21 70 42' fill='none' stroke='%237dd3fc' stroke-width='2.8' stroke-linecap='round'/%3E%3Ccircle cx='70' cy='44' r='3' fill='%237dd3fc'/%3E%3C/svg%3E");
@@ -9545,8 +9545,8 @@ body.pagina-perfil .amostra-moldura.moldura-cristal {
 body.pagina-perfil .amostra-moldura.moldura-cristal::before {
     top: -9px;
     left: 5px;
-    width: 35px;
-    height: 26px;
+    width: 42px;
+    height: 31px;
 }
 body.modo-escuro.pagina-perfil .avatar-area[data-moldura-perfil="crystal"] {
     background: linear-gradient(#102b54,#102b54) padding-box, var(--moldura-metal) border-box !important;
