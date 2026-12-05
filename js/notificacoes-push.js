@@ -17,6 +17,19 @@
         return Uint8Array.from(binario, caractere => caractere.charCodeAt(0));
     }
 
+    async function obterRegistroServiceWorker() {
+        if (!suportado) throw new Error("Este navegador não oferece suporte a Service Worker.");
+
+        const urlScript = new URL("service-worker.js", document.baseURI).href;
+        await navigator.serviceWorker.register(urlScript);
+
+        const registro = await navigator.serviceWorker.ready;
+        if (!registro.active) {
+            throw new Error("O Service Worker ainda não está ativo neste dispositivo.");
+        }
+        return registro;
+    }
+
     async function salvarPreferencia(userId, ativo, visto = true) {
         const { error } = await supabaseClient.from("user_settings").upsert({
             user_id: userId,
@@ -38,7 +51,7 @@
         }
 
         const user = await usuarioAtual();
-        const registro = await navigator.serviceWorker.register("service-worker.js");
+        const registro = await obterRegistroServiceWorker();
         let inscricao = await registro.pushManager.getSubscription();
         if (!inscricao) {
             inscricao = await registro.pushManager.subscribe({
@@ -64,8 +77,8 @@
     async function desativar() {
         const user = await usuarioAtual();
         if (suportado) {
-            const registro = await navigator.serviceWorker.getRegistration("service-worker.js");
-            const inscricao = registro ? await registro.pushManager.getSubscription() : null;
+            const registro = await obterRegistroServiceWorker();
+            const inscricao = await registro.pushManager.getSubscription();
             if (inscricao) {
                 const { error } = await supabaseClient.rpc("unregister_push_subscription", {
                     p_endpoint: inscricao.endpoint
@@ -87,8 +100,8 @@
             console.warn("Sessão indisponível durante a limpeza da inscrição push:", e);
         }
 
-        const registro = await navigator.serviceWorker.getRegistration("service-worker.js");
-        const inscricao = registro ? await registro.pushManager.getSubscription() : null;
+        const registro = await obterRegistroServiceWorker();
+        const inscricao = await registro.pushManager.getSubscription();
         if (!inscricao) return true;
 
         if (user) {
@@ -105,8 +118,8 @@
     async function estaRegistradoParaUsuario() {
         if (!suportado || !cliente()) return false;
         const user = await usuarioAtual();
-        const registro = await navigator.serviceWorker.getRegistration("service-worker.js");
-        const inscricao = registro ? await registro.pushManager.getSubscription() : null;
+        const registro = await obterRegistroServiceWorker();
+        const inscricao = await registro.pushManager.getSubscription();
         if (!inscricao) return false;
 
         const { data, error } = await supabaseClient.from("push_subscriptions")
