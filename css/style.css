@@ -9478,3 +9478,9 @@ body.modo-escuro.pagina-perfil .acoes-banner-perfil button.secundario {
     border-color: #64748b;
     color: #e2e8f0;
 }
+
+/* Evita mostrar o azul padrão antes de resolver a preferência de tema. */
+html.perfil-tema-pendente body.pagina-perfil,
+html.perfil-tema-pendente body.pagina-perfil-publico {
+    visibility: hidden;
+}
