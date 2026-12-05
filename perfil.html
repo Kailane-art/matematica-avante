@@ -438,6 +438,16 @@ Configurações
 
 
 
+<button id="botaoPainelDev" type="button" hidden>
+
+<i data-lucide="shield-check"></i>
+
+Painel DEV
+
+</button>
+
+
+
 <button id="botaoEditarPerfil" type="button">
 
 <i data-lucide="user-pen"></i>
@@ -609,7 +619,7 @@ Sair
     
 </section>
 
-<script src="js/script.js?v=20261205-premium-theme-gate"></script>
+<script src="js/script.js?v=20261205-profile-dev-panel1"></script>
     <script src="js/notificacoes-push.js"></script> 
 
 <script>
@@ -897,7 +907,43 @@ const uploadFoto = document.getElementById("uploadFoto");
 const fotoPerfil = document.getElementById("fotoPerfil");
 const botaoAlterarAvatar = document.getElementById("botaoAlterarAvatar");
 const botaoVerPerfilPublico = document.getElementById("botaoVerPerfilPublico");
+const botaoPainelDev = document.getElementById("botaoPainelDev");
 const botaoSair = document.getElementById("botaoSair");
+
+// O botão só aparece após confirmar a função DEV diretamente no Supabase.
+async function configurarAcessoPainelDevPerfil() {
+    if (!botaoPainelDev || !supabaseClient) return;
+
+    try {
+        const { data: { user }, error: erroUsuario } =
+            await supabaseClient.auth.getUser();
+
+        if (erroUsuario || !user) return;
+
+        const { data: perfil, error: erroPerfil } = await supabaseClient
+            .from("profiles")
+            .select("tipo_usuario")
+            .eq("id", user.id)
+            .maybeSingle();
+
+        if (erroPerfil) throw erroPerfil;
+
+        if (perfil?.tipo_usuario !== "dev") return;
+
+        botaoPainelDev.hidden = false;
+        botaoPainelDev.addEventListener("click", function() {
+            window.location.href = "painel-dev.html";
+        });
+
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+            window.lucide.createIcons();
+        }
+    } catch (erro) {
+        console.error("Não foi possível verificar o acesso ao Painel DEV no perfil:", erro);
+    }
+}
+
+configurarAcessoPainelDevPerfil();
 
 const TIPOS_AVATAR_PERMITIDOS = [
     "image/jpeg",
