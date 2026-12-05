@@ -1001,11 +1001,11 @@ function mostrarFotoPerfil(url) {
         return;
     }
 
-    fotoPerfil.src = url;
     fotoPerfil.decoding = "async";
     fotoPerfil.loading = "eager";
     fotoPerfil.fetchPriority = "high";
     fotoPerfil.hidden = false;
+    fotoPerfil.src = url;
 
 }
 
