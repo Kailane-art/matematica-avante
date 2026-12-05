@@ -531,6 +531,10 @@ async function carregarAvatarInicio() {
 
     try {
 
+        avatarInicio.onerror = function() {
+            avatarInicio.removeAttribute("src");
+        };
+
         // Mostra o avatar salvo localmente antes da consulta ao perfil.
         const { data: sessaoInicial } = await supabaseClient.auth.getSession();
         const usuarioInicial = sessaoInicial?.session?.user;
@@ -576,10 +580,6 @@ async function carregarAvatarInicio() {
             .storage
             .from("avatars")
             .getPublicUrl(perfil.avatar_path);
-
-        avatarInicio.onerror = function() {
-            avatarInicio.src = "";
-        };
 
         avatarInicio.src = data.publicUrl;
 
