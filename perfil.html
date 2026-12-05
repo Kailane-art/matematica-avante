@@ -11,7 +11,7 @@
 <title>Perfil - Matemática Avante</title>
 
 
-<link rel="stylesheet" href="css/style.css?v=20261128-divino1">
+<link rel="stylesheet" href="css/style.css?v=20261205-profile-themes">
 
 
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -70,7 +70,7 @@
 </head>
 
 
-<body>
+<body class="pagina-perfil" data-accent-color="blue">
 <!-- NOTIFICAÇÃO DE PERSONALIZAÇÃO PREMIUM -->
 
 <div id="notificacaoPremium" class="notificacao-premium" hidden>
@@ -115,6 +115,29 @@
     </div>
 
 </div> 
+
+<div id="modalTemaPerfil" class="modal-tema-perfil" hidden>
+    <div class="conteudo-modal-tema-perfil" role="dialog" aria-modal="true" aria-labelledby="tituloModalTemaPerfil">
+        <div class="cabecalho-modal-tema-perfil">
+            <div>
+                <h2 id="tituloModalTemaPerfil">Personalizar perfil</h2>
+                <p>Escolha a cor que será exibida no seu perfil e no seu perfil público.</p>
+            </div>
+            <button id="fecharModalTemaPerfil" type="button" aria-label="Fechar seletor de tema">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+        <div class="opcoes-tema-perfil" role="group" aria-label="Cores disponíveis">
+            <button type="button" class="opcao-tema-perfil" data-cor-tema-perfil="blue" aria-pressed="true"><span class="amostra-cor-tema azul"></span><span>Azul</span></button>
+            <button type="button" class="opcao-tema-perfil" data-cor-tema-perfil="red" aria-pressed="false"><span class="amostra-cor-tema vermelho"></span><span>Vermelho</span></button>
+            <button type="button" class="opcao-tema-perfil" data-cor-tema-perfil="green" aria-pressed="false"><span class="amostra-cor-tema verde"></span><span>Verde</span></button>
+            <button type="button" class="opcao-tema-perfil" data-cor-tema-perfil="yellow" aria-pressed="false"><span class="amostra-cor-tema amarelo"></span><span>Amarelo</span></button>
+            <button type="button" class="opcao-tema-perfil" data-cor-tema-perfil="orange" aria-pressed="false"><span class="amostra-cor-tema laranja"></span><span>Laranja</span></button>
+            <button type="button" class="opcao-tema-perfil" data-cor-tema-perfil="graphite" aria-pressed="false"><span class="amostra-cor-tema grafite"></span><span>Grafite</span></button>
+        </div>
+        <p id="mensagemTemaPerfil" class="mensagem-tema-perfil" role="status" aria-live="polite"></p>
+    </div>
+</div>
 
 <header>
 
@@ -437,7 +460,7 @@ Alterar avatar
 
 
 
-<button class="nivel-premium" type="button">
+<button id="botaoTemaPerfil" class="nivel-premium" type="button">
 
 <i data-lucide="palette"></i>
 
@@ -577,7 +600,7 @@ Sair
     
 </section>
 
-<script src="js/script.js?v=20261128-divino1"></script>
+<script src="js/script.js?v=20261205-profile-themes"></script>
     <script src="js/notificacoes-push.js"></script> 
 
 <script>
@@ -1426,6 +1449,84 @@ if (botaoSair) {
 
 </script>
 
+
+<script>
+(function configurarPersonalizacaoPerfil() {
+    const modal = document.getElementById("modalTemaPerfil");
+    if (!modal) return;
+
+    const botoes = Array.from(modal.querySelectorAll("[data-cor-tema-perfil]"));
+    const botaoFechar = document.getElementById("fecharModalTemaPerfil");
+    const mensagem = document.getElementById("mensagemTemaPerfil");
+    const coresPermitidas = ["blue", "red", "green", "yellow", "orange", "graphite"];
+
+    function aplicarCorPerfil(cor) {
+        const corValida = coresPermitidas.includes(cor) ? cor : "blue";
+        document.body.dataset.accentColor = corValida;
+
+        botoes.forEach(function(botao) {
+            botao.setAttribute(
+                "aria-pressed",
+                String(botao.dataset.corTemaPerfil === corValida)
+            );
+        });
+    }
+
+    function fecharModal() {
+        modal.hidden = true;
+    }
+
+    if (botaoFechar) botaoFechar.addEventListener("click", fecharModal);
+
+    modal.addEventListener("click", function(evento) {
+        if (evento.target === modal) fecharModal();
+    });
+
+    document.addEventListener("keydown", function(evento) {
+        if (evento.key === "Escape" && !modal.hidden) fecharModal();
+    });
+
+    async function carregarCorSalva() {
+        if (!window.supabaseClient) return;
+        try {
+            const { data, error } = await supabaseClient.rpc("ma_get_my_profile_theme");
+            if (error) throw error;
+            aplicarCorPerfil(data || "blue");
+        } catch (erro) {
+            console.error("Não foi possível carregar a cor do perfil:", erro);
+            aplicarCorPerfil("blue");
+        }
+    }
+
+    botoes.forEach(function(botao) {
+        botao.addEventListener("click", async function() {
+            const cor = botao.dataset.corTemaPerfil;
+            if (!coresPermitidas.includes(cor) || !window.supabaseClient) return;
+
+            botoes.forEach(item => item.disabled = true);
+            mensagem.textContent = "Salvando preferência...";
+
+            try {
+                const { data, error } = await supabaseClient.rpc(
+                    "ma_set_my_profile_theme",
+                    { p_accent_color: cor }
+                );
+                if (error) throw error;
+
+                aplicarCorPerfil(data || cor);
+                mensagem.textContent = "Cor salva. Ela também será exibida no seu perfil público.";
+            } catch (erro) {
+                console.error("Não foi possível salvar a cor do perfil:", erro);
+                mensagem.textContent = erro?.message || "Não foi possível salvar essa cor.";
+            } finally {
+                botoes.forEach(item => item.disabled = false);
+            }
+        });
+    });
+
+    carregarCorSalva();
+})();
+</script>
 
 </body>
 
