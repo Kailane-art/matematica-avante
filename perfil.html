@@ -11,7 +11,7 @@
 <title>Perfil - Matemática Avante</title>
 
 
-<link rel="stylesheet" href="css/style.css?v=20261205-profile-buttons1">
+<link rel="stylesheet" href="css/style.css?v=20261205-profile-banner1">
 
 
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -135,7 +135,17 @@
             <button type="button" class="opcao-tema-perfil" data-cor-tema-perfil="orange" aria-pressed="false"><span class="amostra-cor-tema laranja"></span><span>Laranja</span></button>
             <button type="button" class="opcao-tema-perfil" data-cor-tema-perfil="graphite" aria-pressed="false"><span class="amostra-cor-tema grafite"></span><span>Grafite</span></button>
         </div>
-        <p id="mensagemTemaPerfil" class="mensagem-tema-perfil" role="status" aria-live="polite"></p>
+        <section class="configuracao-banner-perfil" aria-labelledby="tituloBannerPerfil">
+            <h3 id="tituloBannerPerfil">Banner do perfil</h3>
+            <p>Adicione uma imagem para personalizar a parte superior do seu card.</p>
+            <input type="file" id="uploadBannerPerfil" accept="image/jpeg,image/png,image/webp" hidden>
+            <div class="acoes-banner-perfil">
+                <button type="button" id="botaoAdicionarBannerPerfil">Escolher imagem</button>
+                <button type="button" id="botaoRemoverBannerPerfil" class="secundario" hidden>Remover banner</button>
+            </div>
+            <p id="mensagemBannerPerfil" class="mensagem-banner-perfil" role="status" aria-live="polite"></p>
+        </section>
+                <p id="mensagemTemaPerfil" class="mensagem-tema-perfil" role="status" aria-live="polite"></p>
     </div>
 </div>
 
@@ -168,6 +178,7 @@ Perfil
 
 <div class="card-perfil identidade">
 
+<div id="bannerPerfilProprio" class="perfil-banner-area" aria-hidden="true" hidden></div>
 
 <div class="avatar-area">
 
@@ -600,7 +611,7 @@ Sair
     
 </section>
 
-<script src="js/script.js?v=20261205-profile-themes"></script>
+<script src="js/script.js?v=20261205-profile-banner1"></script>
     <script src="js/notificacoes-push.js"></script> 
 
 <script>
@@ -1459,6 +1470,156 @@ if (botaoSair) {
     const botaoFechar = document.getElementById("fecharModalTemaPerfil");
     const mensagem = document.getElementById("mensagemTemaPerfil");
     const coresPermitidas = ["blue", "red", "green", "yellow", "orange", "graphite"];
+    const inputBanner = document.getElementById("uploadBannerPerfil");
+    const botaoAdicionarBanner = document.getElementById("botaoAdicionarBannerPerfil");
+    const botaoRemoverBanner = document.getElementById("botaoRemoverBannerPerfil");
+    const mensagemBanner = document.getElementById("mensagemBannerPerfil");
+    const areaBanner = document.getElementById("bannerPerfilProprio");
+    let caminhoBannerAtual = null;
+
+    function mostrarBannerPerfil(caminho) {
+        if (!areaBanner) return;
+        if (!caminho) {
+            areaBanner.hidden = true;
+            areaBanner.style.backgroundImage = "";
+            return;
+        }
+        const { data } = supabaseClient.storage.from("profile-banners").getPublicUrl(caminho);
+        areaBanner.style.backgroundImage = 'url("' + data.publicUrl + '?v=' + Date.now() + '")';
+        areaBanner.hidden = false;
+    }
+
+    async function carregarBannerSalvo() {
+        if (typeof supabaseClient === "undefined" || !supabaseClient) return;
+        try {
+            const { data, error } = await supabaseClient.rpc("ma_get_my_profile_banner");
+            if (error) throw error;
+            caminhoBannerAtual = data || null;
+            mostrarBannerPerfil(caminhoBannerAtual);
+            if (botaoRemoverBanner) botaoRemoverBanner.hidden = !caminhoBannerAtual;
+        } catch (erro) {
+            console.error("Não foi possível carregar o banner:", erro);
+        }
+    }
+
+    async function prepararBannerParaUpload(arquivo) {
+        if (typeof createImageBitmap !== "function") return arquivo;
+        let imagem;
+        try {
+            imagem = await createImageBitmap(arquivo);
+            const limiteLargura = 1600;
+            const limiteAltura = 900;
+            const escala = Math.min(1, limiteLargura / imagem.width, limiteAltura / imagem.height);
+            const largura = Math.max(1, Math.round(imagem.width * escala));
+            const altura = Math.max(1, Math.round(imagem.height * escala));
+            const canvas = document.createElement("canvas");
+            canvas.width = largura;
+            canvas.height = altura;
+            const contexto = canvas.getContext("2d");
+            if (!contexto) return arquivo;
+            contexto.drawImage(imagem, 0, 0, largura, altura);
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.84));
+            return blob && blob.size ? blob : arquivo;
+        } catch (erro) {
+            console.warn("Não foi possível otimizar o banner; será enviado o arquivo original.", erro);
+            return arquivo;
+        } finally {
+            if (imagem && typeof imagem.close === "function") imagem.close();
+        }
+    }
+
+    if (botaoAdicionarBanner && inputBanner) {
+        botaoAdicionarBanner.addEventListener("click", () => inputBanner.click());
+        inputBanner.addEventListener("change", async function() {
+            const arquivo = inputBanner.files && inputBanner.files[0];
+            inputBanner.value = "";
+            if (!arquivo) return;
+            if (!["image/jpeg", "image/png", "image/webp"].includes(arquivo.type)) {
+                mensagemBanner.textContent = "Use uma imagem JPG, PNG ou WEBP.";
+                return;
+            }
+            if (arquivo.size > 8 * 1024 * 1024) {
+                mensagemBanner.textContent = "A imagem original deve ter no máximo 8 MB.";
+                return;
+            }
+            botaoAdicionarBanner.disabled = true;
+            if (botaoRemoverBanner) botaoRemoverBanner.disabled = true;
+            mensagemBanner.textContent = "Preparando imagem...";
+            let novoCaminho = null;
+            try {
+                const { data: authData, error: authError } = await supabaseClient.auth.getUser();
+                if (authError || !authData?.user) throw authError || new Error("Faça login novamente.");
+                const otimizado = await prepararBannerParaUpload(arquivo);
+                const extensao = otimizado.type === "image/webp" ? "webp" :
+                    otimizado.type === "image/png" ? "png" : "jpeg";
+                novoCaminho = authData.user.id + "/banner-" + crypto.randomUUID() + "." + extensao;
+                const { error: uploadError } = await supabaseClient.storage
+                    .from("profile-banners")
+                    .upload(novoCaminho, otimizado, {
+                        cacheControl: "300",
+                        contentType: otimizado.type || arquivo.type,
+                        upsert: false
+                    });
+                if (uploadError) throw uploadError;
+                const { data, error } = await supabaseClient.rpc(
+                    "ma_set_my_profile_banner",
+                    { p_banner_path: novoCaminho }
+                );
+                if (error) throw error;
+                const caminhoAnterior = caminhoBannerAtual;
+                caminhoBannerAtual = data || novoCaminho;
+                mostrarBannerPerfil(caminhoBannerAtual);
+                if (botaoRemoverBanner) botaoRemoverBanner.hidden = false;
+                if (caminhoAnterior && caminhoAnterior !== caminhoBannerAtual) {
+                    const { error: remocaoErro } = await supabaseClient.storage
+                        .from("profile-banners").remove([caminhoAnterior]);
+                    if (remocaoErro) console.warn("Banner anterior não pôde ser removido:", remocaoErro);
+                }
+                mensagemBanner.textContent = "Banner salvo e exibido no seu perfil público.";
+            } catch (erro) {
+                if (novoCaminho) {
+                    await supabaseClient.storage.from("profile-banners").remove([novoCaminho]);
+                }
+                console.error("Não foi possível salvar o banner:", erro);
+                mensagemBanner.textContent = erro?.message || "Não foi possível salvar o banner.";
+            } finally {
+                botaoAdicionarBanner.disabled = false;
+                if (botaoRemoverBanner) botaoRemoverBanner.disabled = false;
+            }
+        });
+    }
+
+    if (botaoRemoverBanner) {
+        botaoRemoverBanner.addEventListener("click", async function() {
+            if (!caminhoBannerAtual) return;
+            botaoRemoverBanner.disabled = true;
+            botaoAdicionarBanner.disabled = true;
+            mensagemBanner.textContent = "Removendo banner...";
+            const caminhoAnterior = caminhoBannerAtual;
+            try {
+                const { error } = await supabaseClient.rpc(
+                    "ma_set_my_profile_banner",
+                    { p_banner_path: null }
+                );
+                if (error) throw error;
+                caminhoBannerAtual = null;
+                mostrarBannerPerfil(null);
+                botaoRemoverBanner.hidden = true;
+                const { error: remocaoErro } = await supabaseClient.storage
+                    .from("profile-banners").remove([caminhoAnterior]);
+                if (remocaoErro) console.warn("O banner foi desvinculado, mas o arquivo antigo não foi removido:", remocaoErro);
+                mensagemBanner.textContent = "Banner removido.";
+            } catch (erro) {
+                console.error("Não foi possível remover o banner:", erro);
+                mensagemBanner.textContent = erro?.message || "Não foi possível remover o banner.";
+            } finally {
+                botaoRemoverBanner.disabled = false;
+                botaoAdicionarBanner.disabled = false;
+            }
+        });
+    }
+
+
 
     function aplicarCorPerfil(cor) {
         const corValida = coresPermitidas.includes(cor) ? cor : "blue";
@@ -1525,6 +1686,7 @@ if (botaoSair) {
     });
 
     carregarCorSalva();
+    carregarBannerSalvo();
 })();
 </script>
 
