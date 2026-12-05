@@ -8926,8 +8926,8 @@ body.pagina-perfil-publico[data-accent-color="red"] {
     --perfil-accent-hover: #d90035;
     --perfil-accent-soft: #fff0f3;
     --perfil-accent-border: #ffb8c7;
-    --perfil-surface-dark: #642038;
-    --perfil-surface-deep: #4e182c;
+    --perfil-surface-dark: #82152b;
+    --perfil-surface-deep: #681021;
     --perfil-accent-muted: #ffd9e1;
 }
 
@@ -8950,8 +8950,8 @@ body.pagina-perfil-publico[data-accent-color="yellow"] {
     --perfil-accent-hover: #e6c900;
     --perfil-accent-soft: #fffbe5;
     --perfil-accent-border: #ffe66d;
-    --perfil-surface-dark: #665300;
-    --perfil-surface-deep: #514200;
+    --perfil-surface-dark: #806600;
+    --perfil-surface-deep: #685200;
     --perfil-accent-muted: #fff2a6;
 }
 
@@ -9278,7 +9278,7 @@ body.pagina-perfil-publico {
 }
 body.pagina-perfil[data-accent-color="red"],
 body.pagina-perfil-publico[data-accent-color="red"] {
-    --perfil-page-dark: #4a1828;
+    --perfil-page-dark: #50101f;
 }
 body.pagina-perfil[data-accent-color="green"],
 body.pagina-perfil-publico[data-accent-color="green"] {
@@ -9286,7 +9286,7 @@ body.pagina-perfil-publico[data-accent-color="green"] {
 }
 body.pagina-perfil[data-accent-color="yellow"],
 body.pagina-perfil-publico[data-accent-color="yellow"] {
-    --perfil-page-dark: #493b08;
+    --perfil-page-dark: #514000;
 }
 body.pagina-perfil[data-accent-color="orange"],
 body.pagina-perfil-publico[data-accent-color="orange"] {
