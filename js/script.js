@@ -1135,6 +1135,31 @@ async function carregarPerfilEEntrar(usuario) {
 
 }
 
+// Se a página de login for aberta com uma sessão válida, encaminha o usuário
+// para o início. Links de ação de conta permanecem na página para não
+// interromper confirmações ou recuperações iniciadas por email.
+if (paginaLogin && supabaseClient) {
+    const parametrosLogin = new URLSearchParams(window.location.search);
+    const acaoDeContaEmAndamento = [
+        "confirmar-exclusao",
+        "recuperar-exclusao"
+    ].includes(parametrosLogin.get("acao"));
+
+    if (!acaoDeContaEmAndamento) {
+        (async function() {
+            try {
+                const { data: { user }, error } = await obterUsuarioAutenticado();
+
+                if (error || !user) return;
+
+                await carregarPerfilEEntrar(user);
+            } catch (erro) {
+                console.error("Não foi possível verificar a sessão na página de login:", erro);
+            }
+        })();
+    }
+}
+
 
 // CADASTRAR CONTA
 
