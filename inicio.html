@@ -433,14 +433,23 @@ if (mensagemInicio && descricaoInicio) {
 
     if (tipoUsuario === "dev") {
 
-        const indiceAleatorio = Math.floor(
-            Math.random() * mensagensDev.length
+        const chaveMensagemAnterior = `mensagemDevAnterior_${nomeUsuario || "criador"}`;
+        const mensagemAnterior = localStorage.getItem(chaveMensagemAnterior);
+
+        const mensagensDisponiveis = mensagensDev.filter(
+            mensagem => mensagem.titulo !== mensagemAnterior
         );
 
-        const mensagemEscolhida = mensagensDev[indiceAleatorio];
+        const indiceAleatorio = Math.floor(
+            Math.random() * mensagensDisponiveis.length
+        );
+
+        const mensagemEscolhida = mensagensDisponiveis[indiceAleatorio];
 
         mensagemInicio.textContent = mensagemEscolhida.titulo;
         descricaoInicio.textContent = mensagemEscolhida.descricao;
+
+        localStorage.setItem(chaveMensagemAnterior, mensagemEscolhida.titulo);
 
     } else if (tipoUsuario === "professor") {
 
