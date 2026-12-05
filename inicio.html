@@ -428,8 +428,29 @@ if (mensagemInicio && descricaoInicio) {
             ? `Olá, Prof. ${nomeUsuario}!`
             : "Olá, Prof.!";
 
-        descricaoInicio.textContent =
-            "Pronto para compartilhar conhecimento e inspirar novos aprendizados?";
+        const mensagensProfessor = [
+            "Pronto para compartilhar conhecimento e inspirar novos aprendizados?",
+            "Cada aula é uma oportunidade de transformar o futuro de alguém.",
+            "Seu conhecimento pode despertar grandes talentos. Continue fazendo a diferença!",
+            "Ensinar é construir caminhos para novas descobertas. Vamos a mais uma jornada?",
+            "A matemática fica ainda mais interessante quando alguém sabe como ensiná-la!"
+        ];
+
+        const chaveMensagemAnterior = `mensagemProfessorAnterior_${nomeUsuario || "visitante"}`;
+        const mensagemAnterior = localStorage.getItem(chaveMensagemAnterior);
+
+        const mensagensDisponiveis = mensagensProfessor.filter(
+            mensagem => mensagem !== mensagemAnterior
+        );
+
+        const indiceAleatorio = Math.floor(
+            Math.random() * mensagensDisponiveis.length
+        );
+
+        const mensagemEscolhida = mensagensDisponiveis[indiceAleatorio];
+
+        descricaoInicio.textContent = mensagemEscolhida;
+        localStorage.setItem(chaveMensagemAnterior, mensagemEscolhida);
 
     } else {
 
