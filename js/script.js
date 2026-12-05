@@ -2207,11 +2207,6 @@ function atualizarSequenciaInicio() {
             "diasSequencia"
         );
 
-    const numeroSequencia =
-        document.getElementById(
-            "numeroSequencia"
-        );
-
     const textoSequencia =
         document.getElementById(
             "textoSequencia"
@@ -2273,17 +2268,6 @@ function atualizarSequenciaInicio() {
             "--progresso-sequencia",
             "0px"
         );
-
-
-        if (numeroSequencia) {
-
-            numeroSequencia.hidden =
-                true;
-
-            numeroSequencia.textContent =
-                "";
-
-        }
 
 
         if (textoSequencia) {
@@ -2410,32 +2394,6 @@ function atualizarSequenciaInicio() {
 
     }
 
-
-    // =================================================
-    // NÚMERO A PARTIR DO 8º DIA
-    // =================================================
-
-    if (numeroSequencia) {
-
-        if (dias >= 8) {
-
-            numeroSequencia.hidden =
-                false;
-
-            numeroSequencia.textContent =
-                dias;
-
-        } else {
-
-            numeroSequencia.hidden =
-                true;
-
-            numeroSequencia.textContent =
-                "";
-
-        }
-
-    }
 
 }
 
