@@ -1148,6 +1148,35 @@ async function carregarPerfilPublico() {
         return;
     }
 
+    const chaveCacheAvatar = "avatarPathPublico:" + nomeUsuario.toLowerCase();
+
+    function exibirAvatarPublico(caminho) {
+        if (!caminho) return;
+
+        const { data: imagem } = supabaseClient
+            .storage
+            .from("avatars")
+            .getPublicUrl(caminho);
+
+        foto.onload = function() {
+            foto.hidden = false;
+            foto.parentElement.classList.add("com-foto");
+        };
+
+        foto.onerror = function() {
+            foto.hidden = true;
+            foto.parentElement.classList.remove("com-foto");
+        };
+
+        foto.fetchPriority = "high";
+        foto.src = imagem.publicUrl;
+    }
+
+    const avatarEmCache = localStorage.getItem(chaveCacheAvatar);
+    if (avatarEmCache) {
+        exibirAvatarPublico(avatarEmCache);
+    }
+
     try {
 
         const { data, error } = await supabaseClient.rpc(
@@ -1169,24 +1198,14 @@ async function carregarPerfilPublico() {
 
         nome.textContent = perfil.display_name || "Usuário";
 
-        // Inicia o download do avatar antes das demais consultas do perfil.
+        // Atualiza o cache local e inicia o download sem esperar outras consultas.
         if (perfil.avatar_path) {
-            const { data: imagem } = supabaseClient
-                .storage
-                .from("avatars")
-                .getPublicUrl(perfil.avatar_path);
-
-            foto.onload = function() {
-                foto.hidden = false;
-                foto.parentElement.classList.add("com-foto");
-            };
-
-            foto.onerror = function() {
-                foto.hidden = true;
-                foto.parentElement.classList.remove("com-foto");
-            };
-
-            foto.src = imagem.publicUrl;
+            localStorage.setItem(chaveCacheAvatar, perfil.avatar_path);
+            exibirAvatarPublico(perfil.avatar_path);
+        } else {
+            localStorage.removeItem(chaveCacheAvatar);
+            foto.hidden = true;
+            foto.parentElement.classList.remove("com-foto");
         }
 
         const { data: sessaoAtual } = await supabaseClient.auth.getUser();
