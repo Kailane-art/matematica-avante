@@ -277,6 +277,15 @@ Deno.serve(async (req: Request) => {
       return response({ error: "Sua conta possui uma restrição ativa e não pode enviar notificações." }, 403);
     }
 
+    const { data: selfDeletionActive, error: selfDeletionError } = await supabase.rpc(
+      "ma_is_account_self_deletion_active",
+      { p_user_id: authData.user.id },
+    );
+    if (selfDeletionError) throw selfDeletionError;
+    if (selfDeletionActive) {
+      return response({ error: "Sua conta está em processo de exclusão e não pode enviar notificações." }, 403);
+    }
+
     if (!VAPID_PRIVATE_KEY) {
       return response({ error: "A chave privada VAPID ainda não foi configurada no Supabase." }, 503);
     }
