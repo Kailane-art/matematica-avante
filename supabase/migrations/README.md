@@ -2,7 +2,7 @@
 
 ## Estado em 2026-12-05
 
-O projeto Supabase `yeinyqmpofdlpskvqqlz` informa **116 migrations aplicadas**, da primeira versão `20261121185527` até `20261205180401`.
+O projeto Supabase `yeinyqmpofdlpskvqqlz` informa **117 migrations aplicadas**, da primeira versão `20261121185527` até `20261205181113`.
 
 > **Importante:** este arquivo é um inventário do histórico retornado pelo Supabase, não contém os SQLs originais e não é um conjunto de migrations executáveis. Os arquivos SQL históricos não estavam presentes no repositório quando este inventário foi criado. Não recrie migrations antigas apenas a partir dos nomes, nem execute novamente DDL histórico sobre produção.
 
@@ -124,6 +124,7 @@ O projeto Supabase `yeinyqmpofdlpskvqqlz` informa **116 migrations aplicadas**, 
 - `20261205172911` `fix_self_deletion_service_role_claim_lookup`
 - `20261205175449` `add_profile_frame_system`
 - `20261205180401` `add_mythic_darkness_profile_frame`
+- `20261205181113` `allow_darkness_profile_frame`
 
 ## Procedimento obrigatório para novas alterações
 
