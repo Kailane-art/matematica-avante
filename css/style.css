@@ -9603,9 +9603,9 @@ body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::after,
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::after {
     content: ""; position: absolute; z-index: 3; inset: -4px;
     border-radius: 50%; padding: 4px; pointer-events: none;
-    background: conic-gradient(from 0deg, transparent 0deg 238deg,
-        rgba(255,20,45,.25) 242deg, #ff1738 252deg, #ff5268 282deg,
-        #d00024 310deg, transparent 322deg 360deg);
+    background: conic-gradient(from 0deg, transparent 0deg 220deg,
+        rgba(255,20,45,.25) 224deg, #ff1738 232deg, #ff5268 270deg,
+        #d00024 320deg, transparent 340deg 360deg);
     -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
     mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
     filter: drop-shadow(0 0 4px rgba(255,0,35,.95)) drop-shadow(0 0 9px rgba(190,0,25,.75));
@@ -9641,7 +9641,7 @@ body.pagina-perfil .amostra-moldura.moldura-trevas::before {
 }
 body.pagina-perfil .amostra-moldura.moldura-trevas::after {
     z-index: 2; inset: -4px; padding: 3px;
-    background: conic-gradient(transparent 0deg 238deg, #ff1738 252deg, #ff5268 282deg, #d00024 310deg, transparent 322deg 360deg);
+    background: conic-gradient(transparent 0deg 220deg, #ff1738 232deg, #ff5268 270deg, #d00024 320deg, transparent 340deg 360deg);
     -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
     mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
     filter: drop-shadow(0 0 4px #ff1738);
