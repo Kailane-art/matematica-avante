@@ -1809,18 +1809,67 @@ niveisPremium.forEach(function(nivel){
 
         event.preventDefault();
 
+        // O seletor de tema aparece imediatamente. A verificação Premium
+        // acontece em seguida, sem deixar os controles utilizáveis antes da confirmação.
+        if (nivel.id === "botaoTemaPerfil") {
+
+            const modalTemaPerfil = document.getElementById("modalTemaPerfil");
+            if (!modalTemaPerfil || modalTemaPerfil.dataset.verificandoPremium === "true") {
+                return;
+            }
+
+            const mensagemTema = document.getElementById("mensagemTemaPerfil");
+            const botaoFecharTema = document.getElementById("fecharModalTemaPerfil");
+            const controlesTema = Array.from(
+                modalTemaPerfil.querySelectorAll("button, input, select, textarea")
+            ).filter(function(controle) {
+                return controle !== botaoFecharTema;
+            });
+
+            const estadosAnteriores = controlesTema.map(function(controle) {
+                return controle.disabled;
+            });
+
+            modalTemaPerfil.hidden = false;
+            modalTemaPerfil.dataset.verificandoPremium = "true";
+            modalTemaPerfil.setAttribute("aria-busy", "true");
+
+            controlesTema.forEach(function(controle) {
+                controle.disabled = true;
+            });
+
+            if (mensagemTema) {
+                mensagemTema.textContent = "Verificando acesso Premium...";
+            }
+
+            if (typeof atualizarIcones === "function") atualizarIcones();
+
+            const acessoPremium = await usuarioTemAcessoPremium();
+
+            modalTemaPerfil.dataset.verificandoPremium = "false";
+            modalTemaPerfil.removeAttribute("aria-busy");
+
+            if (!acessoPremium) {
+                modalTemaPerfil.hidden = true;
+                if (mensagemTema) mensagemTema.textContent = "";
+                abrirNotificacaoPremium();
+                return;
+            }
+
+            controlesTema.forEach(function(controle, indice) {
+                controle.disabled = estadosAnteriores[indice];
+            });
+
+            if (mensagemTema) {
+                mensagemTema.textContent = "";
+            }
+
+            return;
+        }
+
         const acessoPremium = await usuarioTemAcessoPremium();
 
         if(acessoPremium){
-
-            if (nivel.id === "botaoTemaPerfil") {
-                const modalTemaPerfil = document.getElementById("modalTemaPerfil");
-                if (modalTemaPerfil) {
-                    modalTemaPerfil.hidden = false;
-                    if (typeof atualizarIcones === "function") atualizarIcones();
-                }
-                return;
-            }
 
             const destino = nivel.getAttribute("href");
 
