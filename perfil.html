@@ -11,11 +11,12 @@
 <title>Perfil - Matemática Avante</title>
 
 
-<link rel="stylesheet" href="css/style.css?v=20261205-crystal-png1">
+<link rel="stylesheet" href="css/style.css?v=20261205-molduras1">
 
 
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/molduras.js?v=20261205-catalog1"></script>
 
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -158,34 +159,8 @@
             </div>
             <button id="fecharModalMoldurasPerfil" type="button" aria-label="Fechar molduras"><i data-lucide="x"></i></button>
         </div>
-        <div class="lista-molduras-perfil">
-            <button type="button" class="opcao-moldura-perfil" data-moldura-perfil="bronze" aria-pressed="false">
-                <span class="amostra-moldura moldura-bronze"><i data-lucide="user-round"></i></span>
-                <span class="dados-moldura-perfil"><strong>Bronze</strong><small>Comum</small></span>
-                <span class="estado-moldura-perfil">Equipar</span>
-            </button>
-            <button type="button" class="opcao-moldura-perfil" data-moldura-perfil="silver" aria-pressed="false">
-                <span class="amostra-moldura moldura-prata"><i data-lucide="user-round"></i></span>
-                <span class="dados-moldura-perfil"><strong>Prata</strong><small>Comum</small></span>
-                <span class="estado-moldura-perfil">Equipar</span>
-            </button>
-            <button type="button" class="opcao-moldura-perfil" data-moldura-perfil="gold" aria-pressed="false">
-                <span class="amostra-moldura moldura-ouro"><i data-lucide="user-round"></i></span>
-                <span class="dados-moldura-perfil"><strong>Ouro</strong><small>Rara</small></span>
-                <span class="estado-moldura-perfil">Equipar</span>
-            </button>
-            <button type="button" class="opcao-moldura-perfil" data-moldura-perfil="crystal" aria-pressed="false">
-                <span class="amostra-moldura moldura-cristal"><i data-lucide="user-round"></i></span>
-                <span class="dados-moldura-perfil"><strong>Cristal</strong><small>Épica</small></span>
-                <span class="estado-moldura-perfil">Equipar</span>
-            </button>
-            <button type="button" class="opcao-moldura-perfil" data-moldura-perfil="darkness" aria-pressed="false">
-                <span class="amostra-moldura moldura-trevas"><i data-lucide="user-round"></i></span>
-                <span class="dados-moldura-perfil"><strong>Aura das Trevas</strong><small>Mítica</small></span>
-                <span class="estado-moldura-perfil">Equipar</span>
-            </button>
-        </div>
-        <p class="aviso-molduras-perfil">As cinco molduras estão disponíveis nesta etapa. As regras de desbloqueio serão definidas posteriormente.</p>
+        <div id="listaMoldurasPerfil" class="lista-molduras-perfil"></div>
+        <p class="aviso-molduras-perfil">As molduras disponíveis nesta etapa. As regras de desbloqueio serão definidas posteriormente.</p>
         <div class="acoes-modal-molduras-perfil">
             <button id="botaoRemoverMolduraPerfil" type="button">Remover moldura</button>
         </div>
@@ -1798,10 +1773,43 @@ if (botaoSair) {
     const modal = document.getElementById("modalMoldurasPerfil");
     const abrir = document.getElementById("botaoMoldurasPerfil");
     const fechar = document.getElementById("fecharModalMoldurasPerfil");
-    const opcoes = Array.from(document.querySelectorAll("[data-moldura-perfil]"));
+    const lista = document.getElementById("listaMoldurasPerfil");
+    const catalogo = window.MA_MOLDURAS;
+    if (!catalogo || !lista) return;
+
+    catalogo.lista.forEach(function(moldura) {
+        const opcao = document.createElement("button");
+        opcao.type = "button";
+        opcao.className = "opcao-moldura-perfil";
+        opcao.dataset.molduraPerfil = moldura.id;
+        opcao.setAttribute("aria-pressed", "false");
+
+        const amostra = document.createElement("span");
+        amostra.className = "amostra-moldura " + moldura.classe;
+        const icone = document.createElement("i");
+        icone.setAttribute("data-lucide", "user-round");
+        amostra.appendChild(icone);
+
+        const dados = document.createElement("span");
+        dados.className = "dados-moldura-perfil";
+        const nome = document.createElement("strong");
+        nome.textContent = moldura.nome;
+        const raridade = document.createElement("small");
+        raridade.textContent = moldura.raridade;
+        dados.append(nome, raridade);
+
+        const estado = document.createElement("span");
+        estado.className = "estado-moldura-perfil";
+        estado.textContent = "Equipar";
+        opcao.append(amostra, dados, estado);
+        lista.appendChild(opcao);
+    });
+
+    if (window.lucide) window.lucide.createIcons();
+    const opcoes = Array.from(lista.querySelectorAll("[data-moldura-perfil]"));
     const remover = document.getElementById("botaoRemoverMolduraPerfil");
     const mensagem = document.getElementById("mensagemMoldurasPerfil");
-    const moldurasPermitidas = ["bronze", "silver", "gold", "crystal", "darkness"];
+    const moldurasPermitidas = catalogo.ids;
     if (!avatar || !modal || !abrir) return;
 
     function aplicarMoldura(id) {
