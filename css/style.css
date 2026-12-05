@@ -9335,3 +9335,118 @@ body.modo-escuro.pagina-perfil-publico .botao-favorito-perfil:not(.favoritado):h
     background: var(--perfil-accent-hover);
     color: #fff;
 }
+
+
+/* Banner do perfil: camada visual dentro do card único. */
+body.pagina-perfil .card-perfil.identidade,
+body.pagina-perfil-publico .card-perfil.identidade {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+body.pagina-perfil .perfil-banner-area,
+body.pagina-perfil-publico .perfil-banner-area {
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 245px;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    pointer-events: none;
+}
+
+body.pagina-perfil .perfil-banner-area[hidden],
+body.pagina-perfil-publico .perfil-banner-area[hidden] {
+    display: none !important;
+}
+
+body.pagina-perfil .card-perfil.identidade > :not(.perfil-banner-area),
+body.pagina-perfil-publico .card-perfil.identidade > :not(.perfil-banner-area) {
+    position: relative;
+    z-index: 1;
+}
+
+body.pagina-perfil .avatar-area,
+body.pagina-perfil-publico .avatar-area {
+    z-index: 2 !important;
+}
+
+body.pagina-perfil-publico .botao-favorito-perfil,
+body.pagina-perfil-publico .botao-informacao-admin-perfil {
+    z-index: 3;
+}
+
+body.pagina-perfil .configuracao-banner-perfil {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #dbe5f5;
+}
+
+body.pagina-perfil .configuracao-banner-perfil h3 {
+    margin: 0 0 6px;
+    color: #1e3a8a;
+    font-size: 16px;
+}
+
+body.pagina-perfil .configuracao-banner-perfil p {
+    margin: 0 0 12px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+body.pagina-perfil .acoes-banner-perfil {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+body.pagina-perfil .acoes-banner-perfil button {
+    min-height: 40px;
+    padding: 9px 13px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--perfil-accent, #4169e1);
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+body.pagina-perfil .acoes-banner-perfil button.secundario {
+    border: 1px solid #cbd5e1;
+    background: transparent;
+    color: #475569;
+}
+
+body.pagina-perfil .acoes-banner-perfil button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+body.pagina-perfil .mensagem-banner-perfil {
+    min-height: 18px;
+    margin: 9px 0 0;
+}
+
+body.modo-escuro.pagina-perfil .configuracao-banner-perfil {
+    border-top-color: #3b5b85;
+}
+
+body.modo-escuro.pagina-perfil .configuracao-banner-perfil h3 {
+    color: #fff;
+}
+
+body.modo-escuro.pagina-perfil .configuracao-banner-perfil p {
+    color: #dbeafe;
+}
+
+body.modo-escuro.pagina-perfil .acoes-banner-perfil button.secundario {
+    border-color: #64748b;
+    color: #e2e8f0;
+}
