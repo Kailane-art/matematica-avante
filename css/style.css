@@ -9269,3 +9269,34 @@ body.modo-escuro.pagina-perfil .opcao-tema-perfil[aria-pressed="true"] {
         padding: 18px;
     }
 }
+
+
+/* Fundo escuro equivalente à paleta selecionada, apenas nas páginas de perfil. */
+body.pagina-perfil,
+body.pagina-perfil-publico {
+    --perfil-page-dark: #12366f;
+}
+body.pagina-perfil[data-accent-color="red"],
+body.pagina-perfil-publico[data-accent-color="red"] {
+    --perfil-page-dark: #321318;
+}
+body.pagina-perfil[data-accent-color="green"],
+body.pagina-perfil-publico[data-accent-color="green"] {
+    --perfil-page-dark: #10271c;
+}
+body.pagina-perfil[data-accent-color="yellow"],
+body.pagina-perfil-publico[data-accent-color="yellow"] {
+    --perfil-page-dark: #2b240f;
+}
+body.pagina-perfil[data-accent-color="orange"],
+body.pagina-perfil-publico[data-accent-color="orange"] {
+    --perfil-page-dark: #2e1b12;
+}
+body.pagina-perfil[data-accent-color="graphite"],
+body.pagina-perfil-publico[data-accent-color="graphite"] {
+    --perfil-page-dark: #111827;
+}
+body.modo-escuro.pagina-perfil,
+body.modo-escuro.pagina-perfil-publico {
+    background: var(--perfil-page-dark);
+}
