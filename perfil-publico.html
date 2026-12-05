@@ -16,7 +16,8 @@
         }
     </style>
     <title>Perfil público - Matemática Avante</title>
-    <link rel="stylesheet" href="css/style.css?v=20261205-avatar-border2">
+    <script>document.documentElement.classList.add("perfil-tema-pendente");</script>
+<link rel="stylesheet" href="css/style.css?v=20261205-profile-theme-no-flash">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="manifest" href="manifest.webmanifest">
@@ -1145,6 +1146,7 @@ async function carregarPerfilPublico() {
     if (!/^[a-zA-Z0-9_]{3,20}$/.test(nomeUsuario)) {
         nome.textContent = "Perfil não encontrado";
         status.textContent = "O endereço do perfil é inválido.";
+        document.documentElement.classList.remove("perfil-tema-pendente");
         return;
     }
 
@@ -1352,6 +1354,8 @@ async function carregarPerfilPublico() {
         nome.textContent = "Não foi possível carregar o perfil";
         status.textContent = "Verifique sua conexão e tente novamente.";
 
+    } finally {
+        document.documentElement.classList.remove("perfil-tema-pendente");
     }
 
 }
