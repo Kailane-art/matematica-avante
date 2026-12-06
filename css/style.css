@@ -9840,8 +9840,8 @@ body.pagina-perfil .amostra-moldura.moldura-trevas > .feixe-luz-trevas {
         #ff001e 354deg,
         transparent 358deg 360deg
     );
-    -webkit-mask: radial-gradient(circle, transparent 0 45%, #000 47% 51%, transparent 53%);
-    mask: radial-gradient(circle, transparent 0 45%, #000 47% 51%, transparent 53%);
+    -webkit-mask: radial-gradient(circle closest-side, transparent 0 94%, #000 96% 100%, transparent 102%);
+    mask: radial-gradient(circle closest-side, transparent 0 94%, #000 96% 100%, transparent 102%);
     filter: drop-shadow(0 0 3px rgba(255, 0, 30, .95))
             drop-shadow(0 0 7px rgba(255, 0, 30, .72));
     transform-origin: center;
