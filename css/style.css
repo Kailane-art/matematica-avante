@@ -9662,7 +9662,7 @@ body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::after {
     inset: -17px;
     filter: blur(5px) drop-shadow(0 0 10px rgba(0,0,0,.98));
     animation: aura-trevas-giro-inverso 24s linear infinite,
-               aura-trevas-ondas-rapidas 5s ease-in-out infinite;
+               aura-trevas-ondas-rapidas 2s ease-in-out infinite;
 }
 body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"] > img,
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"] > img {
@@ -9682,12 +9682,8 @@ body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"] > img {
     100% { transform: rotate(0deg) scale(.55); }
 }
 @keyframes aura-trevas-ondas-rapidas {
-    0% { background-size: 100% 100%, 60% 60%, 100% 100%, 60% 60%, 100% 100%; }
-    20% { background-size: 60% 60%, 100% 100%, 100% 100%, 60% 60%, 60% 60%; }
-    40% { background-size: 100% 100%, 60% 60%, 60% 60%, 100% 100%, 100% 100%; }
-    60% { background-size: 60% 60%, 100% 100%, 100% 100%, 60% 60%, 100% 100%; }
-    80% { background-size: 100% 100%, 60% 60%, 60% 60%, 100% 100%, 60% 60%; }
-    100% { background-size: 100% 100%, 60% 60%, 100% 100%, 60% 60%, 100% 100%; }
+    0%, 100% { background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%; }
+    50% { background-size: 60% 60%, 60% 60%, 60% 60%, 60% 60%, 60% 60%; }
 }
 body.pagina-perfil .amostra-moldura.moldura-trevas {
     position: relative; isolation: isolate; overflow: visible;
@@ -9729,7 +9725,7 @@ body.pagina-perfil .amostra-moldura.moldura-trevas::before {
 body.pagina-perfil .amostra-moldura.moldura-trevas::after {
     inset: -13px; filter: blur(4px);
     animation: aura-trevas-giro-inverso 24s linear infinite,
-               aura-trevas-ondas-rapidas 5s ease-in-out infinite;
+               aura-trevas-ondas-rapidas 2s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
     body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::before,
