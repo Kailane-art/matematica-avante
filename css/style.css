@@ -9639,11 +9639,9 @@ background:
     background-size: var(--trevas-segunda-onda-1) var(--trevas-segunda-onda-1), var(--trevas-segunda-onda-2) var(--trevas-segunda-onda-2), var(--trevas-segunda-onda-3) var(--trevas-segunda-onda-3), var(--trevas-segunda-onda-4) var(--trevas-segunda-onda-4), var(--trevas-segunda-onda-5) var(--trevas-segunda-onda-5), var(--trevas-segunda-onda-6) var(--trevas-segunda-onda-6), var(--trevas-segunda-onda-7) var(--trevas-segunda-onda-7), var(--trevas-segunda-onda-8) var(--trevas-segunda-onda-8);
     opacity: 1;
 }
-body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"],
-    body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"],
-    body.pagina-perfil .amostra-moldura.moldura-trevas,
-    body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::before,
-body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::before {
+body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::before,
+body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::before,
+body.pagina-perfil .amostra-moldura.moldura-trevas::before {
     content: ""; position: absolute; z-index: 0;
     border-radius: 50%; pointer-events: none; opacity: 1;
     background:
