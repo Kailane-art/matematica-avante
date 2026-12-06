@@ -9636,14 +9636,14 @@ body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::after {
 }
 body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::before,
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::before {
-    inset: -17px;
-    filter: blur(5px) drop-shadow(0 0 9px rgba(0,0,0,.98));
+    inset: -13px;
+    filter: blur(4px) drop-shadow(0 0 9px rgba(0,0,0,.98));
     animation: aura-trevas-giro 20.87s linear infinite;
 }
 body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::after,
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::after {
-    inset: -21px;
-    filter: blur(6px) drop-shadow(0 0 10px rgba(0,0,0,.98));
+    inset: -17px;
+    filter: blur(5px) drop-shadow(0 0 10px rgba(0,0,0,.98));
     animation: aura-trevas-giro-inverso 24s linear infinite;
 }
 body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"] > img,
@@ -9675,11 +9675,11 @@ body.pagina-perfil .amostra-moldura.moldura-trevas::after {
         radial-gradient(ellipse 17% 11% at 7% 35%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%);
 }
 body.pagina-perfil .amostra-moldura.moldura-trevas::before {
-    inset: -12px; filter: blur(4px);
+    inset: -10px; filter: blur(3px);
     animation: aura-trevas-giro 20.87s linear infinite;
 }
 body.pagina-perfil .amostra-moldura.moldura-trevas::after {
-    inset: -15px; filter: blur(5px);
+    inset: -13px; filter: blur(4px);
     animation: aura-trevas-giro-inverso 24s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
