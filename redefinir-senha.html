@@ -110,9 +110,20 @@
             document.getElementById("linkLogin");
 
         let recuperacaoAutorizada = false;
+        let temporizadorValidacao = null;
 
         function mostrarMensagem(texto) {
             mensagem.textContent = texto;
+        }
+
+        function mostrarLinkInvalido() {
+            if (recuperacaoAutorizada) return;
+
+            form.hidden = true;
+            mostrarMensagem(
+                "Este link de recuperação é inválido ou expirou. Solicite uma nova recuperação de senha."
+            );
+            linkLogin.hidden = false;
         }
 
         supabaseClient.auth.onAuthStateChange(
@@ -125,12 +136,26 @@
 
                     recuperacaoAutorizada = true;
 
+                    if (temporizadorValidacao) {
+                        clearTimeout(temporizadorValidacao);
+                        temporizadorValidacao = null;
+                    }
+
+                    linkLogin.hidden = true;
                     form.hidden = false;
 
                     mostrarMensagem(
                         "Link validado. Cadastre sua nova senha."
                     );
 
+                    return;
+                }
+
+                if (evento === "INITIAL_SESSION" && !sessao) {
+                    temporizadorValidacao = setTimeout(
+                        mostrarLinkInvalido,
+                        1500
+                    );
                 }
 
             }
