@@ -16,47 +16,14 @@
         }
     </style>
     <title>Perfil público - Matemática Avante</title>
-    <link rel="stylesheet" href="css/style.css?v=20261206-darkness-smoke8">
+    <link rel="stylesheet" href="css/style.css?v=20261206-darkness-smoke9">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-
-<style id="aura-trevas-filtros-inline">
-/* Os filtros SVG ficam referenciados a partir do próprio documento, não da folha CSS externa. */
-body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::before,
-body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::before,
-body.pagina-perfil .amostra-moldura.moldura-trevas::before {
-  filter: url(#auraTrevasFumaca1) blur(3px) drop-shadow(0 0 18px rgba(0,0,0,.98)) drop-shadow(0 0 30px rgba(0,0,0,.82));
-}
-body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::after,
-body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::after,
-body.pagina-perfil .amostra-moldura.moldura-trevas::after {
-  filter: url(#auraTrevasFumaca2) blur(4px) drop-shadow(0 0 22px rgba(0,0,0,.98)) drop-shadow(0 0 38px rgba(0,0,0,.84));
-}
-</style>
 </head>
 
 <body class="pagina-perfil-publico" data-accent-color="blue">
-<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
-  <defs>
-    <filter id="auraTrevasFumaca1" x="-55%" y="-55%" width="210%" height="210%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.026" numOctaves="3" seed="8" result="ruido">
-        <animate attributeName="baseFrequency" values="0.010 0.023;0.018 0.034;0.012 0.026;0.020 0.030;0.010 0.023" dur="10.7s" repeatCount="indefinite"/>
-      </feTurbulence>
-      <feDisplacementMap in="SourceGraphic" in2="ruido" scale="38" xChannelSelector="R" yChannelSelector="G" result="fumacaDistorcida"/>
-      <feGaussianBlur in="fumacaDistorcida" stdDeviation="1.8"/>
-    </filter>
-    <filter id="auraTrevasFumaca2" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.016 0.010" numOctaves="3" seed="19" result="ruido">
-        <animate attributeName="baseFrequency" values="0.016 0.010;0.025 0.016;0.012 0.020;0.020 0.012;0.016 0.010" dur="15.3s" repeatCount="indefinite"/>
-      </feTurbulence>
-      <feDisplacementMap in="SourceGraphic" in2="ruido" scale="46" xChannelSelector="G" yChannelSelector="R" result="fumacaDistorcida"/>
-      <feGaussianBlur in="fumacaDistorcida" stdDeviation="2.4"/>
-    </filter>
-  </defs>
-</svg>
-
 
 <header>
     <button id="voltarPagina" type="button" aria-label="Voltar">
