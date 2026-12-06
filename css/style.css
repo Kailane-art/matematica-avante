@@ -9646,12 +9646,16 @@ body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::before 
         radial-gradient(ellipse 17% 11% at 50% 95%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
         radial-gradient(ellipse 17% 11% at 11% 72.5%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
         radial-gradient(ellipse 17% 11% at 11% 27.5%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
 }
 body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::before,
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::before {
     inset: -13px;
     filter: blur(4px) drop-shadow(0 0 9px rgba(0,0,0,.98));
-    animation: aura-trevas-giro 20.87s linear infinite;
+    animation: aura-trevas-giro 20.87s linear infinite,
+               aura-trevas-ondas-primeira 2s ease-in-out infinite;
 }
 body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::after,
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::after {
@@ -9667,6 +9671,10 @@ body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"] > img {
 @keyframes aura-trevas-giro {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
+}
+@keyframes aura-trevas-ondas-primeira {
+    0%, 100% { background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%; }
+    50% { background-size: 65% 65%, 65% 65%, 65% 65%, 65% 65%, 65% 65%, 65% 65%; }
 }
 @keyframes aura-trevas-giro-inverso {
     0% { transform: rotate(360deg) scale(.55); }
@@ -9709,10 +9717,14 @@ body.pagina-perfil .amostra-moldura.moldura-trevas::before {
         radial-gradient(ellipse 17% 11% at 50% 95%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
         radial-gradient(ellipse 17% 11% at 11% 72.5%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
         radial-gradient(ellipse 17% 11% at 11% 27.5%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
 }
 body.pagina-perfil .amostra-moldura.moldura-trevas::before {
     inset: -10px; filter: blur(3px);
-    animation: aura-trevas-giro 20.87s linear infinite;
+    animation: aura-trevas-giro 20.87s linear infinite,
+               aura-trevas-ondas-primeira 2s ease-in-out infinite;
 }
 body.pagina-perfil .amostra-moldura.moldura-trevas::after {
     inset: -13px; filter: blur(4px);
