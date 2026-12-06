@@ -218,7 +218,11 @@
             botaoSairConfiguracoes.disabled = true;
             try {
                 if (window.maPushNotifications) {
-                    await window.maPushNotifications.desvincularDispositivo();
+                    try {
+                        await window.maPushNotifications.desvincularDispositivo();
+                    } catch (erroPush) {
+                        console.warn("Não foi possível desvincular as notificações deste dispositivo antes do logout:", erroPush);
+                    }
                 }
 
                 const { error } = await supabaseClient.auth.signOut();
