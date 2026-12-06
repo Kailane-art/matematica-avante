@@ -691,28 +691,34 @@
         if (!body || !conversaId || !usuarioAtual || botaoEnviar.disabled) return;
 
         botaoEnviar.disabled = true;
-        const { data: messageId, error } = await supabaseClient.rpc("send_chat_message", {
-            p_contact_id: contatoId,
-            p_body: body
-        });
+        try {
+            const { data: messageId, error } = await supabaseClient.rpc("send_chat_message", {
+                p_contact_id: contatoId,
+                p_body: body
+            });
 
-        botaoEnviar.disabled = false;
-        if (error) {
-            console.error("Erro ao enviar mensagem:", error);
-            mostrarEstado(
-                error.code === "42501"
-                    ? "O envio foi bloqueado porque vocês não têm mais uma amizade ativa."
-                    : "Não foi possível enviar a mensagem. Tente novamente.",
-                true
-            );
-            return;
-        }
+            if (error) {
+                console.error("Erro ao enviar mensagem:", error);
+                mostrarEstado(
+                    error.code === "42501"
+                        ? "O envio foi bloqueado porque vocês não têm mais uma amizade ativa."
+                        : "Não foi possível enviar a mensagem. Tente novamente.",
+                    true
+                );
+                return;
+            }
 
-        campo.value = "";
-        campo.focus();
+            campo.value = "";
+            campo.focus();
 
-        if (window.maPushNotifications && messageId) {
-            window.maPushNotifications.enviarEvento("message", { message_id: messageId });
+            if (window.maPushNotifications && messageId) {
+                window.maPushNotifications.enviarEvento("message", { message_id: messageId });
+            }
+        } catch (erro) {
+            console.error("Falha de comunicação ao enviar mensagem:", erro);
+            mostrarEstado("Não foi possível enviar a mensagem. Verifique sua conexão e tente novamente.", true);
+        } finally {
+            if (!somenteLeitura) botaoEnviar.disabled = false;
         }
     });
 
