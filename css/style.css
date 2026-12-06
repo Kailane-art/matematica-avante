@@ -9624,12 +9624,15 @@ body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::after,
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::after {
     content: ""; position: absolute; z-index: 0;
     border-radius: 50%; pointer-events: none;
-    background:
+background:
         radial-gradient(ellipse 17% 11% at 50% 5%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
-        radial-gradient(ellipse 17% 11% at 93% 35%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
-        radial-gradient(ellipse 17% 11% at 77% 88%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
-        radial-gradient(ellipse 17% 11% at 23% 88%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
-        radial-gradient(ellipse 17% 11% at 7% 35%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%);
+        radial-gradient(ellipse 17% 11% at 82% 18%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
+        radial-gradient(ellipse 17% 11% at 95% 50%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
+        radial-gradient(ellipse 17% 11% at 82% 82%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
+        radial-gradient(ellipse 17% 11% at 50% 95%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
+        radial-gradient(ellipse 17% 11% at 18% 82%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
+        radial-gradient(ellipse 17% 11% at 5% 50%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
+        radial-gradient(ellipse 17% 11% at 18% 18%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%);
     background-repeat: no-repeat;
     background-position: center;
     background-size: var(--trevas-segunda-onda-1) var(--trevas-segunda-onda-1), var(--trevas-segunda-onda-2) var(--trevas-segunda-onda-2), var(--trevas-segunda-onda-3) var(--trevas-segunda-onda-3), var(--trevas-segunda-onda-4) var(--trevas-segunda-onda-4), var(--trevas-segunda-onda-5) var(--trevas-segunda-onda-5), var(--trevas-segunda-onda-6) var(--trevas-segunda-onda-6), var(--trevas-segunda-onda-7) var(--trevas-segunda-onda-7), var(--trevas-segunda-onda-8) var(--trevas-segunda-onda-8);
@@ -9730,12 +9733,15 @@ body.pagina-perfil .amostra-moldura.moldura-trevas {
 body.pagina-perfil .amostra-moldura.moldura-trevas::after {
     content: ""; position: absolute; z-index: -1;
     border-radius: 50%; pointer-events: none;
-    background:
+background:
         radial-gradient(ellipse 17% 11% at 50% 5%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
-        radial-gradient(ellipse 17% 11% at 93% 35%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
-        radial-gradient(ellipse 17% 11% at 77% 88%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
-        radial-gradient(ellipse 17% 11% at 23% 88%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
-        radial-gradient(ellipse 17% 11% at 7% 35%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%);
+        radial-gradient(ellipse 17% 11% at 82% 18%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
+        radial-gradient(ellipse 17% 11% at 95% 50%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
+        radial-gradient(ellipse 17% 11% at 82% 82%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
+        radial-gradient(ellipse 17% 11% at 50% 95%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
+        radial-gradient(ellipse 17% 11% at 18% 82%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
+        radial-gradient(ellipse 17% 11% at 5% 50%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
+        radial-gradient(ellipse 17% 11% at 18% 18%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%);
     background-repeat: no-repeat;
     background-position: center;
     background-size: var(--trevas-segunda-onda-1) var(--trevas-segunda-onda-1), var(--trevas-segunda-onda-2) var(--trevas-segunda-onda-2), var(--trevas-segunda-onda-3) var(--trevas-segunda-onda-3), var(--trevas-segunda-onda-4) var(--trevas-segunda-onda-4), var(--trevas-segunda-onda-5) var(--trevas-segunda-onda-5), var(--trevas-segunda-onda-6) var(--trevas-segunda-onda-6), var(--trevas-segunda-onda-7) var(--trevas-segunda-onda-7), var(--trevas-segunda-onda-8) var(--trevas-segunda-onda-8);
