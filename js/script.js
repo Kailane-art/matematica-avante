@@ -3417,13 +3417,26 @@ async function maVerificarNovaNotificacaoPremium() {
     }
 }
 
-if (paginaAtual !== "painel-dev.html") {
+function maVerificarNotificacoesDaConta() {
+    if (
+        !supabaseClient ||
+        paginaLogin ||
+        paginaAtual === "painel-dev.html" ||
+        document.hidden
+    ) return;
+
     maVerificarNovaNotificacaoPremium();
     maVerificarNovosTitulos();
     maVerificarNovasMolduras();
-    setInterval(maVerificarNovaNotificacaoPremium, 12000);
-    setInterval(maVerificarNovosTitulos, 12000);
-    setInterval(maVerificarNovasMolduras, 12000);
+}
+
+if (supabaseClient && !paginaLogin && paginaAtual !== "painel-dev.html") {
+    maVerificarNotificacoesDaConta();
+    setInterval(maVerificarNotificacoesDaConta, 30000);
+
+    document.addEventListener("visibilitychange", function() {
+        if (!document.hidden) maVerificarNotificacoesDaConta();
+    });
 }
 
 
