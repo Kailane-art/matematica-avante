@@ -9651,7 +9651,6 @@ body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::before 
         radial-gradient(ellipse 17% 11% at 18% 82%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
         radial-gradient(ellipse 17% 11% at 5% 50%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
         radial-gradient(ellipse 17% 11% at 18% 18%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%);
-        radial-gradient(ellipse 17% 11% at 11% 27.5%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%);
     background-repeat: no-repeat;
     background-position: center;
     background-size: var(--trevas-onda-1) var(--trevas-onda-1), var(--trevas-onda-2) var(--trevas-onda-2), var(--trevas-onda-3) var(--trevas-onda-3), var(--trevas-onda-4) var(--trevas-onda-4), var(--trevas-onda-5) var(--trevas-onda-5), var(--trevas-onda-6) var(--trevas-onda-6);
@@ -9758,7 +9757,6 @@ body.pagina-perfil .amostra-moldura.moldura-trevas::before {
         radial-gradient(ellipse 17% 11% at 18% 82%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
         radial-gradient(ellipse 17% 11% at 5% 50%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
         radial-gradient(ellipse 17% 11% at 18% 18%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%);
-        radial-gradient(ellipse 17% 11% at 11% 27.5%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%);
     background-repeat: no-repeat;
     background-position: center;
     background-size: var(--trevas-onda-1) var(--trevas-onda-1), var(--trevas-onda-2) var(--trevas-onda-2), var(--trevas-onda-3) var(--trevas-onda-3), var(--trevas-onda-4) var(--trevas-onda-4), var(--trevas-onda-5) var(--trevas-onda-5), var(--trevas-onda-6) var(--trevas-onda-6);
