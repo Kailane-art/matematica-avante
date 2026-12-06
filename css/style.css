@@ -9818,6 +9818,52 @@ body.pagina-perfil .amostra-moldura.moldura-trevas::after {
 }
 
 
+
+/* Feixe vermelho giratório da Aura das Trevas. */
+body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"] > .feixe-luz-trevas,
+body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"] > .feixe-luz-trevas,
+body.pagina-perfil .amostra-moldura.moldura-trevas > .feixe-luz-trevas {
+    position: absolute;
+    inset: -4px;
+    z-index: 4;
+    display: block;
+    border-radius: 50%;
+    pointer-events: none;
+    background: conic-gradient(
+        from -90deg,
+        transparent 0deg 300deg,
+        rgba(255, 0, 25, 0) 305deg,
+        rgba(255, 0, 25, .10) 318deg,
+        rgba(255, 0, 25, .38) 332deg,
+        rgba(255, 18, 42, .90) 344deg,
+        #ff263f 350deg,
+        #ff001e 354deg,
+        transparent 358deg 360deg
+    );
+    -webkit-mask: radial-gradient(circle, transparent 0 45%, #000 47% 51%, transparent 53%);
+    mask: radial-gradient(circle, transparent 0 45%, #000 47% 51%, transparent 53%);
+    filter: drop-shadow(0 0 3px rgba(255, 0, 30, .95))
+            drop-shadow(0 0 7px rgba(255, 0, 30, .72));
+    transform-origin: center;
+    animation: aura-trevas-feixe-giro 1.35s linear infinite,
+               aura-trevas-feixe-opacidade 3s linear infinite;
+}
+@keyframes aura-trevas-feixe-giro {
+    to { transform: rotate(360deg); }
+}
+@keyframes aura-trevas-feixe-opacidade {
+    0%, 66.666% { opacity: 0; }
+    66.667%, 100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"] > .feixe-luz-trevas,
+    body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"] > .feixe-luz-trevas,
+    body.pagina-perfil .amostra-moldura.moldura-trevas > .feixe-luz-trevas {
+        display: none !important;
+        animation: none !important;
+    }
+}
+
 /* Moldura Divina Aura Celestial: aura luminosa com cintilação, sem rotação. */
 .avatar-area[data-moldura-perfil="celestial"],
 .amostra-moldura.moldura-celestial {
