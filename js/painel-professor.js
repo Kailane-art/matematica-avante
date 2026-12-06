@@ -344,5 +344,6 @@
     iniciar().catch(function (erro) {
         console.error("Falha ao iniciar gerenciamento de planos:", erro);
         lista.replaceChildren(criarElemento("p", "plano-professor-estado", "Não foi possível iniciar o gerenciamento de planos."));
+        document.documentElement.classList.remove("verificando-sessao");
     });
 })();
