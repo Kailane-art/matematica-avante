@@ -9806,6 +9806,9 @@ body.pagina-perfil .amostra-moldura.moldura-trevas::after {
                aura-trevas-segunda-onda-8 3s ease-in-out -0.91s infinite;
 }
 @media (prefers-reduced-motion: reduce) {
+    body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"],
+    body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"],
+    body.pagina-perfil .amostra-moldura.moldura-trevas,
     body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::before,
     body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::before,
     body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::after,
