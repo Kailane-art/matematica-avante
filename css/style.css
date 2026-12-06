@@ -9612,7 +9612,7 @@ body.modo-escuro.pagina-perfil .amostra-moldura {
 }
 
 
-/* Moldura Mítica Aura das Trevas: aura preta com forma e tamanho mutáveis, sem feixe. */
+/* Moldura Mítica Aura das Trevas: aura preta de movimento orgânico contínuo, sem pulsação ou feixe. */
 body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"],
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"] {
     position: relative; isolation: isolate; overflow: visible !important;
@@ -9628,9 +9628,7 @@ body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::before 
     filter: blur(7px) drop-shadow(0 0 9px rgba(0,0,0,.98));
     opacity: .98;
     transform-origin: center;
-    animation: aura-trevas-giro 18s linear infinite,
-        aura-trevas-forma 6.8s ease-in-out infinite,
-        aura-trevas-tamanho 5.2s ease-in-out infinite;
+    animation: aura-trevas-giro 26s linear infinite, aura-trevas-forma 8.5s ease-in-out infinite;
 }
 body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::after,
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::after {
@@ -9646,13 +9644,11 @@ body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"] > img {
 }
 @keyframes aura-trevas-forma {
     0%, 100% { border-radius: 48% 52% 55% 45% / 52% 44% 56% 48%; }
-    25% { border-radius: 58% 42% 46% 54% / 43% 57% 44% 56%; }
-    50% { border-radius: 43% 57% 60% 40% / 57% 42% 58% 43%; }
-    75% { border-radius: 54% 46% 40% 60% / 48% 60% 40% 52%; }
-}
-@keyframes aura-trevas-tamanho {
-    0%, 100% { scale: 1; }
-    50% { scale: 1.18; }
+    16% { border-radius: 57% 43% 49% 51% / 44% 56% 48% 52%; }
+    33% { border-radius: 43% 57% 61% 39% / 56% 42% 58% 44%; }
+    50% { border-radius: 60% 40% 44% 56% / 48% 59% 41% 52%; }
+    66% { border-radius: 46% 54% 58% 42% / 61% 43% 57% 39%; }
+    83% { border-radius: 54% 46% 40% 60% / 42% 58% 46% 54%; }
 }
 body.pagina-perfil .amostra-moldura.moldura-trevas {
     position: relative; isolation: isolate; overflow: visible;
@@ -9664,9 +9660,7 @@ body.pagina-perfil .amostra-moldura.moldura-trevas::before {
     border-radius: 48% 52% 55% 45% / 52% 44% 56% 48%;
     pointer-events: none; background: #000;
     filter: blur(4px) drop-shadow(0 0 7px rgba(0,0,0,.98));
-    animation: aura-trevas-giro 18s linear infinite,
-        aura-trevas-forma 6.8s ease-in-out infinite,
-        aura-trevas-tamanho 5.2s ease-in-out infinite;
+    animation: aura-trevas-giro 26s linear infinite, aura-trevas-forma 8.5s ease-in-out infinite;
 }
 body.pagina-perfil .amostra-moldura.moldura-trevas::after {
     content: none !important; display: none !important;
