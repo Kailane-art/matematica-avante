@@ -9612,7 +9612,7 @@ body.modo-escuro.pagina-perfil .amostra-moldura {
 }
 
 
-/* Moldura Mítica Aura das Trevas: cinco ondas negras bem definidas, em movimento orgânico contínuo. */
+/* Moldura Mítica Aura das Trevas: cinco ondas negras com fumaça difusa e movimentos independentes. */
 body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"],
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"] {
     position: relative; isolation: isolate; overflow: visible !important;
@@ -9625,13 +9625,20 @@ body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::before 
     content: ""; position: absolute; z-index: 0; inset: -24px;
     pointer-events: none; background: #000;
     clip-path: polygon(93.3% 50.0%, 92.3% 54.5%, 89.2% 58.3%, 84.8% 61.3%, 80.3% 63.5%, 76.8% 65.5%, 74.6% 67.9%, 73.5% 71.2%, 72.9% 75.4%, 71.8% 80.0%, 69.8% 84.3%, 66.7% 87.5%, 62.7% 89.1%, 58.3% 89.0%, 53.9% 87.4%, 50.0% 84.8%, 46.6% 81.9%, 43.7% 79.4%, 40.9% 77.9%, 37.7% 77.5%, 33.8% 78.0%, 29.0% 78.9%, 23.7% 79.2%, 18.5% 78.3%, 14.5% 75.8%, 12.3% 71.8%, 12.4% 66.7%, 14.4% 61.6%, 17.3% 56.9%, 20.0% 53.2%, 21.2% 50.0%, 20.7% 46.9%, 18.8% 43.4%, 16.3% 39.1%, 14.6% 34.2%, 14.5% 29.5%, 16.4% 25.6%, 20.0% 23.0%, 24.7% 21.9%, 29.5% 21.8%, 33.8% 22.0%, 37.4% 21.8%, 40.5% 20.7%, 43.3% 18.6%, 46.4% 15.7%, 50.0% 12.8%, 54.2% 10.3%, 58.7% 9.0%, 63.2% 9.5%, 67.0% 11.8%, 69.8% 15.7%, 71.4% 20.6%, 71.9% 25.7%, 72.0% 30.2%, 72.7% 33.5%, 74.7% 35.8%, 78.2% 37.5%, 82.9% 39.3%, 87.8% 42.0%, 91.6% 45.6%);
-    filter: blur(4px) drop-shadow(0 0 12px rgba(0,0,0,1));
+    filter: blur(9px) drop-shadow(0 0 14px rgba(0,0,0,1)) drop-shadow(0 0 24px rgba(0,0,0,.92));
     opacity: 1; transform-origin: center;
-    animation: aura-trevas-giro 26s linear infinite, aura-trevas-forma 10s ease-in-out infinite;
+    animation: aura-trevas-giro 31s linear infinite, aura-trevas-forma 11.6s ease-in-out infinite;
+    animation-delay: -3.1s, -2.4s;
 }
 body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::after,
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::after {
-    content: none !important; display: none !important;
+    content: ""; position: absolute; z-index: 0; inset: -31px;
+    pointer-events: none; background: #000;
+    clip-path: polygon(93.3% 50.0%, 92.3% 54.5%, 89.2% 58.3%, 84.8% 61.3%, 80.3% 63.5%, 76.8% 65.5%, 74.6% 67.9%, 73.5% 71.2%, 72.9% 75.4%, 71.8% 80.0%, 69.8% 84.3%, 66.7% 87.5%, 62.7% 89.1%, 58.3% 89.0%, 53.9% 87.4%, 50.0% 84.8%, 46.6% 81.9%, 43.7% 79.4%, 40.9% 77.9%, 37.7% 77.5%, 33.8% 78.0%, 29.0% 78.9%, 23.7% 79.2%, 18.5% 78.3%, 14.5% 75.8%, 12.3% 71.8%, 12.4% 66.7%, 14.4% 61.6%, 17.3% 56.9%, 20.0% 53.2%, 21.2% 50.0%, 20.7% 46.9%, 18.8% 43.4%, 16.3% 39.1%, 14.6% 34.2%, 14.5% 29.5%, 16.4% 25.6%, 20.0% 23.0%, 24.7% 21.9%, 29.5% 21.8%, 33.8% 22.0%, 37.4% 21.8%, 40.5% 20.7%, 43.3% 18.6%, 46.4% 15.7%, 50.0% 12.8%, 54.2% 10.3%, 58.7% 9.0%, 63.2% 9.5%, 67.0% 11.8%, 69.8% 15.7%, 71.4% 20.6%, 71.9% 25.7%, 72.0% 30.2%, 72.7% 33.5%, 74.7% 35.8%, 78.2% 37.5%, 82.9% 39.3%, 87.8% 42.0%, 91.6% 45.6%);
+    filter: blur(18px) drop-shadow(0 0 18px rgba(0,0,0,1)) drop-shadow(0 0 32px rgba(0,0,0,.95));
+    opacity: .78; transform-origin: center;
+    animation: aura-trevas-giro 43s linear infinite reverse, aura-trevas-forma 16.8s ease-in-out infinite;
+    animation-delay: -8.3s, -5.7s;
 }
 body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"] > img,
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"] > img {
@@ -9657,11 +9664,18 @@ body.pagina-perfil .amostra-moldura.moldura-trevas::before {
     content: ""; position: absolute; z-index: -1; inset: -18px;
     pointer-events: none; background: #000;
     clip-path: polygon(93.3% 50.0%, 92.3% 54.5%, 89.2% 58.3%, 84.8% 61.3%, 80.3% 63.5%, 76.8% 65.5%, 74.6% 67.9%, 73.5% 71.2%, 72.9% 75.4%, 71.8% 80.0%, 69.8% 84.3%, 66.7% 87.5%, 62.7% 89.1%, 58.3% 89.0%, 53.9% 87.4%, 50.0% 84.8%, 46.6% 81.9%, 43.7% 79.4%, 40.9% 77.9%, 37.7% 77.5%, 33.8% 78.0%, 29.0% 78.9%, 23.7% 79.2%, 18.5% 78.3%, 14.5% 75.8%, 12.3% 71.8%, 12.4% 66.7%, 14.4% 61.6%, 17.3% 56.9%, 20.0% 53.2%, 21.2% 50.0%, 20.7% 46.9%, 18.8% 43.4%, 16.3% 39.1%, 14.6% 34.2%, 14.5% 29.5%, 16.4% 25.6%, 20.0% 23.0%, 24.7% 21.9%, 29.5% 21.8%, 33.8% 22.0%, 37.4% 21.8%, 40.5% 20.7%, 43.3% 18.6%, 46.4% 15.7%, 50.0% 12.8%, 54.2% 10.3%, 58.7% 9.0%, 63.2% 9.5%, 67.0% 11.8%, 69.8% 15.7%, 71.4% 20.6%, 71.9% 25.7%, 72.0% 30.2%, 72.7% 33.5%, 74.7% 35.8%, 78.2% 37.5%, 82.9% 39.3%, 87.8% 42.0%, 91.6% 45.6%);
-    filter: blur(3px) drop-shadow(0 0 9px rgba(0,0,0,1));
-    animation: aura-trevas-giro 26s linear infinite, aura-trevas-forma 10s ease-in-out infinite;
+    filter: blur(7px) drop-shadow(0 0 12px rgba(0,0,0,1)) drop-shadow(0 0 20px rgba(0,0,0,.9));
+    animation: aura-trevas-giro 31s linear infinite, aura-trevas-forma 11.6s ease-in-out infinite;
+    animation-delay: -3.1s, -2.4s;
 }
 body.pagina-perfil .amostra-moldura.moldura-trevas::after {
-    content: none !important; display: none !important;
+    content: ""; position: absolute; z-index: -1; inset: -25px;
+    pointer-events: none; background: #000;
+    clip-path: polygon(93.3% 50.0%, 92.3% 54.5%, 89.2% 58.3%, 84.8% 61.3%, 80.3% 63.5%, 76.8% 65.5%, 74.6% 67.9%, 73.5% 71.2%, 72.9% 75.4%, 71.8% 80.0%, 69.8% 84.3%, 66.7% 87.5%, 62.7% 89.1%, 58.3% 89.0%, 53.9% 87.4%, 50.0% 84.8%, 46.6% 81.9%, 43.7% 79.4%, 40.9% 77.9%, 37.7% 77.5%, 33.8% 78.0%, 29.0% 78.9%, 23.7% 79.2%, 18.5% 78.3%, 14.5% 75.8%, 12.3% 71.8%, 12.4% 66.7%, 14.4% 61.6%, 17.3% 56.9%, 20.0% 53.2%, 21.2% 50.0%, 20.7% 46.9%, 18.8% 43.4%, 16.3% 39.1%, 14.6% 34.2%, 14.5% 29.5%, 16.4% 25.6%, 20.0% 23.0%, 24.7% 21.9%, 29.5% 21.8%, 33.8% 22.0%, 37.4% 21.8%, 40.5% 20.7%, 43.3% 18.6%, 46.4% 15.7%, 50.0% 12.8%, 54.2% 10.3%, 58.7% 9.0%, 63.2% 9.5%, 67.0% 11.8%, 69.8% 15.7%, 71.4% 20.6%, 71.9% 25.7%, 72.0% 30.2%, 72.7% 33.5%, 74.7% 35.8%, 78.2% 37.5%, 82.9% 39.3%, 87.8% 42.0%, 91.6% 45.6%);
+    filter: blur(15px) drop-shadow(0 0 15px rgba(0,0,0,1)) drop-shadow(0 0 26px rgba(0,0,0,.92));
+    opacity: .72;
+    animation: aura-trevas-giro 43s linear infinite reverse, aura-trevas-forma 16.8s ease-in-out infinite;
+    animation-delay: -8.3s, -5.7s;
 }
 @media (prefers-reduced-motion: reduce) {
     body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::before,
