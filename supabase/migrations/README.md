@@ -1,8 +1,8 @@
 # Supabase migrations
 
-## Estado em 2026-12-05
+## Estado em 2026-12-06
 
-O projeto Supabase `yeinyqmpofdlpskvqqlz` informa **124 migrations aplicadas**, da primeira versão `20261121185527` até `20261205235532`.
+O projeto Supabase `yeinyqmpofdlpskvqqlz` informa **125 migrations aplicadas**, da primeira versão `20261121185527` até `20261206001857` (`add_mythic_blood_profile_frame`).
 
 > **Importante:** este arquivo é um inventário do histórico retornado pelo Supabase, não contém os SQLs originais e não é um conjunto de migrations executáveis. Os arquivos SQL históricos não estavam presentes no repositório quando este inventário foi criado. Não recrie migrations antigas apenas a partir dos nomes, nem execute novamente DDL histórico sobre produção.
 
