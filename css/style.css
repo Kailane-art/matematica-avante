@@ -9672,14 +9672,14 @@ body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::after {
     inset: -17px;
     filter: blur(5px) drop-shadow(0 0 10px rgba(0,0,0,.98));
     animation: aura-trevas-giro-inverso 24s linear infinite,
-               aura-trevas-segunda-onda-1 1.3s ease-in-out -0.08s infinite,
-               aura-trevas-segunda-onda-2 1.4s ease-in-out -0.24s infinite,
-               aura-trevas-segunda-onda-3 1.5s ease-in-out -0.41s infinite,
-               aura-trevas-segunda-onda-4 1.6s ease-in-out -0.59s infinite,
-               aura-trevas-segunda-onda-5 1.7s ease-in-out -0.76s infinite,
-               aura-trevas-segunda-onda-6 1.8s ease-in-out -0.17s infinite,
-               aura-trevas-segunda-onda-7 1.9s ease-in-out -0.48s infinite,
-               aura-trevas-segunda-onda-8 2.0s ease-in-out -0.91s infinite;
+               aura-trevas-segunda-onda-1 2.05s ease-in-out -0.08s infinite,
+               aura-trevas-segunda-onda-2 2.2s ease-in-out -0.24s infinite,
+               aura-trevas-segunda-onda-3 2.35s ease-in-out -0.41s infinite,
+               aura-trevas-segunda-onda-4 2.5s ease-in-out -0.59s infinite,
+               aura-trevas-segunda-onda-5 2.65s ease-in-out -0.76s infinite,
+               aura-trevas-segunda-onda-6 2.8s ease-in-out -0.17s infinite,
+               aura-trevas-segunda-onda-7 2.9s ease-in-out -0.48s infinite,
+               aura-trevas-segunda-onda-8 3s ease-in-out -0.91s infinite;
 }
 body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"] > img,
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"] > img {
@@ -9776,14 +9776,14 @@ body.pagina-perfil .amostra-moldura.moldura-trevas::before {
 body.pagina-perfil .amostra-moldura.moldura-trevas::after {
     inset: -13px; filter: blur(4px);
     animation: aura-trevas-giro-inverso 24s linear infinite,
-               aura-trevas-segunda-onda-1 0.9s ease-in-out -0.08s infinite;
-               aura-trevas-segunda-onda-2 1.1s ease-in-out -0.24s infinite;
-               aura-trevas-segunda-onda-3 1.2s ease-in-out -0.41s infinite;
-               aura-trevas-segunda-onda-4 1.4s ease-in-out -0.59s infinite;
-               aura-trevas-segunda-onda-5 1s ease-in-out -0.76s infinite;
-               aura-trevas-segunda-onda-6 0.8s ease-in-out -0.17s infinite;
-               aura-trevas-segunda-onda-7 1.3s ease-in-out -0.48s infinite;
-               aura-trevas-segunda-onda-8 1.05s ease-in-out -0.91s infinite;
+               aura-trevas-segunda-onda-1 2.05s ease-in-out -0.08s infinite,
+               aura-trevas-segunda-onda-2 2.2s ease-in-out -0.24s infinite,
+               aura-trevas-segunda-onda-3 2.35s ease-in-out -0.41s infinite,
+               aura-trevas-segunda-onda-4 2.5s ease-in-out -0.59s infinite,
+               aura-trevas-segunda-onda-5 2.65s ease-in-out -0.76s infinite,
+               aura-trevas-segunda-onda-6 2.8s ease-in-out -0.17s infinite,
+               aura-trevas-segunda-onda-7 2.9s ease-in-out -0.48s infinite,
+               aura-trevas-segunda-onda-8 3s ease-in-out -0.91s infinite;
 }
 @media (prefers-reduced-motion: reduce) {
     body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::before,
