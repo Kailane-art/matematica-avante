@@ -9657,7 +9657,8 @@ body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::after,
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::after {
     inset: -17px;
     filter: blur(5px) drop-shadow(0 0 10px rgba(0,0,0,.98));
-    animation: aura-trevas-giro-inverso 24s linear infinite;
+    animation: aura-trevas-giro-inverso 24s linear infinite,
+               aura-trevas-ondas-rapidas 3.2s ease-in-out infinite;
 }
 body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"] > img,
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"] > img {
@@ -9668,36 +9669,15 @@ body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"] > img {
     to { transform: rotate(360deg); }
 }
 @keyframes aura-trevas-giro-inverso {
-    0% {
-        transform: rotate(360deg) scale(.55);
-        background-size: 100% 100%, 94% 94%, 98% 98%, 92% 92%, 96% 96%;
-    }
-    12.5% {
-        background-size: 94% 94%, 100% 100%, 92% 92%, 98% 98%, 90% 90%;
-    }
-    25% {
-        background-size: 90% 90%, 96% 96%, 100% 100%, 92% 92%, 98% 98%;
-    }
-    37.5% {
-        background-size: 98% 98%, 90% 90%, 94% 94%, 100% 100%, 92% 92%;
-    }
-    50% {
-        transform: rotate(180deg) scale(1);
-        background-size: 92% 92%, 98% 98%, 90% 90%, 96% 96%, 100% 100%;
-    }
-    62.5% {
-        background-size: 100% 100%, 92% 92%, 96% 96%, 90% 90%, 98% 98%;
-    }
-    75% {
-        background-size: 96% 96%, 100% 100%, 92% 92%, 98% 98%, 90% 90%;
-    }
-    87.5% {
-        background-size: 90% 90%, 94% 94%, 100% 100%, 92% 92%, 96% 96%;
-    }
-    100% {
-        transform: rotate(0deg) scale(.55);
-        background-size: 100% 100%, 94% 94%, 98% 98%, 92% 92%, 96% 96%;
-    }
+    0% { transform: rotate(360deg) scale(.55); }
+    50% { transform: rotate(180deg) scale(1); }
+    100% { transform: rotate(0deg) scale(.55); }
+}
+@keyframes aura-trevas-ondas-rapidas {
+    0%, 100% { background-size: 100% 100%, 90% 90%, 100% 100%, 90% 90%, 100% 100%; }
+    25% { background-size: 90% 90%, 100% 100%, 90% 90%, 100% 100%, 90% 90%; }
+    50% { background-size: 100% 100%, 90% 90%, 100% 100%, 90% 90%, 100% 100%; }
+    75% { background-size: 90% 90%, 100% 100%, 90% 90%, 100% 100%, 90% 90%; }
 }
 body.pagina-perfil .amostra-moldura.moldura-trevas {
     position: relative; isolation: isolate; overflow: visible;
@@ -9734,7 +9714,8 @@ body.pagina-perfil .amostra-moldura.moldura-trevas::before {
 }
 body.pagina-perfil .amostra-moldura.moldura-trevas::after {
     inset: -13px; filter: blur(4px);
-    animation: aura-trevas-giro-inverso 24s linear infinite;
+    animation: aura-trevas-giro-inverso 24s linear infinite,
+               aura-trevas-ondas-rapidas 3.2s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
     body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::before,
