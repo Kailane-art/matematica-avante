@@ -9784,7 +9784,7 @@ body.pagina-perfil .amostra-moldura.moldura-celestial::after { inset: -7px; }
 }
 
 
-/* Moldura Mítica Aura Sanguínea: sete ondas visíveis, margem de segurança e espinhos pulsantes. */
+/* Moldura Mítica Aura Sanguínea: sete ondas visíveis, sem espinhos. */
 body.pagina-perfil .avatar-area[data-moldura-perfil="blood"],
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="blood"] {
     position: relative; isolation: isolate; overflow: visible !important;
@@ -9818,22 +9818,13 @@ body.pagina-perfil .amostra-moldura.moldura-sanguinea::before {
 body.pagina-perfil .avatar-area[data-moldura-perfil="blood"]::after,
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="blood"]::after,
 body.pagina-perfil .amostra-moldura.moldura-sanguinea::after {
-    content: ""; position: absolute; z-index: 0; inset: -25px;
-    border-radius: 50%; pointer-events: none;
-    background: repeating-conic-gradient(from 0deg,rgba(137,5,27,.98) 0deg 1.7deg,transparent 1.7deg 8deg);
-    -webkit-mask: radial-gradient(ellipse,transparent 0 67%,#000 70% 92%,transparent 97%);
-    mask: radial-gradient(ellipse,transparent 0 67%,#000 70% 92%,transparent 97%);
-    opacity: .34; filter: brightness(.85);
-    animation: aura-sanguinea-espinhos 3.6s ease-in-out infinite;
+    content: none !important;
+    display: none !important;
 }
 @keyframes aura-sanguinea-giro { to { rotate: 360deg; } }
 @keyframes aura-sanguinea-ondas {
     0%,100% { transform: scale(.985); }
     50% { transform: scale(1.025); }
-}
-@keyframes aura-sanguinea-espinhos {
-    0%,100% { opacity:.2; filter:brightness(.7); }
-    50% { opacity:.92; filter:brightness(1.7); }
 }
 body.pagina-perfil .amostra-moldura.moldura-sanguinea {
     position:relative; isolation:isolate; overflow:visible; border:3px solid #e01b39;
