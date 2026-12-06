@@ -11,7 +11,7 @@
 <title>Perfil - Matemática Avante</title>
 
 
-<link rel="stylesheet" href="css/style.css?v=20261206-darkness-smoke7">
+<link rel="stylesheet" href="css/style.css?v=20261206-darkness-smoke8">
 
 
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -66,6 +66,20 @@
         .avaliacao-mensal-perfil { align-items: flex-start; padding: 12px 10px; }
         .avaliacao-mensal-nota { font-size: 18px; }
     }
+</style>
+
+<style id="aura-trevas-filtros-inline">
+/* Os filtros SVG ficam referenciados a partir do próprio documento, não da folha CSS externa. */
+body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::before,
+body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::before,
+body.pagina-perfil .amostra-moldura.moldura-trevas::before {
+  filter: url(#auraTrevasFumaca1) blur(3px) drop-shadow(0 0 18px rgba(0,0,0,.98)) drop-shadow(0 0 30px rgba(0,0,0,.82));
+}
+body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::after,
+body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::after,
+body.pagina-perfil .amostra-moldura.moldura-trevas::after {
+  filter: url(#auraTrevasFumaca2) blur(4px) drop-shadow(0 0 22px rgba(0,0,0,.98)) drop-shadow(0 0 38px rgba(0,0,0,.84));
+}
 </style>
 </head>
 
