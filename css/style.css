@@ -9627,10 +9627,10 @@ body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::after {
     content: ""; position: absolute; z-index: 0;
     border-radius: 50%; pointer-events: none;
     background:
-        radial-gradient(ellipse 30% 30% at 50% 7%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
-        radial-gradient(ellipse 30% 30% at 93% 50%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
-        radial-gradient(ellipse 30% 30% at 50% 93%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
-        radial-gradient(ellipse 30% 30% at 7% 50%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%);
+        radial-gradient(ellipse 15% 30% at 50% 7%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
+        radial-gradient(ellipse 15% 30% at 93% 50%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
+        radial-gradient(ellipse 15% 30% at 50% 93%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
+        radial-gradient(ellipse 15% 30% at 7% 50%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%);
     opacity: 1;
 }
 body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::before,
@@ -9667,10 +9667,10 @@ body.pagina-perfil .amostra-moldura.moldura-trevas::after {
     content: ""; position: absolute; z-index: -1;
     border-radius: 50%; pointer-events: none;
     background:
-        radial-gradient(ellipse 30% 30% at 50% 7%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
-        radial-gradient(ellipse 30% 30% at 93% 50%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
-        radial-gradient(ellipse 30% 30% at 50% 93%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
-        radial-gradient(ellipse 30% 30% at 7% 50%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%);
+        radial-gradient(ellipse 15% 30% at 50% 7%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
+        radial-gradient(ellipse 15% 30% at 93% 50%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
+        radial-gradient(ellipse 15% 30% at 50% 93%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
+        radial-gradient(ellipse 15% 30% at 7% 50%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%);
 }
 body.pagina-perfil .amostra-moldura.moldura-trevas::before {
     inset: -12px; filter: blur(4px);
