@@ -9697,13 +9697,13 @@ body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"] > img {
 @property --trevas-onda-6 { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
 @property --trevas-onda-7 { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
 
-@keyframes aura-trevas-onda-1 { 0%, 100% { --trevas-onda-1: 100%; } 50% { --trevas-onda-1: 65%; } }
-@keyframes aura-trevas-onda-2 { 0%, 100% { --trevas-onda-2: 100%; } 50% { --trevas-onda-2: 65%; } }
-@keyframes aura-trevas-onda-3 { 0%, 100% { --trevas-onda-3: 100%; } 50% { --trevas-onda-3: 65%; } }
-@keyframes aura-trevas-onda-4 { 0%, 100% { --trevas-onda-4: 100%; } 50% { --trevas-onda-4: 65%; } }
-@keyframes aura-trevas-onda-5 { 0%, 100% { --trevas-onda-5: 100%; } 50% { --trevas-onda-5: 65%; } }
-@keyframes aura-trevas-onda-6 { 0%, 100% { --trevas-onda-6: 100%; } 50% { --trevas-onda-6: 65%; } }
-@keyframes aura-trevas-onda-7 { 0%, 100% { --trevas-onda-7: 100%; } 50% { --trevas-onda-7: 65%; } }
+@keyframes aura-trevas-onda-1 { 0%, 100% { --trevas-onda-1: 100%; } 50% { --trevas-onda-1: 75%; } }
+@keyframes aura-trevas-onda-2 { 0%, 100% { --trevas-onda-2: 100%; } 50% { --trevas-onda-2: 75%; } }
+@keyframes aura-trevas-onda-3 { 0%, 100% { --trevas-onda-3: 100%; } 50% { --trevas-onda-3: 75%; } }
+@keyframes aura-trevas-onda-4 { 0%, 100% { --trevas-onda-4: 100%; } 50% { --trevas-onda-4: 75%; } }
+@keyframes aura-trevas-onda-5 { 0%, 100% { --trevas-onda-5: 100%; } 50% { --trevas-onda-5: 75%; } }
+@keyframes aura-trevas-onda-6 { 0%, 100% { --trevas-onda-6: 100%; } 50% { --trevas-onda-6: 75%; } }
+@keyframes aura-trevas-onda-7 { 0%, 100% { --trevas-onda-7: 100%; } 50% { --trevas-onda-7: 75%; } }
 @property --trevas-segunda-onda-1 { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
 @property --trevas-segunda-onda-2 { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
 @property --trevas-segunda-onda-3 { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
@@ -9713,14 +9713,14 @@ body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"] > img {
 @property --trevas-segunda-onda-7 { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
 @property --trevas-segunda-onda-8 { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
 
-@keyframes aura-trevas-segunda-onda-1 { 0%, 100% { --trevas-segunda-onda-1: 100%; } 50% { --trevas-segunda-onda-1: 65%; } }
-@keyframes aura-trevas-segunda-onda-2 { 0%, 100% { --trevas-segunda-onda-2: 100%; } 50% { --trevas-segunda-onda-2: 65%; } }
-@keyframes aura-trevas-segunda-onda-3 { 0%, 100% { --trevas-segunda-onda-3: 100%; } 50% { --trevas-segunda-onda-3: 65%; } }
-@keyframes aura-trevas-segunda-onda-4 { 0%, 100% { --trevas-segunda-onda-4: 100%; } 50% { --trevas-segunda-onda-4: 65%; } }
-@keyframes aura-trevas-segunda-onda-5 { 0%, 100% { --trevas-segunda-onda-5: 100%; } 50% { --trevas-segunda-onda-5: 65%; } }
-@keyframes aura-trevas-segunda-onda-6 { 0%, 100% { --trevas-segunda-onda-6: 100%; } 50% { --trevas-segunda-onda-6: 65%; } }
-@keyframes aura-trevas-segunda-onda-7 { 0%, 100% { --trevas-segunda-onda-7: 100%; } 50% { --trevas-segunda-onda-7: 65%; } }
-@keyframes aura-trevas-segunda-onda-8 { 0%, 100% { --trevas-segunda-onda-8: 100%; } 50% { --trevas-segunda-onda-8: 65%; } }
+@keyframes aura-trevas-segunda-onda-1 { 0%, 100% { --trevas-segunda-onda-1: 100%; } 50% { --trevas-segunda-onda-1: 75%; } }
+@keyframes aura-trevas-segunda-onda-2 { 0%, 100% { --trevas-segunda-onda-2: 100%; } 50% { --trevas-segunda-onda-2: 75%; } }
+@keyframes aura-trevas-segunda-onda-3 { 0%, 100% { --trevas-segunda-onda-3: 100%; } 50% { --trevas-segunda-onda-3: 75%; } }
+@keyframes aura-trevas-segunda-onda-4 { 0%, 100% { --trevas-segunda-onda-4: 100%; } 50% { --trevas-segunda-onda-4: 75%; } }
+@keyframes aura-trevas-segunda-onda-5 { 0%, 100% { --trevas-segunda-onda-5: 100%; } 50% { --trevas-segunda-onda-5: 75%; } }
+@keyframes aura-trevas-segunda-onda-6 { 0%, 100% { --trevas-segunda-onda-6: 100%; } 50% { --trevas-segunda-onda-6: 75%; } }
+@keyframes aura-trevas-segunda-onda-7 { 0%, 100% { --trevas-segunda-onda-7: 100%; } 50% { --trevas-segunda-onda-7: 75%; } }
+@keyframes aura-trevas-segunda-onda-8 { 0%, 100% { --trevas-segunda-onda-8: 100%; } 50% { --trevas-segunda-onda-8: 75%; } }
 
 @keyframes aura-trevas-giro-inverso {
     from { transform: rotate(360deg); }
