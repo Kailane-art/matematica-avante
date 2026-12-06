@@ -9634,6 +9634,8 @@ body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::after {
 }
 body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::before,
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::before {
+    content: ""; position: absolute; z-index: 0;
+    border-radius: 50%; pointer-events: none; opacity: 1;
     background:
         radial-gradient(ellipse 17% 11% at 50% 5%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
         radial-gradient(ellipse 17% 11% at 93% 35%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
@@ -9682,6 +9684,8 @@ body.pagina-perfil .amostra-moldura.moldura-trevas::after {
         radial-gradient(ellipse 17% 11% at 7% 35%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%);
 }
 body.pagina-perfil .amostra-moldura.moldura-trevas::before {
+    content: ""; position: absolute; z-index: -1;
+    border-radius: 50%; pointer-events: none;
     background:
         radial-gradient(ellipse 17% 11% at 50% 5%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
         radial-gradient(ellipse 17% 11% at 93% 35%, #000 0 34%, rgba(0,0,0,.98) 54%, transparent 78%),
