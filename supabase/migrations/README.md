@@ -131,7 +131,7 @@ O projeto Supabase `yeinyqmpofdlpskvqqlz` informa **124 migrations aplicadas**, 
 - `20261205210151` `add_admin_profile_frame_management`
 - `20261205221001` `premium_acquisition_notifications`
 - `20261205221016` `fix_premium_notification_trigger_type`
-- `20261205235532` `add_celestial_profile_frame`
+- `20261205235532` `20261205230000_add_celestial_profile_frame`
 
 ## Procedimento obrigatório para novas alterações
 
