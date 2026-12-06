@@ -9612,7 +9612,7 @@ body.modo-escuro.pagina-perfil .amostra-moldura {
 }
 
 
-/* Moldura Mítica Aura das Trevas: fumaça totalmente preta, sem feixe vermelho. */
+/* Moldura Mítica Aura das Trevas: quatro ondas de fumaça preta em rotação contínua. */
 body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"],
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"] {
     position: relative; isolation: isolate; overflow: visible !important;
@@ -9622,15 +9622,15 @@ body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"] {
 }
 body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::before,
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::before {
-    content: ""; position: absolute; z-index: 0; inset: -10px;
+    content: ""; position: absolute; z-index: 0; inset: -17px;
     border-radius: 50%; pointer-events: none;
-    background: conic-gradient(from 0deg,
-        #000 0deg, #000 42deg, #000 78deg,
-        #000 126deg, #000 174deg,
-        #000 224deg, #000 276deg,
-        #000 322deg, #000 360deg);
-    filter: blur(6px) drop-shadow(0 0 8px rgba(0,0,0,.98));
-    opacity: 1; animation: aura-trevas-giro 4.2s linear infinite;
+    background:
+        radial-gradient(ellipse 25% 46% at 50% 0%, #000 0 32%, rgba(0,0,0,.98) 48%, transparent 76%),
+        radial-gradient(ellipse 46% 25% at 100% 50%, #000 0 32%, rgba(0,0,0,.98) 48%, transparent 76%),
+        radial-gradient(ellipse 25% 46% at 50% 100%, #000 0 32%, rgba(0,0,0,.98) 48%, transparent 76%),
+        radial-gradient(ellipse 46% 25% at 0% 50%, #000 0 32%, rgba(0,0,0,.98) 48%, transparent 76%);
+    filter: blur(5px) drop-shadow(0 0 9px rgba(0,0,0,.98));
+    opacity: 1; animation: aura-trevas-giro 18s linear infinite;
 }
 body.pagina-perfil .avatar-area[data-moldura-perfil="darkness"]::after,
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"]::after {
@@ -9641,8 +9641,8 @@ body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"] > img {
     position: relative; z-index: 1; border-radius: 50%;
 }
 @keyframes aura-trevas-giro {
-    from { transform: rotate(0deg) scale(1); }
-    to { transform: rotate(360deg) scale(1.035); }
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }
 body.pagina-perfil .amostra-moldura.moldura-trevas {
     position: relative; isolation: isolate; overflow: visible;
@@ -9650,10 +9650,14 @@ body.pagina-perfil .amostra-moldura.moldura-trevas {
     box-shadow: 0 0 10px rgba(0,0,0,.98);
 }
 body.pagina-perfil .amostra-moldura.moldura-trevas::before {
-    content: ""; position: absolute; z-index: -1; inset: -6px;
+    content: ""; position: absolute; z-index: -1; inset: -12px;
     border-radius: 50%; pointer-events: none;
-    background: conic-gradient(from 0deg, #000, #000, #000, #000, #000);
-    filter: blur(4px); animation: aura-trevas-giro 4.2s linear infinite;
+    background:
+        radial-gradient(ellipse 25% 46% at 50% 0%, #000 0 32%, rgba(0,0,0,.98) 48%, transparent 76%),
+        radial-gradient(ellipse 46% 25% at 100% 50%, #000 0 32%, rgba(0,0,0,.98) 48%, transparent 76%),
+        radial-gradient(ellipse 25% 46% at 50% 100%, #000 0 32%, rgba(0,0,0,.98) 48%, transparent 76%),
+        radial-gradient(ellipse 46% 25% at 0% 50%, #000 0 32%, rgba(0,0,0,.98) 48%, transparent 76%);
+    filter: blur(4px); animation: aura-trevas-giro 18s linear infinite;
 }
 body.pagina-perfil .amostra-moldura.moldura-trevas::after {
     content: none !important; display: none !important;
