@@ -3319,6 +3319,7 @@ async function maVerificarNovasMolduras() {
             gold: "Ouro",
             crystal: "Cristalina Docente",
             darkness: "Aura das Trevas",
+            blood: "Aura Sanguínea",
             celestial: "Aura Celestial"
         };
         const descricoes = {
@@ -3327,6 +3328,7 @@ async function maVerificarNovasMolduras() {
             gold: "Você concluiu todas as fases do Nível 3.",
             crystal: "Você conquistou o tipo de conta Professor.",
             darkness: "Você venceu 50 desafios consecutivos.",
+            blood: "Você perdeu 50 desafios consecutivos contra outros usuários e conquistou o título The Fallen.",
             celestial: "Você alcançou o nível 50 e desbloqueou uma moldura Divina."
         };
 
