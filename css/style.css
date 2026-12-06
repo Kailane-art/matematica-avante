@@ -9665,8 +9665,8 @@ body.pagina-perfil-publico .avatar-area[data-moldura-perfil="darkness"] > img {
     to { transform: rotate(360deg); }
 }
 @keyframes aura-trevas-giro-inverso {
-    from { transform: rotate(360deg); }
-    to { transform: rotate(0deg); }
+    0%, 100% { transform: rotate(360deg) scale(.90); }
+    50% { transform: rotate(180deg) scale(1); }
 }
 body.pagina-perfil .amostra-moldura.moldura-trevas {
     position: relative; isolation: isolate; overflow: visible;
