@@ -1241,35 +1241,15 @@ async function carregarAvatarDaConta() {
         const elementoSeloRotulo = document.getElementById("seloContaRotulo");
         const elementoSeloNome = document.getElementById("seloContaNome");
         const elementoSeloIcone = document.getElementById("seloContaIcone");
-        const titulosDisponiveis = {
-            estudante_dedicado: {
-                nome: "Estudante Dedicado",
-                icone: "🔥",
-                classe: "titulo-estudante-dedicado"
-            },
-            estrategista_matematico: {
-                nome: "Estrategista Matemático",
-                icone: "🧠",
-                classe: "titulo-estrategista-matematico"
-            },
-            guardiao_constancia: {
-                nome: "Guardião da Constância",
-                icone: "🛡️",
-                classe: "titulo-guardiao-constancia"
-            },
-            mestre_matematica: {
-                nome: "Mestre da Matemática",
-                icone: "🏆",
-                classe: "titulo-nivel5"
-            },
-            soberano_numeros: {
-                nome: "Soberano dos Números",
-                icone: "👑",
-                classe: "titulo-divino-rgb"
-            }
-        };
-
+        const titulosDisponiveis = window.MA_TITULOS_CONQUISTAS || {};
         const tituloSelecionado = titulosDisponiveis[perfil.featured_title] || null;
+        const iconesTitulos = {
+            estudante_dedicado: "🔥",
+            estrategista_matematico: "🧠",
+            guardiao_constancia: "🛡️",
+            mestre_matematica: "🏆",
+            soberano_numeros: "👑"
+        };
 
         if (elementoSeloNome) {
             elementoSeloNome.classList.remove(
@@ -1279,7 +1259,13 @@ async function carregarAvatarDaConta() {
                 "titulo-estudante-dedicado",
                 "titulo-estrategista-matematico",
                 "titulo-guardiao-constancia",
-                "titulo-divino-rgb"
+                "titulo-divino-rgb",
+                "raridade-comum",
+                "raridade-raro",
+                "raridade-epico",
+                "raridade-lendario",
+                "raridade-mitico",
+                "raridade-divino"
             );
         }
 
@@ -1299,11 +1285,13 @@ async function carregarAvatarDaConta() {
                 );
             }
         } else if (tituloSelecionado) {
-            if (elementoSeloIcone) elementoSeloIcone.textContent = tituloSelecionado.icone;
+            if (elementoSeloIcone) {
+                elementoSeloIcone.textContent = iconesTitulos[perfil.featured_title] || "";
+            }
             if (elementoSeloRotulo) elementoSeloRotulo.textContent = "Título:";
             if (elementoSeloNome) {
                 elementoSeloNome.textContent = tituloSelecionado.nome;
-                elementoSeloNome.classList.add(tituloSelecionado.classe);
+                elementoSeloNome.classList.add("raridade-" + tituloSelecionado.raridade);
             }
         } else {
             if (elementoSeloIcone) elementoSeloIcone.textContent = "💎";
