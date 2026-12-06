@@ -9789,7 +9789,7 @@ body.pagina-perfil .avatar-area[data-moldura-perfil="blood"],
 body.pagina-perfil-publico .avatar-area[data-moldura-perfil="blood"] {
     position: relative; isolation: isolate; overflow: visible !important;
     border: 3px solid #74101d !important; border-radius: 50%;
-    background: linear-gradient(135deg, #670817 0%, #a50d25 38%, #e01b39 68%, #740b1c 100%) !important;
+    background: #74101d !important;
     box-shadow: inset 0 0 0 2px rgba(224,27,57,.58), 0 0 0 1px rgba(110,8,25,.9),
         0 0 15px rgba(145,0,27,.38);
 }
@@ -9837,7 +9837,7 @@ body.pagina-perfil .amostra-moldura.moldura-sanguinea::after {
 }
 body.pagina-perfil .amostra-moldura.moldura-sanguinea {
     position:relative; isolation:isolate; overflow:visible; border:3px solid #74101d;
-    background:#100307; color:#f6b8c1; box-shadow:0 0 10px rgba(145,10,34,.48);
+    background:#74101d; color:#f6b8c1; box-shadow:0 0 10px rgba(145,10,34,.48);
 }
 body.pagina-perfil .amostra-moldura.moldura-sanguinea::before { inset:-12px; }
 body.pagina-perfil .amostra-moldura.moldura-sanguinea::after { inset:-19px; }
